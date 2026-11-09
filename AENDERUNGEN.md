@@ -1,3 +1,10 @@
+# Social-Media-Beiträge zu 1.0.4 im Design Vinyl · 09.11.2026
+
+- **Zwei neue Beiträge** (1080 × 1350, `Marketing/Bilder/`, nur lokal): `post-update-1-0-4` – „Neu in 1.0.4 · Vinyl. Das neue Design.“ mit einem Ausschnitt der echten Collection in Vinyl und dem aufgeklappten runden Knopf; `post-update-1-0-4-neu` – „Aufgeräumt bis ins Fach.“ mit sechs Neuerungen als Textliste (Vinyl und App-Symbole, Listen, Einsortieren, runder Knopf, Einstellungen, Leistung), aufgebaut wie der Beitrag zu 1.0.2.
+- **Vorlage** `Marketing/Produktbilder.html`: neue Fläche `.vinyl` (Graphit mit hellblauem Schleier, Systemschrift); ihre Farben stehen zentral in `:root` und folgen `ClassicColors.vinyl`.
+- **Aufnahmen:** `Scripts/marketing-shots.sh` nimmt neu `vinyl` (Collection mit `--preview-actions`) und `vinyl-shelf` (Regal) auf. Dafür war die echte App kurz beendet (mit Zustimmung); sie läuft danach nicht wieder.
+- **Geprüft:** beide Bilder gerendert und angesehen – Texte vollständig, nichts abgeschnitten, Ausschnitt beginnt an einer Spaltengrenze, der Knopf mit allen drei Aktionen im Bild. Inhalte gegen `dist/Hinweise-1.0.4.md` abgeglichen. Nur deutsch, keine englische Fassung.
+
 # Plattenregal 1.0.4 veröffentlicht · 09.11.2026
 
 - **GitHub:** `main` gepusht (75 Commits, vorher auf große Dateien und Zugangsdaten durchgesehen – nichts aus `dist/` oder `Marketing/`), Release [v1.0.4](https://github.com/ptrcwrnr/Plattenregal/releases/tag/v1.0.4) „Plattenregal 1.0.4“ auf `50f166c`, Text aus `dist/Hinweise-1.0.4.md`, Anhänge `Plattenregal-1.0.4.dmg` und `Plattenregal.dmg` (je 14 869 755 Bytes, dieselbe Datei).

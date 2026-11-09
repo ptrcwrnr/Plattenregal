@@ -114,6 +114,9 @@ shot modern-shelf-dark none    dark  11 --preview-page=Regal --preview-place=Moo
 shot modern-stats      none    light 11 --preview-page=Statistik
 shot modern-settings   none    light 11 --settings-tab=Darstellung
 panel modern-quicksearch none dark darkGlass Moonbeam
+# Vinyl (Beitrag post-update-1-0-4): Collection mit offenem runden Knopf, Regal
+shot vinyl             vinyl   dark  9  --preview-page=Collection --preview-actions
+shot vinyl-shelf       vinyl   dark  9  --preview-page=Regal
 
 # Cover für die Wand: zufällig, quadratisch beschnitten, 400 px
 # (nur beim vollen Lauf; einzelne Aufnahmen lassen die Wand, wie sie ist).
