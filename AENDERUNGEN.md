@@ -1,3 +1,11 @@
+# Neuer Reiter „Experimentell“: Lichtlauf wählbar, App-Symbol umgezogen · 21.11.2026
+
+- **Lichtlauf optional:** Der Lichtlauf um „Alphabetisch | Manuell“ in „Platte hinzufügen“ ist jetzt ab Werk **aus** und lässt sich unter **Einstellungen → Experimentell** einschalten (`ShelfAddOrder.lightRunKey`). Aus bekommt der Umschalter keine Ebene dafür (`lightRunDue: nil`). „Einstellungen zurücksetzen“ schaltet ihn wieder aus (es löscht alle eigenen Schlüssel).
+- **Neuer Reiter „Experimentell“** ganz hinten (`ExperimentalSettingsView`): Karte „Platte hinzufügen“ mit dem Lichtlauf, darunter die Karte **App-Symbol**, die aus „Darstellung“ hierher umgezogen ist (unverändert, nur ohne das Badge „Experimentell“ – das sagt jetzt der Reiter). Englisch „Experimental“, neue Texte übersetzt.
+- **Fensterbreite:** Mit elf Reitern (falls Apple TV wieder eingeblendet wird) 960 statt 860 pt, sonst passt der Umschalter nicht mehr in die Leiste.
+- **Randfälle:** Wird der Lichtlauf bei offenem „Platte hinzufügen“ eingeschaltet, läuft er dort einmal, sofern er in diesem Fenster noch nicht lief; ausgeschaltet mitten im Lauf verschwindet er sofort. Nach einem Lauf kommt er im selben Fenster nicht wieder, auch nicht durch Aus- und Einschalten. Mit „Bewegung reduzieren“ nie.
+- **Geprüft:** 336 Tests bestanden (neu: Reiter steht zuletzt, Lichtlauf ab Werk aus). Demo: ohne Einstellung kein Licht, mit eingeschaltetem Schalter genau ein Lauf (Bildserien). Einstellungsfenster deutsch und englisch angesehen: alle zehn Reiter passen in die Leiste, „Experimentell“ zeigt beide Karten.
+
 # „Platte hinzufügen“: Fächer auch manuell belegen · 21.11.2026
 
 - **Anlass:** Über „+“ im Fach landete jede Platte an ihrer alphabetischen Stelle, egal in welcher Reihenfolge geklickt wurde – so war das Fenster gebaut. Eine eigene Reihenfolge ließ sich nur nachträglich Platte für Platte einstellen.

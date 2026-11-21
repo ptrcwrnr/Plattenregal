@@ -282,7 +282,7 @@ enum AppStyle {
     static let aboutIconSize: CGFloat = 72
     /// A smaller app icon, on the welcome page.
     static let appIconSmallSize: CGFloat = 64
-    /// An app icon to choose under Einstellungen → Darstellung → App-Symbol:
+    /// An app icon to choose under Einstellungen → Experimentell → App-Symbol:
     /// six in a row spread over the card's width.
     static let appIconChoiceSize: CGFloat = 80
     /// One app icon choice with its name below: the icon with a narrow

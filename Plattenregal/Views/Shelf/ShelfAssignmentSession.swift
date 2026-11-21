@@ -15,6 +15,10 @@ nonisolated enum ShelfAddOrder: String, CaseIterable, Identifiable {
         case .manual: String(localized: "Manuell")
         }
     }
+    /// The light around the choice when the panel opens (`LightRun`):
+    /// Einstellungen → Experimentell, off unless switched on there.
+    static let lightRunKey = "shelfAddOrderLightRun"
+    static let lightRunDefault = false
     /// The choice last made (the panel's `@AppStorage` writes it).
     static var stored: Self { AppDefaults.store.string(forKey: key).flatMap(Self.init) ?? .alphabetical }
 }

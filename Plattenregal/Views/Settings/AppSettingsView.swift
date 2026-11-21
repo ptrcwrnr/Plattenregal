@@ -38,6 +38,7 @@ private struct SettingsOpener: ViewModifier {
 struct AppSettingsView: View {
     enum Tab: String, CaseIterable { case general = "Allgemein", appearance = "Darstellung", shelf = "Regal", lists = "Listen", discogs = "Discogs"
         case export = "Export", backup = "Sicherung", appleTV = "Apple TV", data = "Daten", shortcuts = "Tastenkürzel"
+        case experimental = "Experimentell"
         var title: String {
             switch self {
             case .general: String(localized: "Allgemein")
@@ -50,6 +51,7 @@ struct AppSettingsView: View {
             case .appleTV: String(localized: "Apple TV")
             case .data: String(localized: "Daten")
             case .shortcuts: String(localized: "Tastenkürzel")
+            case .experimental: String(localized: "Experimentell")
             }
         }
         /// The tabs in the switch: Apple TV only while it is available (`AppleTVLink.isAvailable`).
@@ -84,6 +86,7 @@ struct AppSettingsView: View {
                 case .appleTV: AppleTVSettingsView()
                 case .data: DataSettingsView()
                 case .shortcuts: ShortcutSettingsView()
+                case .experimental: ExperimentalSettingsView()
                 }
             }
             .id(tab)
@@ -91,9 +94,10 @@ struct AppSettingsView: View {
             .transition(AppStyle.pageTransition)
         }
         // Tall enough for "Allgemein" without a gap below, longer tabs scroll.
-        // Wide enough for all ten tabs in the toolbar's switch (nine while
-        // Apple TV is off); with less room the toolbar drops the whole switch.
-        .frame(width: 860, height: 510)
+        // Wide enough for every tab in the toolbar's switch, also in English
+        // (ten while Apple TV is off, measured; eleven with it need more);
+        // with less room the toolbar drops the whole switch.
+        .frame(width: Tab.shown.contains(.appleTV) ? 960 : 860, height: 510)
         // A window of its own (unlike the panels over the shelf page), so it
         // keeps the red button to close it; minimize and zoom mean nothing
         // for it. Esc and ⌘W close it too.

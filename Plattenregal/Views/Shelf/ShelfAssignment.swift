@@ -23,6 +23,8 @@ struct ShelfAssignmentView: View {
     @Environment(\.modelContext) private var context
     /// Alphabetisch or Manuell, remembered (see `ShelfAddOrder`).
     @AppStorage(ShelfAddOrder.key) private var addOrder = ShelfAddOrder.alphabetical
+    /// Einstellungen → Experimentell; off: the picker gets no layer for it.
+    @AppStorage(ShelfAddOrder.lightRunKey) private var lightRun = ShelfAddOrder.lightRunDefault
 
     static let listWidth: CGFloat = 660
 
@@ -45,7 +47,7 @@ struct ShelfAssignmentView: View {
                     // behind the last one, so the clicks set the order.
                     GlassSegmentedPicker(selection: $addOrder.animation(AppStyle.standardAnimation),
                                          options: ShelfAddOrder.allCases, small: true,
-                                         lightRunDue: session.orderHintDue,
+                                         lightRunDue: lightRun ? session.orderHintDue : nil,
                                          lightRunStarted: { [session] in session.orderHintStarted() }) { Text($0.title) }
                         .help(String(localized: "Alphabetisch: jede Platte an ihre alphabetische Stelle. Manuell: jede Platte hinten ans Fach, in der Reihenfolge deiner Klicks."))
                 }

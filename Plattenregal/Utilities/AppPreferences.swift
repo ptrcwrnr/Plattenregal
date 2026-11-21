@@ -53,7 +53,7 @@ import SwiftUI
     /// The standard by default. Shows only while `customAppIcon` is on, and
     /// stays stored while it is off.
     var appIcon: AppIconChoice { didSet { store(appIcon.rawValue, Key.appIcon); dockIcon.apply() } }
-    /// The switch for an own icon (Einstellungen → Darstellung → App-Symbol).
+    /// The switch for an own icon (Einstellungen → Experimentell → App-Symbol).
     /// Off (the default, also for an icon chosen before the switch existed):
     /// Dock and ⌘-Tab show the standard, and the Dock plug-in holds no image.
     var customAppIcon: Bool { didSet { defaults.set(customAppIcon, forKey: Key.customAppIcon); dockIcon.apply() } }
