@@ -25,6 +25,9 @@ struct ShelfAssignmentView: View {
     @AppStorage(ShelfAddOrder.key) private var addOrder = ShelfAddOrder.alphabetical
     /// Einstellungen → Experimentell; off: the picker gets no layer for it.
     @AppStorage(ShelfAddOrder.lightRunKey) private var lightRun = ShelfAddOrder.lightRunDefault
+    /// Set right after the first load: from then on the card fades when the
+    /// list runs empty (or fills again), not when the panel opens.
+    @State private var settled = false
 
     static let listWidth: CGFloat = 660
 
@@ -39,25 +42,15 @@ struct ShelfAssignmentView: View {
     private var addColumn: some View {
         // Records marked "Gesucht" wait in the settings, not here.
         let items = missingEnabled ? session.visible.filter { !session.missing.contains($0.id) } : session.visible
+        // Nothing left to add: the card and the order choice have nothing to
+        // say, the panel holds only the message, centred in it. They return
+        // when a record is released from the search list meanwhile.
+        let empty = session.loaded && items.isEmpty
         return VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: AppStyle.rowSpacing) {
-                targetCard
-                if !session.isRackWide {
-                    // Where a click puts the record: its alphabetical place or
-                    // behind the last one, so the clicks set the order.
-                    GlassSegmentedPicker(selection: $addOrder.animation(AppStyle.standardAnimation),
-                                         options: ShelfAddOrder.allCases, small: true,
-                                         lightRunDue: lightRun ? session.orderHintDue : nil,
-                                         lightRunStarted: { [session] in session.orderHintStarted() }) { Text($0.title) }
-                        .help(String(localized: "Alphabetisch: jede Platte an ihre alphabetische Stelle. Manuell: jede Platte hinten ans Fach, in der Reihenfolge deiner Klicks."))
-                }
-                if let error = session.error {
-                    AppBanner(message: error, kind: .error)
-                        .transition(AppStyle.funnelTransition())
-                }
+            if !empty || session.error != nil {
+                header(showsTarget: !empty)
+                    .transition(.opacity)
             }
-            .padding(.horizontal, AppStyle.pagePadding)
-            .padding(.top, AppStyle.pagePadding)
             ZStack {
                 ShelfAssignmentGrid(items: items, missingEnabled: missingEnabled,
                                     rackWide: session.isRackWide,
@@ -68,7 +61,7 @@ struct ShelfAssignmentView: View {
                                     location: location) { [session, context] copy in
                     session.add(copy, in: context)
                 }
-                if session.loaded && items.isEmpty {
+                if empty {
                     if pausedCount > 0 {
                         AppEmptyState(String(localized: "Nur noch gesuchte Platten"), systemImage: "checkmark.circle",
                                       description: Text("Alle übrigen noch nicht einsortierten Platten stehen auf der Suchliste. In den Einstellungen unter „Listen“ markierst du sie als gefunden."),
@@ -82,7 +75,37 @@ struct ShelfAssignmentView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .animation(AppStyle.standardAnimation, value: session.error)
-        .onAppear { session.load(context, owner: owner, labels: labels) }
+        // Not on opening: an empty panel opens without the card at all.
+        .animation(settled ? AppStyle.standardAnimation : nil, value: empty)
+        .onAppear {
+            session.load(context, owner: owner, labels: labels)
+            Task { @MainActor in settled = true }
+        }
+    }
+
+    /// The target card, the order choice and an error. Without records to
+    /// add only the error stays.
+    private func header(showsTarget: Bool) -> some View {
+        VStack(alignment: .leading, spacing: AppStyle.rowSpacing) {
+            if showsTarget {
+                targetCard
+                if !session.isRackWide {
+                    // Where a click puts the record: its alphabetical place or
+                    // behind the last one, so the clicks set the order.
+                    GlassSegmentedPicker(selection: $addOrder.animation(AppStyle.standardAnimation),
+                                         options: ShelfAddOrder.allCases, small: true,
+                                         lightRunDue: lightRun ? session.orderHintDue : nil,
+                                         lightRunStarted: { [session] in session.orderHintStarted() }) { Text($0.title) }
+                        .help(String(localized: "Alphabetisch: jede Platte an ihre alphabetische Stelle. Manuell: jede Platte hinten ans Fach, in der Reihenfolge deiner Klicks."))
+                }
+            }
+            if let error = session.error {
+                AppBanner(message: error, kind: .error)
+                    .transition(AppStyle.funnelTransition())
+            }
+        }
+        .padding(.horizontal, AppStyle.pagePadding)
+        .padding(.top, AppStyle.pagePadding)
     }
 
     /// Where the records go, like "Standort" on the detail card: the shelf,

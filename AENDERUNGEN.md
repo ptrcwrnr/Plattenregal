@@ -1,3 +1,9 @@
+# „Platte hinzufügen“ und „Einsortieren“ ohne Kopfbereich, wenn nichts mehr einzusortieren ist · 21.11.2026
+
+- **Leeres Fenster aufgeräumt:** Bleibt in „Platte hinzufügen“ (das „+“ am Fach) oder in „Einsortieren“ (das „+“ in den Aktionen des runden Knopfs) keine Platte zum Einsortieren übrig – nur noch gesuchte („Nur noch gesuchte Platten“ mit Knopf „Suchliste“) oder alles eingeräumt („Alles einsortiert“) –, entfallen die Fach-Karte oben und der Umschalter „Alphabetisch | Manuell“. Der Hinweis steht dann allein und waagrecht wie senkrecht mittig im Fenster (`ShelfAssignmentView`, Kopf in `header(showsTarget:)`).
+- Ein leeres Fenster öffnet gleich ohne Kopf (keine Einblendung beim Öffnen); läuft die Liste erst im offenen Fenster leer (letzte Platte hinzugefügt oder auf die Suchliste gesetzt), blendet der Kopf weich aus und kommt zurück, sobald eine Platte in den Einstellungen als gefunden markiert wird. Eine Fehlermeldung bleibt auch im leeren Fenster oben sichtbar.
+- **Geprüft:** Debug-Build, 336 Tests bestanden. Schnappschüsse der Demo (Klassisch hell/dunkel) mit vorübergehend geänderten Demodaten, beide Wege (`--preview-add`, `--preview-sortin`): alle offenen Platten gesucht → nur der Hinweis mit „Suchliste“, mittig; alles einsortiert → nur „Alles einsortiert“, mittig; Normalfall → Karte und Umschalter unverändert. Demodaten danach zurückgesetzt. Das Leerlaufen im offenen Fenster (Animation) nur im Code geprüft, nicht live geklickt.
+
 # Version 1.0.5 und DMG gebaut · 21.11.2026
 
 - **Version** 1.0.5 (Build 102032, vorher 1.0.4 / 102031), damit die veröffentlichte `dist/Plattenregal-1.0.4.dmg` unberührt bleibt. „Was ist neu“ (`Changelog`) mit zwei Zeilen für 1.0.5, deutsch und englisch: manuelles Füllen der Fächer, neuer Bereich „Experimentell“.
