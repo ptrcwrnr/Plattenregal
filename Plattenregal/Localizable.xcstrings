@@ -400,6 +400,16 @@
         }
       }
     },
+    "Einsortieren: ist nichts mehr einzusortieren, steht nur noch der Hinweis mittig im Fenster." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorting in: with nothing left to sort in, only the note remains, centered in the window."
+          }
+        }
+      }
+    },
     "Einstellungen: neuer Bereich „Experimentell“ mit den App-Symbolen und einem Lichtlauf als Erinnerung an die Wahl." : {
       "localizations" : {
         "en" : {

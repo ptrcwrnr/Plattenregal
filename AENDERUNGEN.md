@@ -1,3 +1,9 @@
+# DMG 1.0.5 neu gebaut, „Was ist neu“ um den aufgeräumten Einsortier-Hinweis ergänzt · 21.11.2026
+
+- **„Was ist neu“ (1.0.5)** um eine dritte Zeile ergänzt, deutsch und englisch: „Einsortieren: ist nichts mehr einzusortieren, steht nur noch der Hinweis mittig im Fenster.“ / “Sorting in: with nothing left to sort in, only the note remains, centered in the window.” Version bleibt 1.0.5 (102032) – das zuvor gebaute DMG war noch nicht veröffentlicht.
+- **DMG** `dist/Plattenregal-1.0.5.dmg` neu gebaut (`Scripts/make-dmg.sh`, Release nach `clean`), ersetzt das DMG von heute früh: 14 899 844 Bytes, SHA-256 `8e37c7b4…4cd42c7`. Handbuch-PDFs unverändert (Version gleich, Handbuch beschreibt den Hinweis nicht).
+- **Geprüft:** 336 Tests bestanden (darunter: neuester Changelog-Eintrag = Version der App). `hdiutil verify` gültig; in der DMG App 1.0.5 (102032), ab macOS 27.0, nur arm64, `codesign --verify --deep --strict` ohne Befund, Widget und Dock-Plugin dabei, Handbücher identisch mit dem Repository, keine Vorschau-Schalter im Release, neue Zeile deutsch im Programm und englisch in `en.lproj`. Nicht notarisiert, nicht veröffentlicht.
+
 # „Platte hinzufügen“ und „Einsortieren“ ohne Kopfbereich, wenn nichts mehr einzusortieren ist · 21.11.2026
 
 - **Leeres Fenster aufgeräumt:** Bleibt in „Platte hinzufügen“ (das „+“ am Fach) oder in „Einsortieren“ (das „+“ in den Aktionen des runden Knopfs) keine Platte zum Einsortieren übrig – nur noch gesuchte („Nur noch gesuchte Platten“ mit Knopf „Suchliste“) oder alles eingeräumt („Alles einsortiert“) –, entfallen die Fach-Karte oben und der Umschalter „Alphabetisch | Manuell“. Der Hinweis steht dann allein und waagrecht wie senkrecht mittig im Fenster (`ShelfAssignmentView`, Kopf in `header(showsTarget:)`).
