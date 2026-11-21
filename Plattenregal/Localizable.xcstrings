@@ -390,6 +390,26 @@
         }
       }
     },
+    "Einsortieren: Fächer auch in eigener Reihenfolge füllen – mit „Manuell“ kommt jede Platte ans Ende." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorting in: fill compartments in your own order too – with “Manual” each record goes to the end."
+          }
+        }
+      }
+    },
+    "Einstellungen: neuer Bereich „Experimentell“ mit den App-Symbolen und einem Lichtlauf als Erinnerung an die Wahl." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings: new “Experimental” section with the app icons and a light as a reminder of the choice."
+          }
+        }
+      }
+    },
     "Erhalten bleiben die %lld neuesten Stände und dazu der letzte Stand jedes der %lld jüngsten Tage, an denen gesichert wurde – zusammen höchstens %lld." : {
       "localizations" : {
         "en" : {

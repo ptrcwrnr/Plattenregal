@@ -1,3 +1,9 @@
+# Version 1.0.5 und DMG gebaut · 21.11.2026
+
+- **Version** 1.0.5 (Build 102032, vorher 1.0.4 / 102031), damit die veröffentlichte `dist/Plattenregal-1.0.4.dmg` unberührt bleibt. „Was ist neu“ (`Changelog`) mit zwei Zeilen für 1.0.5, deutsch und englisch: manuelles Füllen der Fächer, neuer Bereich „Experimentell“.
+- **DMG** `dist/Plattenregal-1.0.5.dmg` (`Scripts/make-dmg.sh`, Release nach `clean`), 14 893 146 Bytes, SHA-256 `977d969d…25f8226e`. Handbuch-PDFs mit 1.0.5 neu erzeugt (enthalten den Satz zu „Manuell“).
+- **Geprüft:** 336 Tests bestanden (darunter: neuester Changelog-Eintrag = Version der App). `hdiutil verify` gültig; in der DMG App 1.0.5 (102032), ab macOS 27.0, nur arm64, `codesign --verify --deep --strict` ohne Befund, Widget und Dock-Plugin dabei, Handbücher identisch mit dem Repository, keine Vorschau-Schalter im Release, englische Texte im Bundle. Nicht notarisiert, nicht veröffentlicht, nicht in `/Programme` installiert, kein Release-Text (`dist/Hinweise-1.0.5.md`) – das folgt bei einer Veröffentlichung.
+
 # Neuer Reiter „Experimentell“: Lichtlauf wählbar, App-Symbol umgezogen · 21.11.2026
 
 - **Lichtlauf optional:** Der Lichtlauf um „Alphabetisch | Manuell“ in „Platte hinzufügen“ ist jetzt ab Werk **aus** und lässt sich unter **Einstellungen → Experimentell** einschalten (`ShelfAddOrder.lightRunKey`). Aus bekommt der Umschalter keine Ebene dafür (`lightRunDue: nil`). „Einstellungen zurücksetzen“ schaltet ihn wieder aus (es löscht alle eigenen Schlüssel).
