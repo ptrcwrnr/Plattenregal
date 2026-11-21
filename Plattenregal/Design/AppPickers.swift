@@ -22,6 +22,12 @@ struct GlassSegmentedPicker<Value: Hashable, Label: View>: View {
     var separators = false
     /// Right-click on an option, with the click position (see `onSecondaryClick`).
     var secondaryClick: ((Value, UnitPoint) -> Void)? = nil
+    /// Once, when shown: a light runs one lap around the row (see `LightRun`).
+    /// `true` while it is still due; `lightRunStarted` then takes it back, so
+    /// a rebuilt view doesn't run it again. `nil` (all other pickers): no
+    /// light and no layer for it.
+    var lightRunDue: Bool? = nil
+    var lightRunStarted: () -> Void = {}
     @ViewBuilder let label: (Value) -> Label
 
     /// The option the pill stands on or travels to. Follows `selection` in
@@ -100,6 +106,15 @@ struct GlassSegmentedPicker<Value: Hashable, Label: View>: View {
                     }
                 }
                 .glassEffect(AppStyle.isAtelier ? .identity : .regular.interactive(), in: .capsule)
+                .overlay {
+                    if let lightRunDue {
+                        if AppStyle.isAtelier {
+                            LightRun(shape: RoundedRectangle(cornerRadius: AppStyle.atelierControlRadius), isDue: lightRunDue, started: lightRunStarted)
+                        } else {
+                            LightRun(shape: Capsule(), isDue: lightRunDue, started: lightRunStarted)
+                        }
+                    }
+                }
         } else {
             row
         }
@@ -299,5 +314,112 @@ struct OverviewLayoutPicker: View {
                 .accessibilityLabel(layout.title)
                 .help(layout.title)
         }
+    }
+}
+
+/// A light running once along the rim of a control, so a choice there isn't
+/// forgotten: a faint, soft glow in the accent color that starts from rest
+/// while it fades in and slows down towards the end of its one lap while it
+/// fades out – it glides in and out rather than starting or stopping (`AppStyle.lightRun…`). Drawn only during that lap – before and
+/// after there is no layer at all, so nothing is left to render – and never
+/// with reduce motion. The glow is a trimmed outline of the shape, so it
+/// travels evenly along straight edges and round ends alike; it is diffuse
+/// without a blur (no offscreen pass per frame): a few strokes, the wider
+/// ones fainter, each brightening from its tail to its head.
+struct LightRun<S: InsettableShape>: View {
+    let shape: S
+    /// Run once shown and settled (see `GlassSegmentedPicker.lightRunDue`).
+    let isDue: Bool
+    let started: () -> Void
+    @State private var running = false
+
+    private struct Phase {
+        /// Where the head of the light stands on the rim, 0…1.
+        var head: CGFloat = 0
+        /// How much of the rim it covers; shorter as it slows down.
+        var length: CGFloat = 0
+        var glow: Double = 0
+    }
+
+    var body: some View {
+        // A clear base, so `.task` runs before anything is drawn (an empty
+        // stack may never appear).
+        Color.clear.overlay {
+            if running {
+                let shape = shape, accent = AppStyle.accent
+                // `repeating: false` would hold the first frame; the lap ends
+                // dark and the layer goes right after it (below), so a
+                // second one never shows.
+                Color.clear.keyframeAnimator(initialValue: Phase(), repeating: true) { _, phase in
+                    Self.light(phase, along: shape, in: accent)
+                } keyframes: { _ in
+                    let lap = AppStyle.lightRunDuration, length = AppStyle.lightRunLength
+                    // Picks up speed from rest, slows to a halt at the end of the lap.
+                    KeyframeTrack(\.head) {
+                        CubicKeyframe(1, duration: lap, startVelocity: 0, endVelocity: 0)
+                    }
+                    // Grows as it speeds up, shrinks as it slows down.
+                    KeyframeTrack(\.length) {
+                        CubicKeyframe(length, duration: lap * 0.35)
+                        LinearKeyframe(length, duration: lap * 0.2)
+                        CubicKeyframe(length * 0.4, duration: lap * 0.45)
+                    }
+                    // Faded in over the slow start, out over the slow end.
+                    KeyframeTrack(\.glow) {
+                        CubicKeyframe(1, duration: lap * 0.35)
+                        LinearKeyframe(1, duration: lap * 0.15)
+                        CubicKeyframe(0, duration: lap * 0.5)
+                    }
+                }
+                .task {
+                    // Gone once the lap is over.
+                    try? await Task.sleep(for: .seconds(AppStyle.lightRunDuration))
+                    running = false
+                }
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        // Starts only once the panel has settled: opening it builds its
+        // content more than once, and a lap begun in the first build was cut
+        // off with it. A view dropped meanwhile cancels its wait and leaves
+        // the lap due for the next one.
+        .task {
+            guard isDue, !AppStyle.reduceMotion else { return }
+            try? await Task.sleep(for: .seconds(AppStyle.lightRunDelay))
+            guard !Task.isCancelled else { return }
+            started()
+            running = true
+        }
+    }
+
+    /// Slices of the stretch behind the head, from faint at the tail to the
+    /// head; each in a fine core and a wider, fainter halo. Across the start
+    /// of the outline a slice is drawn in two pieces.
+    private nonisolated static func light(_ phase: Phase, along shape: S, in accent: Color) -> some View {
+        // The fine core as thin as an ordinary rim, the halo a little wider.
+        let line = DesignScale.borderWidth
+        let rim = shape.inset(by: line / 2)
+        let slices = 5
+        let step = phase.length / CGFloat(slices)
+        return ZStack {
+            ForEach(0..<slices, id: \.self) { index in
+                let to = phase.head - step * CGFloat(slices - 1 - index)
+                let from = to - step
+                // Brightest at the head; the tail fades into the rim.
+                let strength = Double(index + 1) / Double(slices)
+                ForEach([(width: line * 2.5, share: 0.3), (width: line, share: 1.0)], id: \.width) { stroke in
+                    let color = accent.opacity(AppStyle.lightRunOpacity * stroke.share * strength)
+                    let style = StrokeStyle(lineWidth: stroke.width, lineCap: .butt)
+                    if to > 0 {
+                        rim.trim(from: max(from, 0), to: to).stroke(color, style: style)
+                    }
+                    if from < 0 {
+                        rim.trim(from: 1 + from, to: min(1 + to, 1)).stroke(color, style: style)
+                    }
+                }
+            }
+        }
+        .opacity(phase.glow)
     }
 }

@@ -226,6 +226,42 @@ extension AllTests {
             #expect(abba.shelf?.id == first.id && abba.positionInShelf == 1)
         }
 
+        /// "Manuell": each click appends behind the records there,
+        /// so they stand in the order clicked – also one that belongs elsewhere.
+        @Test func addingManuallyAppendsEachRecord() throws {
+            let c = try LibraryStorage.makeContainer(inMemory: true)
+            let context = c.mainContext
+            let positions = PositionService(context: context)
+            let shelves = try context.fetch(FetchDescriptor<Shelf>())
+            let first = try #require(shelves.first { $0.sortOrder == 1 })
+            let second = try #require(shelves.first { $0.sortOrder == 2 })
+            let moby = try positions.insert(release: Release(artist: "Moby", title: "Play"), shelf: first)
+            try positions.insert(release: Release(artist: "Portishead", title: "Dummy"), shelf: second)
+            let zappa = try positions.insert(release: Release(artist: "Zappa", title: "Apostrophe"), shelf: nil)
+            let abba = try positions.insert(release: Release(artist: "Abba", title: "Arrival"), shelf: nil)
+            let can = try positions.insert(release: Release(artist: "Can", title: "Tago Mago"), shelf: nil)
+
+            let session = ShelfAssignmentSession(shelf: first)
+            session.order = .manual
+            session.load(context, owner: nil, labels: ShelfLabels())
+            #expect(session.belongsElsewhere[zappa.id] != nil)
+            // Its row tells the end of this compartment, not its alphabetical place elsewhere.
+            #expect(session.place(for: zappa)?.shelf.id == first.id && session.place(for: zappa)?.position == 2)
+
+            session.add(zappa, in: context)
+            session.add(abba, in: context)
+            session.add(can, in: context)
+            #expect(session.error == nil && session.addedCount == 3)
+            #expect(PositionService(context: context).ordered(first).map(\.id) == [moby.id, zappa.id, abba.id, can.id])
+            #expect(session.placed(can)?.position == 4 && session.placed(can)?.before?.id == abba.id)
+
+            // Back to alphabetical: the next one goes to its place again.
+            let air = try positions.insert(release: Release(artist: "Air", title: "Moon Safari"), shelf: nil)
+            session.order = .alphabetical
+            session.add(air, in: context)
+            #expect(air.positionInShelf == 1)
+        }
+
         @Test func sortingInPutsEachRecordIntoItsOwnShelf() throws {
             let c = try LibraryStorage.makeContainer(inMemory: true)
             let context = c.mainContext

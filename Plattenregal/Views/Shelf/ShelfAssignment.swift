@@ -21,6 +21,8 @@ struct ShelfAssignmentView: View {
     /// Opens the settings on "Listen".
     var openMissing: () -> Void = {}
     @Environment(\.modelContext) private var context
+    /// Alphabetisch or Manuell, remembered (see `ShelfAddOrder`).
+    @AppStorage(ShelfAddOrder.key) private var addOrder = ShelfAddOrder.alphabetical
 
     static let listWidth: CGFloat = 660
 
@@ -28,6 +30,8 @@ struct ShelfAssignmentView: View {
         addColumn
             .frame(width: Self.listWidth, height: 640)
             .onChange(of: missingIDs) { _, ids in session.syncMissing(ids) }
+            .onAppear { session.order = addOrder }
+            .onChange(of: addOrder) { _, order in session.order = order }
     }
 
     private var addColumn: some View {
@@ -36,6 +40,15 @@ struct ShelfAssignmentView: View {
         return VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: AppStyle.rowSpacing) {
                 targetCard
+                if !session.isRackWide {
+                    // Where a click puts the record: its alphabetical place or
+                    // behind the last one, so the clicks set the order.
+                    GlassSegmentedPicker(selection: $addOrder.animation(AppStyle.standardAnimation),
+                                         options: ShelfAddOrder.allCases, small: true,
+                                         lightRunDue: session.orderHintDue,
+                                         lightRunStarted: { [session] in session.orderHintStarted() }) { Text($0.title) }
+                        .help(String(localized: "Alphabetisch: jede Platte an ihre alphabetische Stelle. Manuell: jede Platte hinten ans Fach, in der Reihenfolge deiner Klicks."))
+                }
                 if let error = session.error {
                     AppBanner(message: error, kind: .error)
                         .transition(AppStyle.funnelTransition())
@@ -46,6 +59,7 @@ struct ShelfAssignmentView: View {
             ZStack {
                 ShelfAssignmentGrid(items: items, missingEnabled: missingEnabled,
                                     rackWide: session.isRackWide,
+                                    appends: session.appendsInClickOrder,
                                     belongsElsewhere: session.belongsElsewhere,
                                     toggleMissing: { [session, context] copy in session.toggleMissing(copy, in: context) },
                                     hover: { [session] copy, hovering in session.hover(copy, hovering) },
@@ -94,7 +108,7 @@ struct ShelfAssignmentView: View {
                 guard let spot = session.spot(for: copy) else { return String(localized: "\(artist) – noch steht keine Platte im Regal") }
                 return String(localized: "\(artist) in „\(name(spot.shelf))“ \(place(spot))")
             }
-            if let other = session.belongsElsewhere[copy.id] { return String(localized: "\(artist) gehört in „\(other)“") }
+            if !session.appendsInClickOrder, let other = session.belongsElsewhere[copy.id] { return String(localized: "\(artist) gehört in „\(other)“") }
             if let spot = session.spot(for: copy) { return String(localized: "\(artist) \(place(spot))") }
         }
         if let copy = session.lastAddedHere, let spot = session.placed(copy) {
@@ -102,6 +116,7 @@ struct ShelfAssignmentView: View {
             if session.isRackWide { return String(localized: "Zuletzt „\(artist)“ in „\(name(spot.shelf))“ \(place(spot))") }
             return String(localized: "Zuletzt „\(artist)“ \(place(spot))")
         }
+        if session.appendsInClickOrder { return String(localized: "Jede Platte kommt ans Ende, in der Reihenfolge deiner Klicks") }
         return String(localized: "Jede Platte kommt an ihre alphabetische Stelle")
     }
 
@@ -149,6 +164,8 @@ private struct ShelfAssignmentGrid: View {
     let items: [RecordCopy]
     let missingEnabled: Bool
     let rackWide: Bool
+    /// Manual: every row goes to the end of this compartment.
+    let appends: Bool
     let belongsElsewhere: [UUID: String]
     let toggleMissing: (RecordCopy) -> Void
     let hover: (RecordCopy, Bool) -> Void
@@ -164,8 +181,8 @@ private struct ShelfAssignmentGrid: View {
             LazyVStack(alignment: .leading, spacing: CoverGrid.spacing) {
                 ForEach(items) { copy in
                     ShelfAssignmentRow(copy: copy, location: location(copy),
-                                       elsewhere: !rackWide && belongsElsewhere[copy.id] != nil,
-                                       rackWide: rackWide,
+                                       elsewhere: !rackWide && !appends && belongsElsewhere[copy.id] != nil,
+                                       rackWide: rackWide, appends: appends,
                                        hover: { hover(copy, $0) }) { add(copy) }
                         .gridSecondaryClickCell(copy.id, in: clicks)
                         .popover(isPresented: Binding(get: { menuFor?.id == copy.id }, set: { if !$0, menuFor?.id == copy.id { menuFor = nil } }),
@@ -182,6 +199,8 @@ private struct ShelfAssignmentGrid: View {
             }
             .gridSecondaryClickGrid(clicks)
             .padding(.horizontal, AppStyle.pagePadding)
+            // The first cover as far below the card (or the order picker) as
+            // the picker below the card.
             .padding(.top, AppStyle.rowSpacing)
             .padding(.bottom, AppStyle.pagePadding)
             .animation(AppStyle.layoutAnimation, value: items.map(\.id))
@@ -202,6 +221,8 @@ private struct ShelfAssignmentRow: View {
     /// "Platte hinzufügen": belongs in another shelf than the open one.
     let elsewhere: Bool
     let rackWide: Bool
+    /// Manual: it goes behind the last record of the compartment.
+    let appends: Bool
     let hover: (Bool) -> Void
     let add: () -> Void
     @State private var hovering = false
@@ -255,6 +276,7 @@ private struct ShelfAssignmentRow: View {
         if rackWide {
             return location == nil ? "" : String(localized: "Klick: hier einsortieren. Rechtsklick: weitere Aktionen.")
         }
+        if appends { return String(localized: "Klick: hinten ans Fach anhängen. Rechtsklick: weitere Aktionen.") }
         if elsewhere { return String(localized: "Klick: trotzdem in dieses Fach hinzufügen. Rechtsklick: weitere Aktionen.") }
         return String(localized: "Klick: an ihrer alphabetischen Stelle ins Fach hinzufügen. Rechtsklick: weitere Aktionen.")
     }

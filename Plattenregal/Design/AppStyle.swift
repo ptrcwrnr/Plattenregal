@@ -432,6 +432,17 @@ enum AppStyle {
     static let pulseRestDuration: TimeInterval = 0.8
     static let pulseRepeatCount = 3
     static let pulseCurve = UnitCurve.easeInOut
+    /// A light running once around a choice that is easy to forget
+    /// (`LightRun`, "Platte hinzufügen": Alphabetisch or Manuell): once the
+    /// panel has opened, one lap along the rim, speeding up from rest while
+    /// it fades in, slowing down while it fades out – it glides in and out. Faint and
+    /// soft on purpose. With reduce motion none.
+    static let lightRunDelay: TimeInterval = 0.5
+    static let lightRunDuration: TimeInterval = 2.2
+    /// The part of the rim the light covers at once (less as it slows down).
+    static let lightRunLength: CGFloat = 0.25
+    /// Its strongest opacity, at the head of its fine core.
+    nonisolated static let lightRunOpacity: Double = 0.45
     /// Insert/remove transition matching the above: slide + fade, or just fade.
     /// The app's one transition for anything that appears or disappears as a
     /// block (cards, banners, status lines, expanding lists, toasts): it pours

@@ -1,6 +1,24 @@
 import SwiftUI
 import SwiftData
 
+/// "Platte hinzufügen" in a compartment: each record to its alphabetical
+/// place, or manually to the end of the compartment, so the records stand
+/// in the order they were clicked (an order of one's own). Remembered across
+/// openings; "Einsortieren" from the round button is always alphabetical.
+nonisolated enum ShelfAddOrder: String, CaseIterable, Identifiable {
+    case alphabetical, manual
+    static let key = "shelfAddOrder"
+    var id: Self { self }
+    var title: String {
+        switch self {
+        case .alphabetical: String(localized: "Alphabetisch")
+        case .manual: String(localized: "Manuell")
+        }
+    }
+    /// The choice last made (the panel's `@AppStorage` writes it).
+    static var stored: Self { AppDefaults.store.string(forKey: key).flatMap(Self.init) ?? .alphabetical }
+}
+
 /// One opening of the "Platte hinzufügen" sheet.
 ///
 /// SwiftUI may rebuild the sheet's content at any time (e.g. when the first
@@ -38,6 +56,18 @@ final class ShelfAssignmentSession: Identifiable {
     /// of its compartments the open one decides (see `AlphabeticalPlacement.preferredIndex`).
     private let openShelf: UUID?
     private let shownCabinet: UUID?
+    /// Where a click puts the record in this compartment (see `ShelfAddOrder`).
+    /// Rack-wide always alphabetical. Taken from the stored choice right
+    /// away, so the rows' first places already follow it.
+    var order: ShelfAddOrder = .stored {
+        didSet { if order != oldValue { placeCache = [:] } }
+    }
+    /// The light around "Alphabetisch | Manuell" runs once per opening, even
+    /// when SwiftUI rebuilds the panel (see `LightRun`).
+    @ObservationIgnored private(set) var orderHintDue = true
+    func orderHintStarted() { orderHintDue = false }
+    /// Each click appends behind the records already there.
+    var appendsInClickOrder: Bool { shelf != nil && order == .manual }
 
     init(shelf: Shelf?, openShelf: UUID? = nil, shownCabinet: UUID? = nil) {
         self.shelf = shelf
@@ -66,13 +96,19 @@ final class ShelfAssignmentSession: Identifiable {
     /// shelf, and the two it would stand between. Rack-wide its place in the
     /// cabinet shown – between two compartments the preferred one. `nil` while no
     /// shelf holds records yet.
+    /// Manual: behind the last record of this shelf.
     func spot(for copy: RecordCopy) -> AlphabeticalPlacement.Spot? {
         guard let shelf else { return rackSpot(for: copy) }
-        return AlphabeticalPlacement.spot(for: copy, in: shelf)
+        guard order == .manual else { return AlphabeticalPlacement.spot(for: copy, in: shelf) }
+        let items = PositionService.inShelfOrder(shelf.copies, excluding: copy.id)
+        return AlphabeticalPlacement.Spot(shelf: shelf, position: items.count + 1, before: items.last, after: nil)
     }
 
     /// Where an added `copy` stands now and between which records.
     func placed(_ copy: RecordCopy) -> AlphabeticalPlacement.Spot? {
+        // Manual: it may not stand at the end any more (the order was
+        // switched since, or a later one went behind it): where it is now.
+        if appendsInClickOrder, let shelf { return AlphabeticalPlacement.current(for: copy, in: [shelf]) }
         guard shelf == nil else { return spot(for: copy) }
         return AlphabeticalPlacement.current(for: copy, in: shelves)
     }
@@ -84,7 +120,7 @@ final class ShelfAssignmentSession: Identifiable {
     func place(for copy: RecordCopy) -> AlphabeticalPlacement.Spot? {
         if let known = placeCache[copy.id] { return known }
         guard !isGone(copy) else { return nil }
-        let spot = shelf != nil && belongsElsewhere[copy.id] == nil ? spot(for: copy) : rackSpot(for: copy)
+        let spot = shelf != nil && (belongsElsewhere[copy.id] == nil || appendsInClickOrder) ? spot(for: copy) : rackSpot(for: copy)
         placeCache[copy.id] = .some(spot)
         return spot
     }
@@ -151,7 +187,8 @@ final class ShelfAssignmentSession: Identifiable {
         // "+" at a compartment.
         guard let spot = spot(for: copy), !spot.shelf.isDeleted, spot.shelf.modelContext != nil else { return }
         do {
-            // Its alphabetical place; standing in a shelf now, it turned up after all.
+            // Its alphabetical place or the end of the shelf; standing in a
+            // shelf now, it turned up after all.
             try PositionService(context: context).move(copy, to: spot.shelf, position: spot.position, found: true)
             // Positions behind it moved on.
             placeCache = [:]

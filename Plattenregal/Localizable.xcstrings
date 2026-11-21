@@ -130,6 +130,16 @@
         }
       }
     },
+    "Alphabetisch: jede Platte an ihre alphabetische Stelle. Manuell: jede Platte hinten ans Fach, in der Reihenfolge deiner Klicks." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alphabetical: every record goes to its alphabetical spot. Manual: every record goes to the end of the compartment, in the order you click."
+          }
+        }
+      }
+    },
     "Als %@ exportieren" : {
       "localizations" : {
         "en" : {
@@ -436,6 +446,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In the demo, the icon only applies while it runs."
+          }
+        }
+      }
+    },
+    "Jede Platte kommt ans Ende, in der Reihenfolge deiner Klicks" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every record goes to the end, in the order you click"
+          }
+        }
+      }
+    },
+    "Klick: hinten ans Fach anhängen. Rechtsklick: weitere Aktionen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click: add to the end of the compartment. Right-click: more actions."
           }
         }
       }
@@ -6733,6 +6763,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS is waiting for your approval in System Settings → General → Login Items."
+          }
+        }
+      }
+    },
+    "Manuell" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manual"
           }
         }
       }

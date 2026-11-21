@@ -1,3 +1,11 @@
+# „Platte hinzufügen“: Fächer auch manuell belegen · 21.11.2026
+
+- **Anlass:** Über „+“ im Fach landete jede Platte an ihrer alphabetischen Stelle, egal in welcher Reihenfolge geklickt wurde – so war das Fenster gebaut. Eine eigene Reihenfolge ließ sich nur nachträglich Platte für Platte einstellen.
+- **Neu:** Unter der Fachkarte der Umschalter **Alphabetisch | Manuell** (`ShelfAddOrder`, gemerkt). „Manuell“ hängt jede angeklickte Platte hinten ans Fach an, die Platten stehen also in Klickreihenfolge; Zeilen, Karte und Hilfetext sagen „ans Ende“. „Einsortieren“ über den runden Knopf bleibt alphabetisch. Englisch „Alphabetical | Manual“, Handbuch (deutsch und englisch) um einen Satz ergänzt.
+- **Lichtlauf:** Bei jedem Öffnen läuft einmal ein dezentes, weiches Licht um den Umschalter (`LightRun`, Werte zentral in `AppStyle.lightRun…`): läuft aus der Ruhe an, gleitet am Ende aus, dünn und ohne Unschärfe, in der Akzentfarbe des Designs (Modern: gewählte Akzentfarbe, Klassisch und Vinyl ihre eigene). Startet erst, wenn das Fenster steht; danach gibt es keine Ebene mehr, andere Umschalter bekommen gar keine. Mit „Bewegung reduzieren“ kein Lauf.
+- **Abstände:** Karte → Umschalter und Umschalter → erstes Cover gleich (`rowSpacing`).
+- **Geprüft:** 335 Tests bestanden, neu `addingManuallyAppendsEachRecord` (drei Platten landen in Klickreihenfolge am Ende, auch eine, die woanders hingehört; zurück auf Alphabetisch wieder an die alphabetische Stelle). Demo in Modern, Klassisch und Vinyl als Bildserie angesehen: eine Runde, sanft an und aus, Farbe passt zum Design. CPU nach dem Lauf in Ruhe bei 0,00 s je 3 s (einzelne Ausreißer lange danach kommen nicht vom Lauf). Abstände pixelgenau gemessen (je 12 pt). Handbuch-PDFs probeweise erzeugt: weiter 10 Seiten; die mitgelieferten PDFs werden wie üblich mit der nächsten DMG neu gebaut.
+
 # Social-Media-Beiträge zu 1.0.4 im Design Vinyl · 09.11.2026
 
 - **Zwei neue Beiträge** (1080 × 1350, `Marketing/Bilder/`, nur lokal): `post-update-1-0-4` – „Neu in 1.0.4 · Vinyl. Das neue Design.“ mit einem Ausschnitt der echten Collection in Vinyl und dem aufgeklappten runden Knopf; `post-update-1-0-4-neu` – „Aufgeräumt bis ins Fach.“ mit sechs Neuerungen als Textliste (Vinyl und App-Symbole, Listen, Einsortieren, runder Knopf, Einstellungen, Leistung), aufgebaut wie der Beitrag zu 1.0.2.
