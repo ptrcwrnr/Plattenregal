@@ -221,6 +221,8 @@ import ServiceManagement
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("--simulate-login-launch") { return true }
         #endif
+        // Started at login by another copy, which handed over (`LoginHandOff`).
+        if LoginHandOff.isHandedOver { return true }
         guard let event = NSAppleEventManager.shared().currentAppleEvent,
               event.eventClass == kCoreEventClass, event.eventID == kAEOpenApplication else { return false }
         return event.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
@@ -262,7 +264,16 @@ nonisolated enum QuitDecision: Equatable {
         status = SMAppService.mainApp.status
     }
 
+    /// Switching on only from the installed copy: macOS would keep this
+    /// copy's place – a build in Xcode's folders or the disk image – and
+    /// start it at login instead of the app in the Dock. Off goes from anywhere.
+    var canSwitchOn: Bool { AppInstallation.currentIsInstalled }
+
     func set(_ on: Bool) {
+        guard !on || canSwitchOn else {
+            AppLog.warning("App", "Bei der Anmeldung öffnen nicht eingetragen: diese Kopie ist nicht installiert (\(Bundle.main.bundlePath))")
+            return
+        }
         do {
             if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
             failed = false
@@ -276,5 +287,132 @@ nonisolated enum QuitDecision: Equatable {
 
     func openSystemSettings() {
         SMAppService.openSystemSettingsLoginItems()
+    }
+
+    /// Entered anew from this copy, so macOS keeps this copy's place from
+    /// now on (after a hand-over, see `LoginHandOff`). Nothing when off.
+    func reenter() {
+        refresh()
+        guard isOn, canSwitchOn else { return }
+        do {
+            try SMAppService.mainApp.unregister()
+            try SMAppService.mainApp.register()
+            AppLog.info("App", "Bei der Anmeldung öffnen neu eingetragen für \(Bundle.main.bundlePath)")
+        } catch {
+            AppLog.error("App", "Anmeldeobjekt nicht neu eingetragen: \(error)")
+        }
+        refresh()
+    }
+}
+
+/// Which copy of the app this is. macOS finds the login item by its bundle
+/// ID and may start any copy it knows of – on 2026-11-25 it was the Debug
+/// build in Xcode's DerivedData, and the app in the Dock then found the
+/// collection taken. So only an installed copy sets up the login item, and
+/// another one started at login hands over (`LoginHandOff`).
+nonisolated enum AppInstallation {
+    /// Not a copy to start at login: Xcode's builds, a mounted disk image,
+    /// a copy macOS runs from a hidden place (App Translocation), the trash.
+    static func isInstalled(_ url: URL) -> Bool {
+        let path = url.standardizedFileURL.path
+        guard !path.hasPrefix("/Volumes/") else { return false }
+        return !["/DerivedData/", "/Build/Products/", "/AppTranslocation/", "/.Trash/"].contains { path.contains($0) }
+    }
+
+    /// This running copy. A Debug build never counts, wherever it lies.
+    static var currentIsInstalled: Bool {
+        #if DEBUG
+        false
+        #else
+        isInstalled(Bundle.main.bundleURL)
+        #endif
+    }
+
+    /// The installed copy to hand over to, other than `current`: the one in
+    /// /Applications first, then one in ~/Applications, else any.
+    static func preferredCopy(among candidates: [URL], current: URL) -> URL? {
+        let own = current.standardizedFileURL.path
+        func rank(_ url: URL) -> Int {
+            let path = url.standardizedFileURL.path
+            return path.hasPrefix("/Applications/") ? 0 : path.contains("/Applications/") ? 1 : 2
+        }
+        return candidates.filter { $0.standardizedFileURL.path != own && isInstalled($0) }.min { rank($0) < rank($1) }
+    }
+
+    /// Every copy macOS knows of with this bundle ID.
+    static func installedCopy() -> URL? {
+        let copies = NSWorkspace.shared.urlsForApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "")
+        return preferredCopy(among: copies, current: Bundle.main.bundleURL)
+    }
+}
+
+/// A copy that isn't installed, started at login (see `AppInstallation`):
+/// it starts the installed copy and quits. The installed copy then starts
+/// as at login and enters itself as the login item. The note goes through
+/// the shared settings – every copy has the same bundle ID, and a sandboxed
+/// app can't hand launch arguments to another.
+@MainActor enum LoginHandOff {
+    private static let requestKey = "loginHandOffRequested"
+    /// A note older than this is a leftover, not this login's.
+    nonisolated private static let validity: TimeInterval = 60
+
+    /// Read once at launch and taken back: this start is a hand-over.
+    static let isHandedOver: Bool = {
+        let defaults = UserDefaults.standard
+        guard let date = defaults.object(forKey: requestKey) as? Date else { return false }
+        defaults.removeObject(forKey: requestKey)
+        return isFresh(date, now: .now)
+    }()
+
+    nonisolated static func isFresh(_ date: Date, now: Date) -> Bool {
+        let age = now.timeIntervalSince(date)
+        return age >= 0 && age < validity
+    }
+
+    /// True: handing over, this copy quits shortly. False: there is no
+    /// installed copy, this one starts as usual.
+    static func start(fallback: @escaping @MainActor () -> Void) -> Bool {
+        guard !AppInstallation.currentIsInstalled, let target = AppInstallation.installedCopy() else { return false }
+        AppLog.info("App", "Bei der Anmeldung als nicht installierte Kopie gestartet (\(Bundle.main.bundlePath)), übergibt an \(target.path)")
+        // No Dock icon, no window while it quits.
+        NSApp.setActivationPolicy(.prohibited)
+        for window in NSApp.windows { window.orderOut(nil) }
+        let own = ProcessInfo.processInfo.processIdentifier
+        let running = NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "")
+            .contains { $0.processIdentifier != own && !$0.isTerminated && $0.bundleURL?.standardizedFileURL.path == target.standardizedFileURL.path }
+        guard !running else {
+            AppLog.info("App", "Die installierte Kopie läuft schon, diese hier beendet sich")
+            NSApp.terminate(nil)
+            return true
+        }
+        UserDefaults.standard.set(Date.now, forKey: requestKey)
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.activates = false
+        // This copy still runs with the same bundle ID: without it macOS
+        // would only bring this one forward.
+        configuration.createsNewApplicationInstance = true
+        fallbackStart = fallback
+        NSWorkspace.shared.openApplication(at: target, configuration: configuration) { _, error in
+            let message = error.map { "\($0)" }
+            DispatchQueue.main.async { finish(error: message) }
+        }
+        // The new copy waits for the collection this one holds; macOS may
+        // only answer once it has finished launching. Quit anyway.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { finish(error: nil) }
+        return true
+    }
+
+    /// Set while a hand-over waits for macOS; taken by the first answer.
+    private static var fallbackStart: (@MainActor () -> Void)?
+
+    /// Started: this copy quits. Refused: this copy starts after all.
+    private static func finish(error: String?) {
+        guard let fallback = fallbackStart else { return }
+        fallbackStart = nil
+        guard let error else { NSApp.terminate(nil); return }
+        UserDefaults.standard.removeObject(forKey: requestKey)
+        AppLog.error("App", "Übergabe an die installierte Kopie fehlgeschlagen, diese hier startet: \(error)")
+        NSApp.setActivationPolicy(.regular)
+        fallback()
     }
 }

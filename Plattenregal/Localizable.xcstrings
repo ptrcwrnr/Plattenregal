@@ -470,6 +470,16 @@
         }
       }
     },
+    "Geht nur in der installierten App im Ordner „Programme“. Diese Kopie läuft von anderswo, etwa aus Xcode oder dem Disk-Image – macOS würde sonst sie beim Anmelden starten." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only works in the installed app in the Applications folder. This copy runs from somewhere else, such as Xcode or the disk image – macOS would otherwise start this one when you log in."
+          }
+        }
+      }
+    },
     "Geometrisch" : {
       "localizations" : {
         "en" : {

@@ -48,6 +48,8 @@ struct GeneralSettingsView: View {
                 SettingsRow(title: String(localized: "Bei der Anmeldung öffnen"), hint: loginHint) {
                     Toggle("Bei der Anmeldung öffnen", isOn: Binding(get: { loginItem.isOn }, set: { loginItem.set($0) }))
                         .labelsHidden().toggleStyle(.switch)
+                        // Off still works from this copy, on only from the installed one.
+                        .disabled(!loginItem.isOn && !loginItem.canSwitchOn)
                 }
                 if loginItem.needsApproval {
                     Divider()
@@ -157,6 +159,7 @@ struct GeneralSettingsView: View {
 
     private var loginHint: String {
         if loginItem.failed { return String(localized: "macOS hat die Änderung nicht angenommen. Unter Systemeinstellungen → Allgemein → Anmeldeobjekte lässt sich Plattenregal auch von Hand eintragen.") }
+        if !loginItem.isOn, !loginItem.canSwitchOn { return String(localized: "Geht nur in der installierten App im Ordner „Programme“. Diese Kopie läuft von anderswo, etwa aus Xcode oder dem Disk-Image – macOS würde sonst sie beim Anmelden starten.") }
         return AppLifecycle.shared.keepsRunning
             ? String(localized: "Startet Plattenregal beim Anmelden am Mac, ohne Fenster: nur mit der Schallplatte in der Menüleiste.")
             : String(localized: "Startet Plattenregal beim Anmelden am Mac.")

@@ -14,6 +14,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
         // Only here: macOS hands over the open event while launching finishes.
         let atLogin = AppLifecycle.launchedAsLoginItem
+        // A build from Xcode (or the disk image) started at login: the
+        // installed copy takes over, this one quits (see `AppInstallation`).
+        if atLogin, !DemoMode.isActive, LoginHandOff.start(fallback: { [self] in startServices(atLogin: true) }) { return }
+        startServices(atLogin: atLogin)
+        // Taken over from such a copy: from now on macOS starts this one.
+        if LoginHandOff.isHandedOver { LoginItem.shared.reenter() }
+    }
+
+    private func startServices(atLogin: Bool) {
         AppMenuSymbols.start()
         ShelfQuickSearch.shared.start()
         AppLifecycle.shared.start(launchedAtLogin: atLogin)
@@ -92,6 +101,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Before anything reads settings: the demo gets fresh ones of its own.
         DemoMode.prepare()
         AppLog.startSession(details: "macOS \(ProcessInfo.processInfo.operatingSystemVersionString)" + (DemoMode.isActive ? " · Demo" : "")
+                                // A build from Xcode or the disk image (see `AppInstallation`).
+                                + (AppInstallation.currentIsInstalled ? "" : " · nicht installiert")
                                 + (AppPreferences.shared.signatureDesign == .liquidGlass ? "" : " · Design \(AppPreferences.shared.signatureDesign.logName)"),
                             version: "\(info?["CFBundleShortVersionString"] as? String ?? "?") (\(info?["CFBundleVersion"] as? String ?? "?"))")
         FocusRings.disableGlobally()

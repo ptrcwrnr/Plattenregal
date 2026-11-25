@@ -17,7 +17,8 @@ enum LibraryStorage {
         } else {
             let url = try storeURL()
             try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try acquireInstanceLock(next: url)
+            // Handed over at login: the copy that started first still quits.
+            try acquireInstanceLock(next: url, wait: LoginHandOff.isHandedOver ? .seconds(15) : .seconds(5))
             config = ModelConfiguration("Plattenregal", schema: schema, url: url, cloudKitDatabase: .none)
         }
         let container = try ModelContainer(for: schema, migrationPlan: LibraryMigrationPlan.self, configurations: config)

@@ -324,6 +324,45 @@ extension AllTests {
             #expect(decide(background: true) == .quit)
         }
 
+        /// Only a copy in a lasting place may be the login item: never one of
+        /// Xcode's builds, a disk image, a translocated copy or the trash.
+        @Test func onlyInstalledCopiesCountAsInstalled() {
+            #expect(AppInstallation.isInstalled(URL(filePath: "/Applications/Plattenregal.app")))
+            #expect(AppInstallation.isInstalled(URL(filePath: "/Users/a/Applications/Plattenregal.app")))
+            #expect(AppInstallation.isInstalled(URL(filePath: "/Users/a/Tools/Plattenregal.app")))
+            #expect(!AppInstallation.isInstalled(URL(filePath: "/Users/a/Library/Developer/Xcode/DerivedData/Plattenregal-x/Build/Products/Debug/Plattenregal.app")))
+            #expect(!AppInstallation.isInstalled(URL(filePath: "/Users/a/Projekt/build/Build/Products/Release/Plattenregal.app")))
+            #expect(!AppInstallation.isInstalled(URL(filePath: "/Volumes/Plattenregal 1.0.5/Plattenregal.app")))
+            #expect(!AppInstallation.isInstalled(URL(filePath: "/private/var/folders/x/T/AppTranslocation/ABC/d/Plattenregal.app")))
+            #expect(!AppInstallation.isInstalled(URL(filePath: "/Users/a/.Trash/Plattenregal.app")))
+            // A Debug build never counts, also when the tests run.
+            #expect(!AppInstallation.currentIsInstalled)
+        }
+
+        /// The hand-over at login goes to /Applications first, then
+        /// ~/Applications, never to itself or another build.
+        @Test func loginHandOffPrefersTheApplicationsFolder() {
+            let derived = URL(filePath: "/Users/a/Library/Developer/Xcode/DerivedData/P-x/Build/Products/Debug/Plattenregal.app")
+            let release = URL(filePath: "/Users/a/Library/Developer/Xcode/DerivedData/P-x/Build/Products/Release/Plattenregal.app")
+            let system = URL(filePath: "/Applications/Plattenregal.app")
+            let home = URL(filePath: "/Users/a/Applications/Plattenregal.app")
+            let elsewhere = URL(filePath: "/Users/a/Tools/Plattenregal.app")
+            #expect(AppInstallation.preferredCopy(among: [release, elsewhere, home, system], current: derived) == system)
+            #expect(AppInstallation.preferredCopy(among: [elsewhere, home, derived], current: derived) == home)
+            #expect(AppInstallation.preferredCopy(among: [release, elsewhere], current: derived) == elsewhere)
+            #expect(AppInstallation.preferredCopy(among: [release, derived], current: derived) == nil)
+            // The installed copy itself has nothing to hand over to.
+            #expect(AppInstallation.preferredCopy(among: [URL(filePath: "/Applications/Plattenregal.app/")], current: system) == nil)
+        }
+
+        /// Only a note from this minute is a hand-over, not one left behind.
+        @Test func loginHandOffNoteIsShortLived() {
+            let now = Date.now
+            #expect(LoginHandOff.isFresh(now.addingTimeInterval(-5), now: now))
+            #expect(!LoginHandOff.isFresh(now.addingTimeInterval(-120), now: now))
+            #expect(!LoginHandOff.isFresh(now.addingTimeInterval(30), now: now))
+        }
+
         @Test func drawnCoversReplaceTheDiscogsImageStably() {
             let release = Release(discogsID: 4711, artist: "Air (2)", title: "Moon Safari")
             release.coverURL = "https://i.discogs.com/cover.jpg"
