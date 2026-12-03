@@ -1,3 +1,15 @@
+# Tests ohne Schlüsselbund, Abschluss der Einstellungs-Prüfung · 03.12.2026
+
+- **Testlauf ohne Schlüsselbund-Abfrage:** Der erste Testlauf nach den beiden Durchläufen hing mit „The test runner hung before establishing connection“. Der Bildschirm war nicht gesperrt.
+  - Ursache: Die App als Host der Tests las beim Start den echten Discogs-Token aus dem Schlüsselbund. Nach jedem Neubau ist sie für macOS ein neues Programm, also erschien die Passwortabfrage. Ohne jemanden davor kam der Test-Runner nie zum Zug.
+  - Lösung: `KeychainStore` liest und schreibt nichts, wenn die App Tests beherbergt (`XCTestConfigurationFilePath`), genau wie in Demo und Vorschau. Die Tests selbst nutzen ohnehin `FakeKeychain`.
+- **Geprüft:**
+  - Alle 347 Tests bestanden (345 bisherige und die 2 neuen aus Durchlauf 2), diesmal ohne Abfrage.
+  - Live in der Demo, also ohne Schlüsselbund: Regal zeigt Statuspunkte und Kacheln richtig, „Regal hinzufügen“ trägt beim Anlegen die Auswahlfarbe.
+  - Daten zeigt alle Größen. Die Sicherungen behalten ihren Wert über den 5-Sekunden-Takt hinweg.
+  - Die selbst gestartete Demo wurde per PID beendet. Die echte App wurde nicht angefasst.
+- **Offen geblieben:** Die macOS-Passwortabfrage aus dem ersten Testlauf kann noch auf dem Bildschirm stehen. Sie gehört zu einem schon beendeten Prozess und kann abgebrochen werden.
+
 # Einstellungen, Durchlauf 2: Randfälle und Leistung · 03.12.2026
 
 - **Apple-TV-Kopplungen überstehen das Zurücksetzen:**

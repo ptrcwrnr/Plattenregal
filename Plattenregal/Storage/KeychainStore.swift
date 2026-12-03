@@ -5,8 +5,12 @@ nonisolated enum KeychainStore {
     private static var query: [String: Any] { [kSecClass as String: kSecClassGenericPassword,
         kSecAttrService as String: "de.private.Plattenregal.discogs", kSecAttrAccount as String: "personal-token"] }
     /// Demo and preview launches must never read – or overwrite – the real
-    /// token (see `OfflineLaunch`).
-    private static var isDemo: Bool { OfflineLaunch.isActive }
+    /// token (see `OfflineLaunch`). Neither must the app as host of the
+    /// tests (they use their own `FakeKeychain`): a rebuilt test host is a
+    /// new program to macOS, which asked for the keychain password on every
+    /// test run – and with nobody there the runner hung before it started.
+    private static var isDemo: Bool { OfflineLaunch.isActive || isTestHost }
+    private static let isTestHost = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
     /// A non-empty token is stored. An unreadable keychain counts as yes: the
     /// sync then reports the actual problem.
     static var hasToken: Bool {
