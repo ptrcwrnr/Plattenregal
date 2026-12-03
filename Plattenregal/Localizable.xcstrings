@@ -230,16 +230,6 @@
         }
       }
     },
-    "Beim Öffnen läuft einmal ein dezentes Licht um die Wahl, damit du sie nicht übersiehst. Mit „Bewegung reduzieren“ in den Bedienungshilfen nie." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "When it opens, a subtle light runs once around the choice so you don’t overlook it. Never with “Reduce motion” in Accessibility."
-          }
-        }
-      }
-    },
     "Belegung wiederherstellen" : {
       "localizations" : {
         "en" : {
@@ -316,16 +306,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "To keep the icon in the Dock while the app is closed, keep Plattenregal in the Dock. If it was there before this update, drag it out of the Dock once and put it back."
-          }
-        }
-      }
-    },
-    "Das Fenster, das „+“ in einem Fach öffnet." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The window “+” opens in a compartment."
           }
         }
       }
@@ -530,12 +510,12 @@
         }
       }
     },
-    "Lichtlauf um „Alphabetisch | Manuell“" : {
+    "Manuell" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Light around “Alphabetical | Manual”"
+            "value" : "Manual"
           }
         }
       }
@@ -6833,16 +6813,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS is waiting for your approval in System Settings → General → Login Items."
-          }
-        }
-      }
-    },
-    "Manuell" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Manual"
           }
         }
       }

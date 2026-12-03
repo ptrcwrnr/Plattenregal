@@ -718,12 +718,9 @@ extension AllTests {
             #expect(model.hasStoredToken)
             #expect(model.status.isEmpty)
         }
-        /// "Experimentell": the last tab, and its light around the order
-        /// picker of "Platte hinzufügen" is off until switched on.
-        @Test func experimentalTabIsLastAndItsLightStartsOff() {
+        /// "Experimentell" is the last tab.
+        @Test func experimentalTabIsLast() {
             #expect(AppSettingsView.Tab.shown.last == .experimental)
-            #expect(ShelfAddOrder.lightRunDefault == false)
-            #expect(ShelfAddOrder.lightRunKey != ShelfAddOrder.key)
         }
 
         @Test func statisticsOrderDefaultDetection() {

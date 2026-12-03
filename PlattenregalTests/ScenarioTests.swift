@@ -213,6 +213,8 @@ extension AllTests {
             try positions.setMissing([aphex], true)
 
             let session = ShelfAssignmentSession(shelf: first)
+            // Not the stored choice: a Mac left on "M" must not change the test.
+            session.order = .alphabetical
             session.load(context, owner: nil, labels: ShelfLabels())
             // Fits here, then belongs elsewhere; a paused one keeps its place
             // (the view lists it under "Gesucht"), so found again it returns there.

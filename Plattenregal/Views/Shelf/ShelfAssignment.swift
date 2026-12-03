@@ -4,7 +4,8 @@ import SwiftData
 /// "+" in the compartment header: pick records that don't have a shelf yet.
 /// Records marked "Gesucht" aren't offered; the settings list them.
 /// A glass panel over the page, closed by a click beside it or Esc: the
-/// target compartment on a glass card, below it one row per record – the
+/// target compartment on a glass card – at its right edge the order choice
+/// ("abc" | numbered list) and the tally –, below it one row per record – the
 /// cover as large as in the compartment's grid, beside it across the panel
 /// the record and, larger, where it goes. A click adds it. No title – the card says what
 /// the panel is for. All state is in the session.
@@ -23,8 +24,6 @@ struct ShelfAssignmentView: View {
     @Environment(\.modelContext) private var context
     /// Alphabetisch or Manuell, remembered (see `ShelfAddOrder`).
     @AppStorage(ShelfAddOrder.key) private var addOrder = ShelfAddOrder.alphabetical
-    /// Einstellungen → Experimentell; off: the picker gets no layer for it.
-    @AppStorage(ShelfAddOrder.lightRunKey) private var lightRun = ShelfAddOrder.lightRunDefault
     /// Set right after the first load: from then on the card fades when the
     /// list runs empty (or fills again), not when the panel opens.
     @State private var settled = false
@@ -42,8 +41,8 @@ struct ShelfAssignmentView: View {
     private var addColumn: some View {
         // Records marked "Gesucht" wait in the settings, not here.
         let items = missingEnabled ? session.visible.filter { !session.missing.contains($0.id) } : session.visible
-        // Nothing left to add: the card and the order choice have nothing to
-        // say, the panel holds only the message, centred in it. They return
+        // Nothing left to add: the card (with the order choice) has nothing
+        // to say, the panel holds only the message, centred in it. It returns
         // when a record is released from the search list meanwhile.
         let empty = session.loaded && items.isEmpty
         return VStack(alignment: .leading, spacing: 0) {
@@ -83,21 +82,12 @@ struct ShelfAssignmentView: View {
         }
     }
 
-    /// The target card, the order choice and an error. Without records to
-    /// add only the error stays.
+    /// The target card (with the order choice) and an error. Without
+    /// records to add only the error stays.
     private func header(showsTarget: Bool) -> some View {
         VStack(alignment: .leading, spacing: AppStyle.rowSpacing) {
             if showsTarget {
                 targetCard
-                if !session.isRackWide {
-                    // Where a click puts the record: its alphabetical place or
-                    // behind the last one, so the clicks set the order.
-                    GlassSegmentedPicker(selection: $addOrder.animation(AppStyle.standardAnimation),
-                                         options: ShelfAddOrder.allCases, small: true,
-                                         lightRunDue: lightRun ? session.orderHintDue : nil,
-                                         lightRunStarted: { [session] in session.orderHintStarted() }) { Text($0.title) }
-                        .help(String(localized: "Alphabetisch: jede Platte an ihre alphabetische Stelle. Manuell: jede Platte hinten ans Fach, in der Reihenfolge deiner Klicks."))
-                }
             }
             if let error = session.error {
                 AppBanner(message: error, kind: .error)
@@ -110,20 +100,44 @@ struct ShelfAssignmentView: View {
 
     /// Where the records go, like "Standort" on the detail card: the shelf,
     /// and – for the row under the pointer, else the last one added – the
-    /// two records it goes between. The count of additions on the right.
+    /// two records it goes between. On the right the count of additions
+    /// and, for a compartment, the order choice beside the line that
+    /// explains it.
     private var targetCard: some View {
         AssignmentCard(title: session.isRackWide ? String(localized: "Noch nicht einsortiert")
                            : rangeLabel.map { String(localized: "Fach „\($0)“") } ?? String(localized: "Dieses Fach"),
                        detail: detail) {
-            if session.addedCount > 0 {
-                AssignmentTally(count: session.addedCount,
-                                one: session.isRackWide ? String(localized: "Platte einsortiert") : String(localized: "Platte hinzugefügt"),
-                                many: session.isRackWide ? String(localized: "Platten einsortiert") : String(localized: "Platten hinzugefügt"))
-                    .transition(.opacity)
+            HStack(spacing: AppStyle.rowSpacing) {
+                if session.addedCount > 0 {
+                    AssignmentTally(count: session.addedCount,
+                                    one: session.isRackWide ? String(localized: "Platte einsortiert") : String(localized: "Platte hinzugefügt"),
+                                    many: session.isRackWide ? String(localized: "Platten einsortiert") : String(localized: "Platten hinzugefügt"))
+                        .transition(.opacity)
+                    if !session.isRackWide {
+                        ControlSeparator().transition(.opacity)
+                    }
+                }
+                if !session.isRackWide {
+                    orderPicker
+                }
             }
         }
         .animation(AppStyle.standardAnimation, value: session.addedCount)
         .animation(AppStyle.quickAnimation, value: session.hoveredID)
+    }
+
+    /// Where a click puts the record: "abc", its alphabetical place, or a
+    /// numbered list, behind the last one, so the clicks set the order. Both
+    /// choices in view, as symbols like the grid/list picker: the card's line
+    /// beside them spells the chosen one out.
+    private var orderPicker: some View {
+        GlassSegmentedPicker(selection: $addOrder.animation(AppStyle.standardAnimation),
+                             options: ShelfAddOrder.allCases, small: true) { order in
+            Image(systemName: order.systemImage)
+                .accessibilityLabel(order.title)
+        }
+        .help(String(localized: "Alphabetisch: jede Platte an ihre alphabetische Stelle. Manuell: jede Platte hinten ans Fach, in der Reihenfolge deiner Klicks."))
+        .accessibilityLabel(String(localized: "Reihenfolge"))
     }
 
     private var detail: String {
@@ -224,8 +238,7 @@ private struct ShelfAssignmentGrid: View {
             }
             .gridSecondaryClickGrid(clicks)
             .padding(.horizontal, AppStyle.pagePadding)
-            // The first cover as far below the card (or the order picker) as
-            // the picker below the card.
+            // The first cover as far below the card as the header's own spacing.
             .padding(.top, AppStyle.rowSpacing)
             .padding(.bottom, AppStyle.pagePadding)
             .animation(AppStyle.layoutAnimation, value: items.map(\.id))

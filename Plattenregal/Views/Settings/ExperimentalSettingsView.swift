@@ -8,7 +8,6 @@ import SwiftUI
 struct ExperimentalSettingsView: View {
     @State private var preferences = AppPreferences.shared
     @State private var dockTile = DockTileLink.shared
-    @AppStorage(ShelfAddOrder.lightRunKey) private var lightRun = ShelfAddOrder.lightRunDefault
 
     /// What it takes for the icon to stay in the Dock while the app is
     /// closed: the Dock plug-in confirmed (`DockTileLink`) or not yet – then
@@ -23,13 +22,6 @@ struct ExperimentalSettingsView: View {
     var body: some View {
         @Bindable var preferences = preferences
         SettingsPage {
-            SettingsCard(title: String(localized: "Platte hinzufügen"),
-                         subtitle: String(localized: "Das Fenster, das „+“ in einem Fach öffnet.")) {
-                SettingsRow(title: String(localized: "Lichtlauf um „Alphabetisch | Manuell“"),
-                            hint: String(localized: "Beim Öffnen läuft einmal ein dezentes Licht um die Wahl, damit du sie nicht übersiehst. Mit „Bewegung reduzieren“ in den Bedienungshilfen nie.")) {
-                    Toggle("Lichtlauf um „Alphabetisch | Manuell“", isOn: $lightRun).labelsHidden().toggleStyle(.switch)
-                }
-            }
             // Last on the page: switched on, its gallery opens below the
             // window's edge. Free of the design: switching the design keeps the icon.
             SettingsCard(title: String(localized: "App-Symbol"),
@@ -76,9 +68,6 @@ struct ExperimentalSettingsView: View {
         }
         .onChange(of: preferences.customAppIcon) { _, on in
             AppLog.info("Einstellungen", "Eigenes App-Symbol \(on ? "an" : "aus")")
-        }
-        .onChange(of: lightRun) { _, on in
-            AppLog.info("Einstellungen", "Lichtlauf beim Hinzufügen \(on ? "an" : "aus")")
         }
     }
 }

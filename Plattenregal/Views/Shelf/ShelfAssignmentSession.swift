@@ -9,16 +9,22 @@ nonisolated enum ShelfAddOrder: String, CaseIterable, Identifiable {
     case alphabetical, manual
     static let key = "shelfAddOrder"
     var id: Self { self }
+    /// For VoiceOver and the tooltip; on the panel's card each choice shows
+    /// only its symbol.
     var title: String {
         switch self {
         case .alphabetical: String(localized: "Alphabetisch")
         case .manual: String(localized: "Manuell")
         }
     }
-    /// The light around the choice when the panel opens (`LightRun`):
-    /// Einstellungen → Experimentell, off unless switched on there.
-    static let lightRunKey = "shelfAddOrderLightRun"
-    static let lightRunDefault = false
+    /// "abc" for the alphabetical place, a numbered list for the order of
+    /// the clicks.
+    var systemImage: String {
+        switch self {
+        case .alphabetical: "textformat.abc"
+        case .manual: "list.number"
+        }
+    }
     /// The choice last made (the panel's `@AppStorage` writes it).
     static var stored: Self { AppDefaults.store.string(forKey: key).flatMap(Self.init) ?? .alphabetical }
 }
@@ -66,10 +72,6 @@ final class ShelfAssignmentSession: Identifiable {
     var order: ShelfAddOrder = .stored {
         didSet { if order != oldValue { placeCache = [:] } }
     }
-    /// The light around "Alphabetisch | Manuell" runs once per opening, even
-    /// when SwiftUI rebuilds the panel (see `LightRun`).
-    @ObservationIgnored private(set) var orderHintDue = true
-    func orderHintStarted() { orderHintDue = false }
     /// Each click appends behind the records already there.
     var appendsInClickOrder: Bool { shelf != nil && order == .manual }
 
