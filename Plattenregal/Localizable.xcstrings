@@ -10942,46 +10942,6 @@
         }
       }
     },
-    "Platte einsortiert" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "record sorted in"
-          }
-        }
-      }
-    },
-    "Platten einsortiert" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "records sorted in"
-          }
-        }
-      }
-    },
-    "Platte hinzugefügt" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "record added"
-          }
-        }
-      }
-    },
-    "Platten hinzugefügt" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "records added"
-          }
-        }
-      }
-    },
     "Änderung rückgängig" : {
       "localizations" : {
         "en" : {

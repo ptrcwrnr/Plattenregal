@@ -42,13 +42,14 @@ enum AssignmentRowMetrics {
     static let largeCoverSize: CGFloat = 132
 }
 
-/// What the open panel has done so far, at the card's trailing edge: the
-/// count in the title's style, below it what was done in the detail's – two
-/// lines level with those on the left, so the card keeps its height when the
-/// count appears. Plain text, so it doesn't read as a button.
+/// What the open panel has done so far (the "Verlauf": changes undone), at
+/// the card's trailing edge: the count in the title's style, below it what
+/// was done in the detail's – two lines level with those on the left, so the
+/// card keeps its height when the count appears. Plain text, so it doesn't
+/// read as a button.
 struct AssignmentTally: View {
     let count: Int
-    /// "Platte einsortiert" for 1, "Platten einsortiert" otherwise.
+    /// "Änderung rückgängig" for 1, "Änderungen rückgängig" otherwise.
     let one: String
     let many: String
 

@@ -5,7 +5,7 @@ import SwiftData
 /// Records marked "Gesucht" aren't offered; the settings list them.
 /// A glass panel over the page, closed by a click beside it or Esc: the
 /// target compartment on a glass card – at its right edge the order choice
-/// ("abc" | numbered list) and the tally –, below it one row per record – the
+/// ("abc" | numbered list) –, below it one row per record – the
 /// cover as large as in the compartment's grid, beside it across the panel
 /// the record and, larger, where it goes. A click adds it. No title – the card says what
 /// the panel is for. All state is in the session.
@@ -100,29 +100,17 @@ struct ShelfAssignmentView: View {
 
     /// Where the records go, like "Standort" on the detail card: the shelf,
     /// and – for the row under the pointer, else the last one added – the
-    /// two records it goes between. On the right the count of additions
-    /// and, for a compartment, the order choice beside the line that
-    /// explains it.
+    /// two records it goes between. On the right, for a compartment, the
+    /// order choice beside the line that explains it. No count of the
+    /// additions: the rows leaving the list show them.
     private var targetCard: some View {
         AssignmentCard(title: session.isRackWide ? String(localized: "Noch nicht einsortiert")
                            : rangeLabel.map { String(localized: "Fach „\($0)“") } ?? String(localized: "Dieses Fach"),
                        detail: detail) {
-            HStack(spacing: AppStyle.rowSpacing) {
-                if session.addedCount > 0 {
-                    AssignmentTally(count: session.addedCount,
-                                    one: session.isRackWide ? String(localized: "Platte einsortiert") : String(localized: "Platte hinzugefügt"),
-                                    many: session.isRackWide ? String(localized: "Platten einsortiert") : String(localized: "Platten hinzugefügt"))
-                        .transition(.opacity)
-                    if !session.isRackWide {
-                        ControlSeparator().transition(.opacity)
-                    }
-                }
-                if !session.isRackWide {
-                    orderPicker
-                }
+            if !session.isRackWide {
+                orderPicker
             }
         }
-        .animation(AppStyle.standardAnimation, value: session.addedCount)
         .animation(AppStyle.quickAnimation, value: session.hoveredID)
     }
 

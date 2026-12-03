@@ -1,3 +1,10 @@
+# „Platte hinzufügen“ und „Einsortieren“ ohne Zähler in der Karte · 03.12.2026
+
+- **Zähler entfernt:** Die Fachkarte zeigt nach dem Hinzufügen kein „N Platte(n) hinzugefügt“ mehr, „Einsortieren“ kein „N Platte(n) einsortiert“. Beide nutzen dieselbe Ansicht (`ShelfAssignmentView.targetCard`). Rechts in der Karte steht nur noch der Umschalter abc | Nummernliste, die Trennlinie davor entfällt. Dass eine Platte hinzugefügt wurde, zeigen ihre Zeile, die aus der Liste verschwindet, und die Kartenzeile „Zuletzt …“.
+- `AssignmentTally` bleibt für den Verlauf („N Änderungen rückgängig“), seine Beschreibung nennt jetzt den Verlauf. `ShelfAssignmentSession.addedCount` bleibt, die Tests zählen damit die Hinzufügungen. Die vier Zählertexte sind aus dem String-Katalog entfernt.
+- **Doku:** Im README ist der Zähler bei „Platte hinzufügen“ gestrichen, beim Verlauf steht die Beschreibung jetzt vollständig dort.
+- **Geprüft:** Build und 339 Tests bestanden. Live in der Demo (Modern hell, Manuell): Ein echter Klick auf die erste Zeile fügte „Bonobo“ hinzu (Fach danach „A – Bo“, Karte „„Kendrick Lamar“ ans Ende, nach „Bonobo““), rechts nur der Umschalter, kein Zähler. „Einsortieren“ (Klassisch hell, `--preview-sortin`) per Schnappschuss: Karte ohne etwas rechts. Den Verlauf mit seinem Zähler nicht live angesehen (unverändert).
+
 # „Was ist neu“ 1.0.5 an den neuen Umschalter angepasst · 03.12.2026
 
 - **Zwei Zeilen von 1.0.5 korrigiert**, deutsch und englisch (`AboutView`, String-Katalog). „Einsortieren: … – mit „Manuell“ kommt jede Platte ans Ende.“ heißt jetzt „… – mit der nummerierten Liste in der Fachkarte kommt jede Platte ans Ende.“, weil der Umschalter Symbole statt Worte zeigt. „Einstellungen: neuer Bereich „Experimentell“ mit den App-Symbolen und einem Lichtlauf als Erinnerung an die Wahl.“ heißt jetzt „… mit den App-Symbolen.“, weil es den Lichtlauf nicht mehr gibt. Version bleibt 1.0.5, sie ist nicht veröffentlicht. Damit ist der offene Punkt aus dem vorigen Eintrag erledigt.
