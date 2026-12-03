@@ -170,6 +170,19 @@ extension AllTests {
             #expect(ShelfRangeLabels.location(of: beck, labels: labels) == "Fach 2 · Position 1")
         }
 
+        /// The popover's label follows records sorted in while it stays open,
+        /// not only moves of the record it shows.
+        @Test func popoverLabelFollowsOtherRecords() throws {
+            let (container, cabinets, positions) = try fixture()
+            let shelf = try #require(try cabinets.cabinets().first).orderedShelves[0]
+            let beck = try add(positions, shelf, "Beck")
+            let cache = ShelfLabelCache()
+            let shelves = { try container.mainContext.fetch(FetchDescriptor<Shelf>()) }
+            #expect(cache.labels(for: try shelves(), style: .range, showing: beck.shelf)[shelf.id] == "B")
+            try add(positions, shelf, "Moby")
+            #expect(cache.labels(for: try shelves(), style: .range, showing: beck.shelf)[shelf.id] == "B – M")
+        }
+
         @Test func backupBringsBackCabinetsAndTheirRecords() throws {
             let (container, cabinets, positions) = try fixture()
             let context = container.mainContext

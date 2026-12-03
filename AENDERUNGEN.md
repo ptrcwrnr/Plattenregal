@@ -1,3 +1,10 @@
+# Wantlist nach dem Zurücksetzen, Regalplatz im Popover · 03.12.2026
+
+- **Wantlist nach „Alles zurücksetzen“:** Wie bisher die Collection behielt die Wantlist nach dem Zurücksetzen ihre Listen, die Scrollposition und ein offenes Popover oder Menü. Das waren Verweise auf gelöschte Einträge. Auf einer gerade nicht gezeigten Seite blieben sie, bis man sie wieder öffnete. `WantlistView` hört jetzt auf `.plattenregalDidReset` und verwirft das alles (`forgetEntries()`).
+- **Regalplatz im Popover bleibt aktuell:** Das Popover einer Platte merkte sich die Fachbeschriftung („B – M · Position 3“), bis die Platte selbst das Fach wechselte. Wurden andere Platten einsortiert oder verschoben, Fächer geändert oder Interpreten beim Abgleich umbenannt, stand dort eine alte Beschriftung. Gleiches galt nach einer anderen zweiten Sortierung. `ShelfLabelCache` rechnet jetzt auch nach diesen Änderungen neu (Zähler aus `LibraryChanges`, zweite Sortierung).
+- **Test:** `popoverLabelFollowsOtherRecords` (in `CabinetTests`).
+- **Geprüft:** Build und 343 Tests bestanden. Das Zurücksetzen lässt sich nicht live prüfen, weil es auch den Discogs-Schlüssel löscht.
+
 # Track-Treffer ohne Notensymbol · 03.12.2026
 
 - Steht bei der Suche unter einem Cover der gefundene Track, fehlt jetzt das Notensymbol davor: „B1 · Knackfrisch“ statt „♪ B1 · Knackfrisch“. Die Akzentfarbe zeigt weiter, dass es ein Track ist. Das gilt für Collection und Wantlist (`MatchedTrackLine`).

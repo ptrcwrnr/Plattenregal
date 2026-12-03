@@ -146,10 +146,21 @@ struct WantlistView: View {
             guard !Task.isCancelled else { return }
             applyQuery(animated: true)
         }
+        // "Alles zurücksetzen" deleted the entries: no list, popover or menu
+        // may keep them (the collection does the same).
+        .onReceive(NotificationCenter.default.publisher(for: .plattenregalDidReset)) { _ in forgetEntries() }
         .trackPageActivity(activity) { active in
             guard active else { return }
             if rebuildPending { rebuild() } else if queryPending { applyQuery() }
         }
+    }
+
+    /// Lets go of every entry: the lists, the open popover and menu and the
+    /// remembered places. The next rebuild fills the lists from the store.
+    private func forgetEntries() {
+        quickLook = nil; menuFor = nil
+        sortedEntries = []; visibleEntries = []
+        scroll.id = nil; scrollBeforeSearch = nil
     }
 
     /// The search ends: hits out, the whole list back where it was (see

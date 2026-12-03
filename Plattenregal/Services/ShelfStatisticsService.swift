@@ -130,15 +130,29 @@ struct ShelfLabels {
 
 /// Labels computed once for a view instead of in every `body`: they read
 /// every placed record, over a second for a collection of 10 000 – each
-/// toggle in a popover would hang that long. Recomputed only for another
-/// label style or when the shown record moved to another compartment.
+/// toggle in a popover would hang that long. Recomputed for another label
+/// style or secondary order, when the shown record moved, and when any
+/// record, compartment or release changed: a label follows the first and
+/// last record of every compartment, so another record sorted in, moved or
+/// renamed by a sync can change it while the popover stays open.
 @MainActor final class ShelfLabelCache {
-    private var key: (style: ShelfLabelStyle, shelf: UUID?)?
+    private struct Key: Equatable {
+        let style: ShelfLabelStyle
+        let order: ShelfSecondaryOrder
+        let shelf: UUID?
+        let placements: Int
+        let shelves: Int
+        let library: Int
+    }
+    private var key: Key?
     private var value = ShelfLabels()
     func labels(for shelves: [Shelf], style: ShelfLabelStyle, showing shelf: Shelf?) -> ShelfLabels {
-        if let key, key.style == style, key.shelf == shelf?.id { return value }
+        let changes = LibraryChanges.shared
+        let current = Key(style: style, order: ShelfSecondaryOrder.current, shelf: shelf?.id,
+                          placements: changes.placementsVersion, shelves: changes.shelvesVersion, library: changes.libraryVersion)
+        if key == current { return value }
         value = ShelfRangeLabels.compute(for: shelves, style: style)
-        key = (style, shelf?.id)
+        key = current
         return value
     }
 }
