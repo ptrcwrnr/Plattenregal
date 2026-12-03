@@ -4,7 +4,7 @@
 - **Menüleisten-Suche:** Ihre Fachnamen folgen jetzt auch einer geänderten Reihenfolge bei gleichem Interpreten, wie ihre Platzangabe es schon tat (`ShelfQuickSearchModel.search`).
 - **Ohne Befund geprüft:** Positionen und Verlauf (Verschieben, Herausnehmen, Rückgängig samt „Gesucht“ und „Ohne Regalplatz“, Sperren und Löschen von Fächern), Regale (Größe, Aktivieren, Löschen), Sicherung und Wiederherstellung, alphabetische Einordnung (Fachgrenzen, gemischte Fächer, mehrere Regale), „Sortierung prüfen“ (kürzeste Folge von Umstellungen), „Platte hinzufügen“ mit beiden Reihenfolgen, Suche, Tabellen-Scrollen und Abwählen.
 - **Test:** `newerReportWinsOverAStaleCell`.
-- **Geprüft:** Build und 342 Tests bestanden. Live-Prüfung im nächsten Schritt.
+- **Geprüft:** Build und 342 Tests bestanden. Den Rechtsklick nicht erneut live geprüft: Der Fall mit dem veralteten Rahmen lässt sich gezielt nicht herbeiführen. Der neue Test deckt die Auswahl ab.
 
 # Regal geprüft, Durchlauf 1: Platzkarte, Zählungen, Positionseditor · 03.12.2026
 
@@ -15,7 +15,7 @@
 - **Löschen bestätigen:** Ist die Platte beim Bestätigen schon fort (Synchronisierung, Zurücksetzen), passiert nichts mehr. Bisher wurde sie dann noch gelesen, und das hätte die App beenden können.
 - **Verlauf:** Rückgängig gemachte Einträge sind jetzt mit dem zentralen Wert abgeblendet (`AppStyle.dimmedOpacity`, wie abgehakte Schritte in „Sortierung prüfen“). Vorher stand dort eine eigene Zahl.
 - **Tests:** `placementCardNamesTheEndsOfACompartment`, `compartmentCountsMatchTheContents`.
-- **Geprüft:** Build und 341 Tests bestanden. Live-Prüfung folgt nach Durchlauf 2.
+- **Geprüft:** Build und 341 Tests bestanden. Live in der Demo (Modern hell, `--preview-place`): „Beastie Boys“ als letzte von 4 Platten zeigt „ganz rechts · 4 Platten im Fach“ (vorher „Position 4“), „Aphex Twin“ an dritter Stelle „Position 3 · 4 Platten im Fach“. Die Kachelzahlen stimmen mit dem Inhalt überein. Nicht live geprüft: Positionseditor beim Schließen, Löschen bei schon entfernter Platte (beides schwer nachzustellen, Code gelesen).
 
 # „Platte hinzufügen“ und „Einsortieren“ ohne Zähler in der Karte · 03.12.2026
 
