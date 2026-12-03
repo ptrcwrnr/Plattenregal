@@ -90,9 +90,9 @@ enum Changelog {
     static var entries: [Entry] {
         [
             Entry(version: "1.0.5", date: day(2026, 11, 21), changes: [
-                String(localized: "Einsortieren: Fächer auch in eigener Reihenfolge füllen – mit „Manuell“ kommt jede Platte ans Ende."),
+                String(localized: "Einsortieren: Fächer auch in eigener Reihenfolge füllen – mit der nummerierten Liste in der Fachkarte kommt jede Platte ans Ende."),
                 String(localized: "Einsortieren: ist nichts mehr einzusortieren, steht nur noch der Hinweis mittig im Fenster."),
-                String(localized: "Einstellungen: neuer Bereich „Experimentell“ mit den App-Symbolen und einem Lichtlauf als Erinnerung an die Wahl."),
+                String(localized: "Einstellungen: neuer Bereich „Experimentell“ mit den App-Symbolen."),
             ]),
             Entry(version: "1.0.4", date: day(2026, 11, 9), changes: [
                 String(localized: "Design: neues Design „Vinyl“ in kühlem Graphit, immer dunkel; dazu 18 App-Symbole fürs Dock (experimentell)."),

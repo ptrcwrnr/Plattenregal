@@ -1,3 +1,9 @@
+# „Was ist neu“ 1.0.5 an den neuen Umschalter angepasst · 03.12.2026
+
+- **Zwei Zeilen von 1.0.5 korrigiert**, deutsch und englisch (`AboutView`, String-Katalog). „Einsortieren: … – mit „Manuell“ kommt jede Platte ans Ende.“ heißt jetzt „… – mit der nummerierten Liste in der Fachkarte kommt jede Platte ans Ende.“, weil der Umschalter Symbole statt Worte zeigt. „Einstellungen: neuer Bereich „Experimentell“ mit den App-Symbolen und einem Lichtlauf als Erinnerung an die Wahl.“ heißt jetzt „… mit den App-Symbolen.“, weil es den Lichtlauf nicht mehr gibt. Version bleibt 1.0.5, sie ist nicht veröffentlicht. Damit ist der offene Punkt aus dem vorigen Eintrag erledigt.
+- Webseite, Marketing und Release-Hinweise enthalten die Zeilen nicht. Die bereits gebaute `dist/Plattenregal-1.0.5.dmg` enthält noch den alten Stand und ist vor einer Veröffentlichung neu zu bauen.
+- **Geprüft:** Build und 339 Tests bestanden (darunter: neuester Changelog-Eintrag = Version der App).
+
 # „Platte hinzufügen“: Reihenfolge als Symbol-Umschalter in der Fachkarte, Lichtlauf entfernt · 03.12.2026
 
 - **Umschalter in die Karte:** Die Wahl Alphabetisch | Manuell stand bisher in einer eigenen Zeile links unter der Fachkarte. Jetzt sitzt sie rechts in der Karte, direkt neben der Zeile, die ihre Wirkung beschreibt („Jede Platte kommt an ihre alphabetische Stelle“ / „… ans Ende, in der Reihenfolge deiner Klicks“). Die eigene Zeile entfällt, und die Liste rückt nach oben (`ShelfAssignmentView.targetCard`, `orderPicker`).
