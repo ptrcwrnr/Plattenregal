@@ -440,6 +440,12 @@ struct CollectionView: View {
             guard !Task.isCancelled else { return }
             applyQuery(animated: true)
         }
+        // "Alles zurücksetzen" deleted every record. The lists here held them
+        // until the next rebuild (debounced, or only once the page shows) –
+        // and the reset makes every card draw again right away. Dropped
+        // here, as the shelf page and the statistics do; the save that came
+        // with it rebuilds the page.
+        .onReceive(NotificationCenter.default.publisher(for: .plattenregalDidReset)) { _ in forgetCopies() }
         .trackPageActivity(activity) { active in
             guard active else { return }
             // A rebuild brings labels and search along.
@@ -447,6 +453,14 @@ struct CollectionView: View {
             if labelsPending { refreshLabels() }
             if queryPending { applyQuery() }
         }
+    }
+
+    /// Lets go of every record: the lists, the open popovers and menus and
+    /// the remembered places (see the reset above).
+    private func forgetCopies() {
+        quickLook = nil; contextMenu = nil; tableMenu = nil; tableQuickLook = nil
+        items = []; base = []; coverGroups = []
+        scroll.id = nil; scrollBeforeSearch = nil
     }
 
     /// The search ends: fade the hits out, show the whole list where it was

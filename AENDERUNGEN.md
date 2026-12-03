@@ -1,3 +1,10 @@
+# Collection geprüft, Durchlauf 2: Zurücksetzen · 03.12.2026
+
+- **Nach „Alles zurücksetzen“ keine gelöschten Platten mehr in der Hand:** Die Collection behielt nach dem Zurücksetzen ihre Listen (Raster, Gruppen, Tabelle), die Scrollposition und ein offenes Popover oder Menü. Das waren Verweise auf gelöschte Platten. `CollectionView` hört jetzt auf `.plattenregalDidReset` und verwirft das alles (`forgetCopies()`), wie es die Regalseite schon tat.
+- **Ohne Befund durchgesehen:** Cover-Gruppen (`CollectionCoverGroup`), die drei Reihenfolgen der Übersicht (`OverviewOrder`), `DiscogsDate.parse` (etwa 1 µs je Datum, kein Engpass), `RecordCard`, `CoverGrid`, Scrollanker, Klicks in der Tabelle, `isInCurrentCollection`, das Zusammenführen beim Abgleich (es löscht nur Releases ohne Exemplar) und `ResetService`.
+- **Gefunden, nicht Teil dieses Bereichs:** Die Wantlist hat dieselbe Lücke beim Zurücksetzen. Im Popover einer Platte kann der Regalplatz veralten, solange andere Platten verschoben werden.
+- **Geprüft:** Build und 342 Tests bestanden. Live mit der echten Sammlung, nur lesend: Die Suche „extrawelt knackfrisch“ zeigt unter dem Cover „B1 · Knackfrisch“ (vor Durchlauf 1 stand dort kein Track). Das volle Raster ist vollständig und richtig gezeichnet. Das Zurücksetzen lässt sich nicht live prüfen, weil es auch den Discogs-Schlüssel im Schlüsselbund löscht.
+
 # Collection geprüft, Durchlauf 1: Cover, Track-Treffer, Sortierung · 03.12.2026
 
 - **Kein fremdes Cover für einen Frame:** Zeigt eine Zelle eine andere Platte als vorher (eine wiederverwendete Tabellenzeile, „Gezeichnete Cover“ eingeschaltet), zeichnete `CoverView` bis zum Laden das alte Bild oder dessen Fehlersymbol. Jetzt gilt beides nur für die Adresse, für die es geladen wurde. Bis dahin steht der Platzhalter oder das Bild aus dem Speicher.
