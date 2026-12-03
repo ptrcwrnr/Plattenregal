@@ -72,6 +72,10 @@ extension AllTests.DiscogsSyncTests {
         #expect(!finds("missing"))
         // Words in any order, "ss" finds "ß".
         #expect(finds("sound royksopp"))
+        // The year, as in the collection.
+        #expect(!finds("2001"))
+        release.year = 2001
+        #expect(finds("2001"))
         release.tracks = [Track(position: "A1", title: "So Easy", duration: ""), Track(position: "B2", title: "Straßenbahn", duration: "")]
         #expect(finds("strassenbahn"))
         #expect(release.track(matching: "strassenbahn")?.position == "B2")

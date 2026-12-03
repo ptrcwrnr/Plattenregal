@@ -1,3 +1,15 @@
+# Wantlist geprüft, Durchlauf 2: Suche nach dem Jahr · 03.12.2026
+
+- **Jahr in der Wantlist-Suche:** Die Collection findet eine Platte über ihr Jahr („1999“), die Wantlist fand sie so nicht. `WantlistPresentation.searchText` nimmt das Jahr jetzt mit auf, wie `SortingService.searchText`.
+- **Ohne Befund durchgesehen:**
+  - Laden der Wantlist von Discogs: Seitenprüfung, Doppelte, IDs.
+  - Die drei Reihenfolgen der Übersicht (Zufall je Release, „Neueste zuerst“ mit undatierten Einträgen am Ende).
+  - Aktualisierung nach einem Abgleich, der nur Notizen oder Daten ändert (über `libraryVersion`).
+  - Die gemeinsamen Listen in `LibraryRecords`.
+  - Suchindex und Rechtsklick-Menü (in der Demo ohne Discogs-Link).
+- **Test:** Suche nach dem Jahr in `wantlistPresentationSearchesMetadataCaseAndAccentInsensitively`.
+- **Geprüft:** Build und 344 Tests bestanden. Live mit der echten Wantlist (903 Einträge), nur lesend: Die Suche „1995“ zeigt genau die beiden Releases aus 1995. Vorher fand sie keine.
+
 # Wantlist geprüft, Durchlauf 1: Popover, leere Liste, Export · 03.12.2026
 
 - **Popover und Menü verschwundener Einträge:** Verschwand ein Eintrag mit offenem Popover oder Menü (Abgleich, Suche), blieb der Zustand stehen. In der Liste zeigte das Popover dann eine leere Fläche. Kam der Eintrag wieder, öffnete es sich von selbst. Jetzt schließt `applyQuery` beides, wenn der Eintrag nicht mehr zu sehen ist.

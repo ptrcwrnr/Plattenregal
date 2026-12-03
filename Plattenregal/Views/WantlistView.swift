@@ -461,12 +461,13 @@ enum WantlistPresentation {
         .map(\.entry)
     }
 
-    /// Everything a wantlist search looks at, including the track titles.
+    /// Everything a wantlist search looks at, including the track titles –
+    /// the year too, as in the collection (`SortingService.searchText`).
     static func searchText(_ entry: WantlistEntry) -> String {
         guard let release = entry.release else { return String(entry.releaseID) }
         return [
             release.displayArtist, release.displayTitle, release.label,
-            release.catalogNumber, release.country, release.format,
+            release.catalogNumber, release.year.map(String.init) ?? "", release.country, release.format,
             release.genres.joined(separator: " "), release.styles.joined(separator: " "),
             release.tracks.map(\.title).joined(separator: " "),
             entry.notes ?? "", String(entry.releaseID)
