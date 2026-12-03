@@ -14,7 +14,8 @@ extension Cabinet {
     var count: Int { rows * columns }
     /// Its compartments in reading order.
     var orderedShelves: [Shelf] { shelves.sorted { ($0.sortOrder, $0.number) < ($1.sortOrder, $1.number) } }
-    var recordCount: Int { shelves.reduce(0) { $0 + $1.copies.count } }
+    /// Its records, counted like each compartment's (`Shelf.recordCount`).
+    var recordCount: Int { shelves.reduce(0) { $0 + $1.recordCount() } }
     var sizeText: String { "\(columns) × \(rows)" }
 }
 

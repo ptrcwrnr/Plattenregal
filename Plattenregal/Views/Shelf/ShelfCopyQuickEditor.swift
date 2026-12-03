@@ -97,7 +97,11 @@ struct ShelfCopyQuickEditor: View {
         .frame(width: 320)
         .fixedSize(horizontal: false, vertical: true)
         .onAppear { position = min(max(copy.positionInShelf, 1), currentMaxPosition) }
-        .onDisappear { setPosition(position) }
+        // Closed in the middle of a drag: the place shown is kept. Otherwise
+        // every step was saved already, and `position` may be older than
+        // the record's place now (another record moved meanwhile) – saving
+        // it again would move the record for nothing.
+        .onDisappear { if isSliding { setPosition(position) } }
         .appPopoverSurface()
     }
 

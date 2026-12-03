@@ -1,3 +1,14 @@
+# Regal geprüft, Durchlauf 1: Platzkarte, Zählungen, Positionseditor · 03.12.2026
+
+- **Platzkarte „Hier steht …“:** Steht eine gefundene Platte ganz hinten im Fach, hieß es bisher „Position 12“ statt „ganz rechts“. Die Karte zählte die Platte selbst zu den anderen. Jetzt misst sie an den übrigen Platten (`Placement.placeText`). Die Anzahl „N Platten im Fach“ und die Angabe beim zweiten passenden Fach zählen wie Raster und Tabelle (`Shelf.recordCount`).
+- **Gleiche Zählung überall:** Die Zahl auf der Fachkachel (`ShelfStatistics`) und die Summe eines Regals (`Cabinet.recordCount`, Einstellungen → Regale, Löschen eines Regals) zählten alle Einträge der Beziehung. Raster und Tabelle zählen nur Platten, die wirklich in dem Fach stehen. Direkt nach dem Umstellen kann SwiftData eine Platte kurz auf beiden Seiten führen. Jetzt zählen alle gleich.
+- **Reihenfolge bei gleichem Interpreten:** Wird sie in den Einstellungen geändert, rechnet die Regalseite Fachnamen und eine offene Platzkarte neu (`KallaxView.statsSignature`). Bisher geschah das erst bei der nächsten anderen Änderung.
+- **Positionseditor (Klick auf eine Platte):** Beim Schließen speicherte er die angezeigte Position noch einmal, auch wenn nichts verschoben wurde. Hatte sich die Platte inzwischen verschoben, rückte sie zurück. Jetzt speichert er beim Schließen nur, wenn gerade gezogen wurde. Jeder andere Schritt ist ohnehin sofort gespeichert.
+- **Löschen bestätigen:** Ist die Platte beim Bestätigen schon fort (Synchronisierung, Zurücksetzen), passiert nichts mehr. Bisher wurde sie dann noch gelesen, und das hätte die App beenden können.
+- **Verlauf:** Rückgängig gemachte Einträge sind jetzt mit dem zentralen Wert abgeblendet (`AppStyle.dimmedOpacity`, wie abgehakte Schritte in „Sortierung prüfen“). Vorher stand dort eine eigene Zahl.
+- **Tests:** `placementCardNamesTheEndsOfACompartment`, `compartmentCountsMatchTheContents`.
+- **Geprüft:** Build und 341 Tests bestanden. Live-Prüfung folgt nach Durchlauf 2.
+
 # „Platte hinzufügen“ und „Einsortieren“ ohne Zähler in der Karte · 03.12.2026
 
 - **Zähler entfernt:** Die Fachkarte zeigt nach dem Hinzufügen kein „N Platte(n) hinzugefügt“ mehr, „Einsortieren“ kein „N Platte(n) einsortiert“. Beide nutzen dieselbe Ansicht (`ShelfAssignmentView.targetCard`). Rechts in der Karte steht nur noch der Umschalter abc | Nummernliste, die Trennlinie davor entfällt. Dass eine Platte hinzugefügt wurde, zeigen ihre Zeile, die aus der Liste verschwindet, und die Kartenzeile „Zuletzt …“.

@@ -7,8 +7,11 @@ import SwiftData
 struct ShelfStatistics {
     let count: Int
 
+    /// The same records the compartment's grid and table show
+    /// (`Shelf.recordCount`): right after a move SwiftData can still list a
+    /// record on both sides, and the tile counted it twice for a moment.
     init(shelf: Shelf) {
-        count = shelf.copies.count
+        count = shelf.recordCount()
     }
 }
 

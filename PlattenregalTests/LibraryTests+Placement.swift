@@ -154,4 +154,41 @@ extension AllTests.LibraryTests {
         #expect(labels[shelves[2].id] == "Th · 3")
         #expect(labels[shelves[3].id] == "U")
     }
+    /// The placement card says "ganz rechts" for the last place – also for a
+    /// record standing there already, which doesn't count itself.
+    @Test func placementCardNamesTheEndsOfACompartment() throws {
+        let (container, shelves, service) = try fixture(); let context = container.mainContext
+        let abba = try add(service, shelves[0], "Abba")
+        try add(service, shelves[0], "Beck")
+        let can = try add(service, shelves[0], "Can")
+        // Standing at the end, found again.
+        let found = Placement(copy: can, shelves: shelves)
+        let end = try #require(found.spot)
+        #expect(end.position == 3)
+        #expect(Placement.placeText(end, for: can) == String(localized: "ganz rechts"))
+        #expect(Placement.placeText(try #require(Placement(copy: abba, shelves: shelves).spot), for: abba) == String(localized: "ganz links"))
+        // A record without a shelf: behind the last one, or in between.
+        let loose = RecordCopy(release: Release(artist: "Zappa", title: "Album"), instanceID: 1, owner: "fixture", shelf: nil, position: 0)
+        context.insert(loose)
+        let behind = try #require(Placement(copy: loose, shelves: shelves).spot)
+        #expect(behind.position == 4)
+        #expect(Placement.placeText(behind, for: loose) == String(localized: "ganz rechts"))
+        let middle = RecordCopy(release: Release(artist: "Bach", title: "Album"), instanceID: 2, owner: "fixture", shelf: nil, position: 0)
+        context.insert(middle)
+        let between = try #require(Placement(copy: middle, shelves: shelves).spot)
+        #expect(Placement.placeText(between, for: middle) == String(localized: "Position \(between.position)"))
+    }
+
+    /// Tile, cabinet and contents count the same records.
+    @Test func compartmentCountsMatchTheContents() throws {
+        let (container, shelves, service) = try fixture(); defer { _ = container }
+        let abba = try add(service, shelves[0], "Abba")
+        try add(service, shelves[0], "Beck")
+        try service.move(abba, to: shelves[1], position: 1)
+        #expect(ShelfStatistics(shelf: shelves[0]).count == shelves[0].recordCount())
+        #expect(ShelfStatistics(shelf: shelves[0]).count == 1)
+        #expect(ShelfStatistics(shelf: shelves[1]).count == 1)
+        let cabinet = try #require(shelves[0].cabinet)
+        #expect(cabinet.recordCount == 2)
+    }
 }

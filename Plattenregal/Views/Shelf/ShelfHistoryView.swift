@@ -172,7 +172,8 @@ private struct ShelfHistoryRow: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .opacity(entry.undoneAt == nil ? 1 : 0.55)
+        // Undone: dimmed like a ticked-off move in "Sortierung prüfen".
+        .opacity(entry.undoneAt == nil ? 1 : AppStyle.dimmedOpacity)
         .animation(AppStyle.standardAnimation, value: blocker)
     }
 

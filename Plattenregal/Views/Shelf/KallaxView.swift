@@ -103,6 +103,9 @@ struct KallaxView: View {
     @AppStorage(ShelfLabelStyle.key) private var labelStyle = ShelfLabelStyle.range
     /// Raster oder Liste der Fachinhalte (the same setting `ShelfContentsView` reads).
     @AppStorage(ShelfContentsView.layoutKey) private var contentsLayout = OverviewLayout.grid
+    /// Part of every sort key: the labels' ends, the run of compartments
+    /// and the placement card's spot follow when it changes in the settings.
+    @AppStorage(ShelfSecondaryOrder.key) private var secondaryOrder = ShelfSecondaryOrder.title
 
     /// Compartments of the active cabinets, cabinet by cabinet in reading
     /// order. Inactive cabinets keep their records but stay off this page.
@@ -145,6 +148,7 @@ struct KallaxView: View {
         hasher.combine(allShelves.count)
         hasher.combine(cabinets.count)
         hasher.combine(labelStyle)
+        hasher.combine(secondaryOrder)
         return hasher.finalize()
     }
 
@@ -1015,6 +1019,9 @@ struct KallaxView: View {
     }
 
     private func delete(_ copy: RecordCopy) {
+        // The question may outlast the record (a sync, a reset meanwhile):
+        // reading a deleted one crashes.
+        guard !copy.isDeleted, copy.modelContext != nil else { return }
         // Records still in the Discogs collection leave via Discogs (see the table menu).
         guard !copy.isInCurrentCollection(owner: owner) else { return }
         // A deleted model must not stay referenced: reading it afterwards

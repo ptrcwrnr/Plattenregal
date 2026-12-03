@@ -35,6 +35,17 @@ struct Placement {
         chosen = AlphabeticalPlacement.preferredIndex(spots, for: copy, openShelf: openShelf)
     }
     var spot: AlphabeticalPlacement.Spot? { spots.indices.contains(chosen) ? spots[chosen] : nil }
+
+    /// Where in the compartment, as one sees it at the shelf: "ganz links",
+    /// "ganz rechts" or "Position n". Measured against the other records –
+    /// a record standing there already (`found`) doesn't count itself, or
+    /// one at the very end read "Position n" instead of "ganz rechts".
+    static func placeText(_ spot: AlphabeticalPlacement.Spot, for copy: RecordCopy) -> String {
+        let others = spot.shelf.recordCount(excluding: copy.id)
+        if spot.position == 1 { return String(localized: "ganz links") }
+        if spot.position > others { return String(localized: "ganz rechts") }
+        return String(localized: "Position \(spot.position)")
+    }
 }
 
 /// Sits above the compartment that was picked for the record: what goes
@@ -86,7 +97,7 @@ struct PlacementCard: View {
                         ForEach(Array(placement.spots.enumerated()), id: \.element.id) { index, other in
                             if index != placement.chosen {
                                 Button { choose(index) } label: {
-                                    Text("Passt genauso \(other.position == 1 ? String(localized: "an den Anfang") : String(localized: "ans Ende")) von „\(name(other.shelf))“ (\(AppStyle.records(other.shelf.copies.count))) – dorthin wechseln")
+                                    Text("Passt genauso \(other.position == 1 ? String(localized: "an den Anfang") : String(localized: "ans Ende")) von „\(name(other.shelf))“ (\(AppStyle.records(other.shelf.recordCount()))) – dorthin wechseln")
                                 }
                                 .appLinkButton()
                                 .font(.callout)
@@ -123,9 +134,9 @@ struct PlacementCard: View {
     private func name(_ shelf: Shelf) -> String { labels.prefix(for: shelf) + (labels[shelf.id] ?? String(localized: "Leeres Fach")) }
 
     private func location(_ spot: AlphabeticalPlacement.Spot) -> String {
-        let count = spot.shelf.copies.count
-        let place = spot.position == 1 ? String(localized: "ganz links") : spot.position > count ? String(localized: "ganz rechts") : String(localized: "Position \(spot.position)")
-        return String(localized: "Fach „\(name(spot.shelf))“ · \(place) · \(AppStyle.records(count)) im Fach")
+        // The records standing there now – the grid's and the tile's count.
+        let count = spot.shelf.recordCount()
+        return String(localized: "Fach „\(name(spot.shelf))“ · \(Placement.placeText(spot, for: placement.copy)) · \(AppStyle.records(count)) im Fach")
     }
 
     private func neighbours(_ spot: AlphabeticalPlacement.Spot) -> String {
