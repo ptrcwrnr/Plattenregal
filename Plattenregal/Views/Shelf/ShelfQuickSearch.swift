@@ -141,7 +141,10 @@ import SwiftUI
             hidden: placed.count - shownPlaced.count + unplaced.count - shownUnplaced.count
         )
         let style = ShelfRangeLabels.currentStyle
-        let labelsFor = dataState + [style == .range ? 0 : 1]
+        // The order for one artist's records is part of every sort key, so
+        // of the labels' ends too (as in `place(of:)`).
+        let order = ShelfSecondaryOrder.allCases.firstIndex(of: .current) ?? 0
+        let labelsFor = dataState + [style == .range ? 0 : 1, order]
         if !matches.isEmpty && labelsState != labelsFor {
             labels = labelsCache.labels(for: records.shelves, style: style)
             labelsState = labelsFor

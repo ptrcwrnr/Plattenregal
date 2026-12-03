@@ -27,20 +27,31 @@ final class GridSecondaryClicks<ID: Hashable> {
     /// disappeared; the old one must then not take the new entry along –
     /// that left the grid without a single cell, and no right-click worked
     /// until the app was restarted.
-    private var cells: [ID: (owner: UUID, frame: CGRect)] = [:]
+    ///
+    /// `order` counts the reports: a cell whose view went without saying so
+    /// (a lazy grid doesn't always) keeps its last frame, and once another
+    /// record moved into that place both entries contain the point. The
+    /// dictionary then picked either – sometimes the record no longer
+    /// there, whose menu had no tile to open on. The newer report wins.
+    private var cells: [ID: (owner: UUID, frame: CGRect, order: Int)] = [:]
+    private var reports = 0
     fileprivate var gridOrigin: CGPoint = .zero
     fileprivate let gridSpace = UUID()
     fileprivate let scrollSpace = UUID()
 
     /// The cell view `owner` shows `id` at `frame` (in the grid's space).
-    func report(_ id: ID, frame: CGRect, owner: UUID) { cells[id] = (owner, frame) }
+    func report(_ id: ID, frame: CGRect, owner: UUID) {
+        reports += 1
+        cells[id] = (owner, frame, reports)
+    }
     /// The cell view `owner` is gone; a newer cell of the same `id` stays.
     func remove(_ id: ID, owner: UUID) {
         if cells[id]?.owner == owner { cells[id] = nil }
     }
-    /// The cell at `point` in the grid's space, and its frame.
+    /// The cell at `point` in the grid's space, and its frame: of several
+    /// the one reported last (see `cells`).
     func cell(at point: CGPoint) -> (id: ID, frame: CGRect)? {
-        guard let (id, cell) = cells.first(where: { $0.value.frame.contains(point) }),
+        guard let (id, cell) = cells.filter({ $0.value.frame.contains(point) }).max(by: { $0.value.order < $1.value.order }),
               cell.frame.width > 0, cell.frame.height > 0 else { return nil }
         return (id, cell.frame)
     }

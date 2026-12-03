@@ -196,6 +196,20 @@ extension AllTests {
             #expect(clicks.cell(at: CGPoint(x: 105, y: 10)) == nil)
             #expect(clicks.cell(at: .zero)?.id != 3)
         }
+
+        /// A cell that went without `onDisappear` keeps its old frame; the
+        /// record that moved into that place since is the one clicked –
+        /// every time, not by the dictionary's order.
+        @Test func newerReportWinsOverAStaleCell() {
+            let frame = CGRect(x: 0, y: 0, width: 100, height: 120)
+            for _ in 0..<50 {
+                let clicks = GridSecondaryClicks<Int>()
+                for id in 0..<20 { clicks.report(id, frame: frame.offsetBy(dx: 0, dy: CGFloat(id + 1) * 200), owner: UUID()) }
+                clicks.report(1, frame: frame, owner: UUID())
+                clicks.report(2, frame: frame, owner: UUID())
+                #expect(clicks.cell(at: CGPoint(x: 50, y: 60))?.id == 2)
+            }
+        }
     }
 }
 

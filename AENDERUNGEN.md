@@ -1,3 +1,11 @@
+# Regal geprüft, Durchlauf 2: Rechtsklick im Raster, Menüleisten-Suche · 03.12.2026
+
+- **Rechtsklick im Fachraster eindeutig:** Der Rechtsklick findet die Kachel über die Rahmen, die jede Kachel meldet (`GridSecondaryClicks`). Verschwindet eine Kachel, ohne sich abzumelden (das lazy Raster tut das nicht immer), bleibt ihr alter Rahmen stehen. Rückt danach eine andere Platte an diese Stelle, enthalten zwei Einträge den Klickpunkt. Bisher entschied die zufällige Reihenfolge des Wörterbuchs, und manchmal war es die Platte, die dort nicht mehr steht. Ihr Menü hatte dann keine Kachel und erschien nicht. Jetzt gewinnt die zuletzt gemeldete Kachel. Das betrifft auch „Platte hinzufügen“, das denselben Baustein nutzt. Ob das der früher gemeldete Fall war (Rechtsklick auf die Nachbarin der markierten Platte tat nichts), ist offen. Er ließ sich nicht nachstellen.
+- **Menüleisten-Suche:** Ihre Fachnamen folgen jetzt auch einer geänderten Reihenfolge bei gleichem Interpreten, wie ihre Platzangabe es schon tat (`ShelfQuickSearchModel.search`).
+- **Ohne Befund geprüft:** Positionen und Verlauf (Verschieben, Herausnehmen, Rückgängig samt „Gesucht“ und „Ohne Regalplatz“, Sperren und Löschen von Fächern), Regale (Größe, Aktivieren, Löschen), Sicherung und Wiederherstellung, alphabetische Einordnung (Fachgrenzen, gemischte Fächer, mehrere Regale), „Sortierung prüfen“ (kürzeste Folge von Umstellungen), „Platte hinzufügen“ mit beiden Reihenfolgen, Suche, Tabellen-Scrollen und Abwählen.
+- **Test:** `newerReportWinsOverAStaleCell`.
+- **Geprüft:** Build und 342 Tests bestanden. Live-Prüfung im nächsten Schritt.
+
 # Regal geprüft, Durchlauf 1: Platzkarte, Zählungen, Positionseditor · 03.12.2026
 
 - **Platzkarte „Hier steht …“:** Steht eine gefundene Platte ganz hinten im Fach, hieß es bisher „Position 12“ statt „ganz rechts“. Die Karte zählte die Platte selbst zu den anderen. Jetzt misst sie an den übrigen Platten (`Placement.placeText`). Die Anzahl „N Platten im Fach“ und die Angabe beim zweiten passenden Fach zählen wie Raster und Tabelle (`Shelf.recordCount`).
