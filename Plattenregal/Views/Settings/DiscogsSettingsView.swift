@@ -44,7 +44,7 @@ struct DiscogsSettingsView: View {
                     .disabled(model.busy || DemoMode.showsBanner)
                 HStack(spacing: AppStyle.itemSpacing) {
                     PrimaryButton(title: String(localized: "Speichern & testen")) { model.startTest() }
-                        .disabled(!canTest || DemoMode.isActive)
+                        .disabled(!canTest)
                     if model.busy {
                         GhostButton(title: String(localized: "Abbrechen")) { model.cancelTest() }
                     }
@@ -61,7 +61,7 @@ struct DiscogsSettingsView: View {
                         SecondaryButton(title: String(localized: "Erneut lesen")) { model.load() }
                             .disabled(model.busy)
                     }
-                    if model.busy { ActivityRing(size: 14).transition(.opacity) }
+                    if model.busy { ActivityRing(size: AppStyle.inlineActivitySize).transition(.opacity) }
                     Spacer()
                     Link("Token erstellen ↗", destination: URL(string: "https://www.discogs.com/settings/developers")!)
                         .font(.callout)
@@ -143,8 +143,10 @@ struct DiscogsSettingsView: View {
 
     /// Not while anything talks to Discogs: a new token mid-download would
     /// switch accounts under the running sync or tracklist backfill.
+    /// Never in the demo: its Discogs is off (also ↩ in the field, not
+    /// only the button).
     private var canTest: Bool {
-        !model.busy && !sync.isRunning && !model.token.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        !DemoMode.isActive && !model.busy && !sync.isRunning && !model.token.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
     /// The last test wins over the last sync, so a new token for a different
     /// account doesn't keep showing the old name. Without a test in this

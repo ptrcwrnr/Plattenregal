@@ -11,6 +11,9 @@ struct DataSettingsView: View {
     @State private var rateLimit = DiscogsRateLimit.shared
     @State private var autoBackup = ShelfAutoBackup.shared
     @State private var sizes = StorageSizes()
+    /// Count the measurements started, so a slow one can't overwrite a newer one.
+    @State private var measurement = 0
+    @State private var backupMeasurement = 0
     @State private var clearingCache = false
     @State private var storageError: String?
     @State private var logDocument: ExportDocument?
@@ -63,7 +66,10 @@ struct DataSettingsView: View {
 
         /// Walks the folders off the main thread – a backup folder in
         /// iCloud Drive can take a while and must not stall the settings.
-        @concurrent static func measure(customBackupFolder: Bool) async -> StorageSizes {
+        /// `backups: false` skips the backup folder and leaves it `nil`:
+        /// it only changes with a backup, and walking a folder in iCloud
+        /// Drive every few seconds costs for nothing.
+        @concurrent static func measure(customBackupFolder: Bool, backups measuresBackups: Bool = true) async -> StorageSizes {
             var sizes = StorageSizes(backupsElsewhere: customBackupFolder)
             if DemoMode.isActive {
                 sizes.database = 0
@@ -78,7 +84,9 @@ struct DataSettingsView: View {
                     return $0 + Int64(values?.totalFileAllocatedSize ?? values?.fileSize ?? 0)
                 }
             }
-            if customBackupFolder {
+            if !measuresBackups {
+                sizes.backups = nil
+            } else if customBackupFolder {
                 sizes.backups = try? ShelfAutoBackup.folder.withAccess { FolderAccess.size(of: $0) }
             } else {
                 sizes.backups = ShelfAutoBackup.defaultDirectory.map(FolderAccess.size) ?? 0
@@ -174,7 +182,7 @@ struct DataSettingsView: View {
                     Button("Alles zurücksetzen", role: .destructive) { pendingReset = .everything }
                         .appGlassButton()
                 }
-                if resetting { ActivityRing(size: 14).transition(.opacity) }
+                if resetting { ActivityRing(size: AppStyle.inlineActivitySize).transition(.opacity) }
                 if let resetStatus {
                     AppBanner(message: resetStatus.message, kind: resetStatus.failed ? .error : .success)
                         .transition(AppStyle.funnelTransition())
@@ -186,14 +194,17 @@ struct DataSettingsView: View {
         .task(id: appearsActive) {
             // Covers keep loading while the window is open; keep the sizes
             // current, but not in the background or after the window closed.
+            // The backups only when they change (below) and on each return.
             await updateSizes()
             guard appearsActive else { return }
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(5))
                 guard !Task.isCancelled else { return }
-                await updateSizes()
+                await updateSizes(backups: false)
             }
         }
+        // A backup written or the folder changed (`version` counts both).
+        .onChange(of: autoBackup.version) { Task { await updateSizes() } }
         .fileExporter(isPresented: $savingLog, document: logDocument, contentType: .plainText,
                       defaultFilename: String(localized: "Plattenregal Protokoll \(ExportDate.day(.now)).log")) { result in
             switch result {
@@ -232,13 +243,29 @@ struct DataSettingsView: View {
     /// Digits even for nothing – the formatter would say "Zero kB".
     private func bytes(_ value: Int64) -> String { value.formatted(.byteCount(style: .file, spellsOutZero: false)) }
 
-    private func updateSizes() async {
-        var new = await StorageSizes.measure(customBackupFolder: autoBackup.usesCustomFolder)
+    /// `backups: false` keeps the last measured backups (see `StorageSizes.measure`).
+    /// Measurements overlap (the timer, "Leeren", a slow backup folder in
+    /// iCloud Drive) and may finish out of order: each part shows the value
+    /// of the latest measurement started for it.
+    private func updateSizes(backups: Bool = true) async {
+        measurement += 1
+        let started = measurement
+        if backups { backupMeasurement += 1 }
+        let startedBackups = backupMeasurement
+        let custom = autoBackup.usesCustomFolder
+        var new = await StorageSizes.measure(customBackupFolder: custom, backups: backups)
         new.covers = await CoverCache.shared.diskUsage()
         guard !Task.isCancelled else { return }
-        if new != sizes { withAnimation(AppStyle.quickAnimation) { sizes = new } }
-        // Nothing left to delete: an old "couldn't delete" no longer applies.
-        if new.covers == 0 { storageError = nil }
+        var shown = sizes
+        if started == measurement {
+            shown.database = new.database; shown.covers = new.covers; shown.logs = new.logs
+            // Nothing left to delete: an old "couldn't delete" no longer applies.
+            if new.covers == 0 { storageError = nil }
+        }
+        if backups, startedBackups == backupMeasurement {
+            shown.backups = new.backups; shown.backupsElsewhere = custom
+        }
+        if shown != sizes { withAnimation(AppStyle.quickAnimation) { sizes = shown } }
     }
 
     private func clearCovers() {
@@ -253,6 +280,12 @@ struct DataSettingsView: View {
     }
 
     private func reset(_ kind: ResetKind) {
+        // The dialog may have opened before a sync started (by the timer,
+        // from the menu bar): the card is off now, the dialog's button isn't.
+        guard !sync.busy, !resetting else {
+            resetStatus = (String(localized: "Während der Synchronisierung lässt sich nichts zurücksetzen."), true)
+            return
+        }
         resetStatus = nil
         let service = ResetService(context: context)
         switch kind {

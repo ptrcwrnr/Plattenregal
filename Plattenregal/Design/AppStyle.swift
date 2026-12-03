@@ -67,6 +67,9 @@ enum AppStyle {
     /// A short name typed in the settings (a cabinet, a page): room for
     /// `PageNames.maxLength` wide letters.
     static let nameFieldWidth: CGFloat = 220
+    /// A choice laid out as a tile in the settings (a cabinet, a
+    /// compartment, "Regal hinzufügen"): room for two lines of text.
+    static let settingsTileMinHeight: CGFloat = 52
     /// The search in the menu bar: narrower, it hangs under a small symbol
     /// and shows fewer hits. Still room for a rack of six columns (about
     /// 43 pt a compartment) and for most artists in full beside the cover;
@@ -181,6 +184,10 @@ enum AppStyle {
     static let selectionLineWidth = DesignScale.selectionLineWidth
     /// The track and arc of a progress ring (activity, pull to refresh).
     static let progressLineWidth: CGFloat = 2.5
+    /// The spinning ring beside a line of text (testing the token, a
+    /// reset, loading a tracklist); a ring of its own on a page keeps
+    /// `ActivityRing`'s default size.
+    static let inlineActivitySize: CGFloat = 14
     /// The line of a value chart (the sparkline on the statistics, the value
     /// history): this strength, a smooth curve that never overshoots its
     /// points, and the accent fading out below it.
@@ -334,6 +341,9 @@ enum AppStyle {
     /// at the shelf: one step back, still readable.
     static let dimmedOpacity: Double = 0.45
     static var hoverBackground: Color { isAtelier ? AtelierPalette.ink.opacity(0.05) : Color.primary.opacity(0.05) }
+    /// A tile at rest, one step below `hoverBackground`: still a surface
+    /// to click on (the tiles in "Regal").
+    static var restingBackground: Color { isAtelier ? AtelierPalette.ink.opacity(0.03) : Color.primary.opacity(0.03) }
     /// The hover of a table row runs out to both sides: the share of the
     /// row's width over which `hoverBackground` fades in at the left and out
     /// at the right (`TableRowHover`).

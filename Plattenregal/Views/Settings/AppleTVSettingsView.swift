@@ -34,6 +34,8 @@ struct AppleTVSettingsView: View {
                 }
             }
             .animation(AppStyle.standardAnimation, value: link.pairing)
+            // A code typed for one pairing isn't one for the next.
+            .onChange(of: link.pairing == nil) { code = "" }
             // A pairing left open would keep accepting any Apple TV that asks.
             .onDisappear { link.closePairing() }
 
@@ -59,7 +61,7 @@ struct AppleTVSettingsView: View {
             }
         case .waiting:
             HStack(spacing: AppStyle.rowSpacing) {
-                ActivityRing(size: 14)
+                ActivityRing(size: AppStyle.inlineActivitySize)
                 Text("Öffne auf dem Apple TV Plattenregal → Einstellungen → „Mit Mac verbinden …“ und wähle „\(AppleTVLink.macName)“.")
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: AppStyle.rowSpacing)
@@ -71,7 +73,7 @@ struct AppleTVSettingsView: View {
                 HStack(spacing: AppStyle.itemSpacing) {
                     GlassTextField(placeholder: String(localized: "Sechsstelliger Code"), text: $code,
                                    onSubmit: submit, focus: $codeFocused)
-                        .frame(width: 220)
+                        .frame(width: AppStyle.nameFieldWidth)
                         .onAppear { codeFocused = true }
                     PrimaryButton(title: String(localized: "Verbinden"), action: submit)
                         .disabled(code.filter(\.isNumber).count != 6)
@@ -82,7 +84,7 @@ struct AppleTVSettingsView: View {
             }
         case .checking:
             HStack(spacing: AppStyle.rowSpacing) {
-                ActivityRing(size: 14)
+                ActivityRing(size: AppStyle.inlineActivitySize)
                 Text("Prüfe den Code …")
             }
         case .done(let device):

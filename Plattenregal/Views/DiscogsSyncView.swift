@@ -11,7 +11,7 @@ struct DiscogsSyncStatusView: View {
         VStack(alignment: .leading, spacing: AppStyle.hairSpacing) {
             HStack(spacing: AppStyle.itemSpacing) {
                 if sync.isRunning {
-                    ActivityRing(size: 13)
+                    ActivityRing(size: AppStyle.inlineActivitySize)
                     Text("Synchronisierung läuft")
                     CancelIconButton(help: String(localized: "Synchronisierung abbrechen"), keys: "⌘.") { sync.cancel() }
                 } else {

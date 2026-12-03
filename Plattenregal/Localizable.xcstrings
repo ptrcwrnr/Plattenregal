@@ -7308,6 +7308,16 @@
         }
       }
     },
+    "Nichts exportiert – die gewählten Listen sind gerade leer. Die letzten Dateien bleiben." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing exported – the chosen lists are empty right now. The last files stay."
+          }
+        }
+      }
+    },
     "Nichts hinzugefügt" : {
       "localizations" : {
         "en" : {

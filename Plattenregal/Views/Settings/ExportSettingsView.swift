@@ -32,7 +32,7 @@ struct ExportSettingsView: View {
     /// A large PDF takes a moment to draw; a second click would draw it twice.
     @State private var preparing = false
     @State private var status: (message: String, failed: Bool)?
-    @State private var autoStatus: (message: String, failed: Bool)?
+    @State private var autoStatus: (message: String, kind: AppBanner.Kind)?
 
     /// "Verkaufsliste" chosen and the list switched off since: the collection
     /// (as `ExportSettings.stored` reads it for the automatic export).
@@ -201,17 +201,22 @@ struct ExportSettingsView: View {
                         Task {
                             do {
                                 let names = try await scheduled.run(container: context.container)
-                                guard !names.isEmpty else { return }
-                                autoStatus = (String(localized: "Gespeichert als „\(names.joined(separator: "“, „"))“."), false)
+                                // Every chosen list emptied meanwhile (a sync, a reset):
+                                // no file was replaced – said, instead of an old message.
+                                autoStatus = names.isEmpty
+                                    ? (String(localized: "Nichts exportiert – die gewählten Listen sind gerade leer. Die letzten Dateien bleiben."), .info)
+                                    : (String(localized: "Gespeichert als „\(names.joined(separator: "“, „"))“."), .success)
                             }
-                            catch { autoStatus = (scheduled.lastError ?? error.reportedMessage(), true) }
+                            // A second click while the first export was starting: that one reports.
+                            catch is CancellationError {}
+                            catch { autoStatus = (scheduled.lastError ?? error.reportedMessage(), .error) }
                         }
                     }
                     // Mid-sync the list is half updated, and it replaces the file.
                     .disabled(folder == nil || !autoHasRecords || sync.busy || scheduled.isRunning)
                 }
                 if let autoStatus {
-                    AppBanner(message: autoStatus.message, kind: autoStatus.failed ? .error : .success)
+                    AppBanner(message: autoStatus.message, kind: autoStatus.kind)
                         .transition(AppStyle.funnelTransition())
                 } else if let error = scheduled.lastError {
                     AppBanner(message: String(localized: "Der letzte automatische Export hat nicht geklappt. \(error)"), kind: .warning)
@@ -270,7 +275,7 @@ struct ExportSettingsView: View {
         } catch {
             // Not "the file couldn't be opened": it is the folder that can't be remembered.
             AppLog.error("Export", "Ordner für den automatischen Export nicht übernommen: \(error)")
-            autoStatus = (FileTransferError.folderUnavailable.userMessage, true)
+            autoStatus = (FileTransferError.folderUnavailable.userMessage, .error)
         }
     }
 

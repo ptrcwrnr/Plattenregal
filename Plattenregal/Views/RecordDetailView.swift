@@ -207,7 +207,7 @@ struct RecordPopover: View {
                 Text("Tracklist").font(.headline)
                 if loadingTracks {
                     HStack(spacing: AppStyle.itemSpacing) {
-                        ActivityRing(size: 13)
+                        ActivityRing(size: AppStyle.inlineActivitySize)
                         Text("Wird von Discogs geladen …")
                     }
                     .font(.callout).foregroundStyle(.secondary)

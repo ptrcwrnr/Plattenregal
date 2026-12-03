@@ -157,8 +157,8 @@ struct ShelfSettingsView: View {
                     Button { withAnimation(AppStyle.standardAnimation) { adding = true }; error = nil } label: {
                         Label("Regal hinzufügen", systemImage: "plus")
                             .padding(.horizontal, AppStyle.rowSpacing)
-                            .frame(minHeight: 52)
-                            .background(Color.primary.opacity(adding ? 0.08 : 0.03), in: RoundedRectangle(cornerRadius: AppStyle.rowRadius))
+                            .frame(minHeight: AppStyle.settingsTileMinHeight)
+                            .background(adding ? AppStyle.selectedBackground : AppStyle.restingBackground, in: RoundedRectangle(cornerRadius: AppStyle.rowRadius))
                             .overlay(RoundedRectangle(cornerRadius: AppStyle.rowRadius).strokeBorder(AppStyle.borderColor, style: StrokeStyle(lineWidth: AppStyle.borderWidth, dash: [4, 3])))
                             .contentShape(RoundedRectangle(cornerRadius: AppStyle.rowRadius))
                     }
@@ -196,6 +196,8 @@ struct ShelfSettingsView: View {
     }
 
     private func create(name: String, columns: Int, rows: Int) {
+        // ↩ reaches both the name field and the default button: one cabinet.
+        guard adding else { return }
         report {
             let new = try CabinetService(context: context).add(name: name, columns: columns, rows: rows)
             withAnimation(AppStyle.standardAnimation) { adding = false }
@@ -221,7 +223,7 @@ private struct CabinetChip: View {
             VStack(alignment: .leading, spacing: AppStyle.hairSpacing) {
                 HStack(spacing: AppStyle.tightSpacing) {
                     Circle().fill(cabinet.isActive ? AppStyle.successColor : Color.secondary.opacity(0.5))
-                        .frame(width: 7, height: 7)
+                        .frame(width: AppStyle.statusDotSize, height: AppStyle.statusDotSize)
                     Text(cabinet.name).font(AppStyle.strongCallout).lineLimit(1)
                 }
                 Text("\(cabinet.sizeText) · \(AppStyle.records(cabinet.recordCount))")
@@ -229,8 +231,8 @@ private struct CabinetChip: View {
             }
             .foregroundStyle(cabinet.isActive ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
             .padding(.horizontal, AppStyle.rowSpacing).padding(.vertical, AppStyle.itemSpacing)
-            .frame(minWidth: 120, maxWidth: 240, minHeight: 52, alignment: .leading)
-            .background(selected ? AppStyle.selectedBackground : (hovering ? AppStyle.hoverBackground : Color.primary.opacity(0.03)),
+            .frame(minWidth: 120, maxWidth: 240, minHeight: AppStyle.settingsTileMinHeight, alignment: .leading)
+            .background(selected ? AppStyle.selectedBackground : (hovering ? AppStyle.hoverBackground : AppStyle.restingBackground),
                         in: RoundedRectangle(cornerRadius: AppStyle.rowRadius))
             .overlay(RoundedRectangle(cornerRadius: AppStyle.rowRadius)
                 .strokeBorder(selected ? AppStyle.selectedBorder.opacity(focused ? 0.8 : 0.35) : AppStyle.borderColor,
@@ -265,11 +267,11 @@ private struct ShelfTile: View {
             }
             .foregroundStyle(shelf.isReserved ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
             .padding(.horizontal, AppStyle.rowSpacing).padding(.vertical, AppStyle.itemSpacing)
-            .frame(maxWidth: .infinity, minHeight: 52, alignment: .topLeading)
-            .background(selected ? AppStyle.selectedBackground : (hovering ? AppStyle.hoverBackground : Color.primary.opacity(0.03)),
+            .frame(maxWidth: .infinity, minHeight: AppStyle.settingsTileMinHeight, alignment: .topLeading)
+            .background(selected ? AppStyle.selectedBackground : (hovering ? AppStyle.hoverBackground : AppStyle.restingBackground),
                         in: RoundedRectangle(cornerRadius: AppStyle.rowRadius))
             .overlay(RoundedRectangle(cornerRadius: AppStyle.rowRadius)
-                .strokeBorder(selected ? AppStyle.selectedBorder.opacity(0.35) : AppStyle.borderColor))
+                .strokeBorder(selected ? AppStyle.selectedBorder.opacity(0.35) : AppStyle.borderColor, lineWidth: AppStyle.borderWidth))
             .contentShape(RoundedRectangle(cornerRadius: AppStyle.rowRadius))
         }
         .buttonStyle(.plain)

@@ -1,3 +1,22 @@
+# Einstellungen, Durchlauf 1: Logik und Fehler · 03.12.2026
+
+- **Angefragter Reiter, den es nicht gibt:** Fragt das Hauptfenster einen Reiter an, den der Umschalter gerade nicht zeigt (Apple TV, solange es aus ist), bleibt das Fenster beim bisherigen Reiter. Vorher stand eine Seite ohne gewähltes Segment da (`AppSettingsView.Tab.offered`).
+- **Discogs in der Demo:** ↩ im Tokenfeld startet keinen Test mehr. Gesperrt war bisher nur der Knopf.
+- **Daten → Zurücksetzen während einer Synchronisierung:** Ging der Dialog vor dem Start einer Synchronisierung auf (Zeitplan, Menüleiste), setzte sein Knopf trotzdem zurück. Jetzt kommt ein Hinweis, und nichts wird zurückgesetzt.
+- **Daten → Speicherplatz:**
+  - Der Sicherungsordner, womöglich in iCloud Drive, wird nicht mehr alle 5 Sekunden durchgezählt. Gemessen wird er beim Öffnen, bei jeder Rückkehr ins Fenster und nach jeder Sicherung oder einem Ordnerwechsel (`ShelfAutoBackup.version`).
+  - Überholen sich Messungen, zeigt jeder Teil den Wert der zuletzt gestarteten. Vorher konnte eine langsame, ältere Messung eine neuere überschreiben.
+- **Export → „Jetzt exportieren“:**
+  - Sind alle gewählten Listen inzwischen leer, sagt ein Hinweis, dass nichts exportiert wurde und die letzten Dateien bleiben. Vorher blieb eine alte Meldung stehen.
+  - Ein schneller zweiter Klick zeigt nicht mehr „Der Vorgang wurde abgebrochen“.
+- **Regal:**
+  - ↩ im Namensfeld eines neuen Regals legt sicher nur ein Regal an, auch wenn Feld und Standardknopf die Taste beide bekommen.
+  - Die Kacheln nehmen zentrale Werte: `settingsTileMinHeight`, `restingBackground`, `statusDotSize` und `borderWidth` für den Rand der Fächer.
+  - „Regal hinzufügen“ trägt beim Anlegen die Auswahlfarbe wie ein gewähltes Regal.
+- **Apple TV (ausgeblendet):** Ein angefangener Code verschwindet, wenn die Kopplung endet. Das Codefeld nimmt die zentrale Breite `nameFieldWidth`.
+- **Einheitlicher Ladering:** Der kleine Ring neben einer Zeile war mal 13, mal 14 pt groß. Jetzt nimmt er überall `AppStyle.inlineActivitySize`: Token prüfen, Zurücksetzen, Apple TV, Tracklist laden, Synchronisierung.
+- **Geprüft:** Build erfolgreich. Die Tests laufen auf Wunsch erst am Ende der Prüfung (siehe dort).
+
 # Schatten überall aus zentralen Stufen · 03.12.2026
 
 - **Schatten nach Höhe über der Seite:** `AppStyle` hat jetzt eine Schattenskala:

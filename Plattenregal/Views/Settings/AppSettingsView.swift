@@ -56,6 +56,9 @@ struct AppSettingsView: View {
         }
         /// The tabs in the switch: Apple TV only while it is available (`AppleTVLink.isAvailable`).
         static var shown: [Tab] { allCases.filter { $0 != .appleTV || AppleTVLink.isAvailable } }
+        /// A requested tab, if the switch offers it: a hidden one (Apple TV
+        /// while it is off) would show a page without a selected segment.
+        static func offered(_ tab: Tab?) -> Tab? { tab.flatMap { shown.contains($0) ? $0 : nil } }
     }
     @State private var tab: Tab = {
         #if DEBUG
@@ -63,7 +66,7 @@ struct AppSettingsView: View {
         if let raw = ProcessInfo.processInfo.arguments.first(where: { $0.hasPrefix("--settings-tab=") }),
            let tab = Tab(rawValue: String(raw.dropFirst("--settings-tab=".count))), Tab.shown.contains(tab) { return tab }
         #endif
-        return SettingsRequest.shared.take() ?? .general
+        return Tab.offered(SettingsRequest.shared.take()) ?? .general
     }()
     @State private var request = SettingsRequest.shared
     @Environment(\.dismiss) private var dismiss
@@ -113,7 +116,7 @@ struct AppSettingsView: View {
         // The chosen ambient color, as in the main window.
         .background { AmbientGlow() }
         // Asked for from the main window while this one is already open.
-        .onChange(of: request.count) { if let asked = request.take() { tab = asked } }
+        .onChange(of: request.count) { if let asked = Tab.offered(request.take()) { tab = asked } }
         .navigationTitle(tab.title)
         .toolbar(removing: .title)
         #if DEBUG

@@ -76,7 +76,7 @@ Die Tabs stehen als Umschalter in derselben Leiste wie im Hauptfenster, mitten i
 | Export | CSV/PDF von Collection, Wantlist oder Verkaufsliste (Zeile „Liste“), automatischer Export in einen Ordner |
 | Sicherung | Belegung sichern und wiederherstellen, automatische Sicherung, Aufbewahrung, Speicherort |
 | Apple TV | **Seit 1.0.4 ausgeblendet** (siehe „Apple TV“). Sonst: Apple TV verbinden (Code vom Fernseher eintippen), verbundene Apple TVs mit „Zuletzt abgeholt“ und „Entfernen“, Discogs-Token mitschicken an/aus |
-| Daten | Speicherplatz (Sammlung und Sicherungen nur mit Größe – sie kommen nicht wieder, der Hinweis sagt, wo man sie verwaltet –, darunter Cover-Cache und Protokoll mit „Leeren“), Diagnose („Protokoll weitergeben“, Discogs-Anfragen), Zurücksetzen |
+| Daten | Speicherplatz (Sammlung und Sicherungen nur mit Größe – sie kommen nicht wieder, der Hinweis sagt, wo man sie verwaltet –, darunter Cover-Cache und Protokoll mit „Leeren“; Sammlung, Cover und Protokoll werden bei offenem Fenster alle 5 Sekunden neu gemessen, der Sicherungsordner nur beim Öffnen und nach jeder Sicherung oder einem Ordnerwechsel), Diagnose („Protokoll weitergeben“, Discogs-Anfragen), Zurücksetzen |
 | Tastenkürzel | Alle Kürzel der App nach Ort (nur zum Nachschlagen) |
 | Experimentell | Wahlweise Extras, alle ab Werk aus (`ExperimentalSettingsView`): **App-Symbol** fürs Dock (siehe „Wählbare App-Symbole“). Mit elf Reitern (Apple TV eingeblendet) wird das Fenster breiter (960 statt 860 pt), damit der Umschalter in der Leiste bleibt |
 
