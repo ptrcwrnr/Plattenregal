@@ -358,6 +358,29 @@ enum AppStyle {
     static let badgeTintOpacity: Double = 0.15
 
     // MARK: Shadows
+    // By how high something lies over the page, from a knob to the panel.
+    // Drawn geometry keeps its own (the cover frames, shared with the
+    // widget; the shelf's wells; miniatures in the settings).
+    /// A knob on a slider.
+    static var knobShadow: AppShadow { AppShadow(color: AtelierPalette.shadow, radius: 2, y: 1) }
+    /// A card or surface on the page (table cards, the cards of the settings,
+    /// the shelf's body). Modern's glass brings most of its own, so it is fainter.
+    static var cardShadow: AppShadow {
+        isAtelier ? AppShadow(color: AtelierPalette.shadow, radius: 7, y: 2) : AppShadow(color: .black.opacity(0.05), radius: 6, y: 1)
+    }
+    /// Something floating over the page's content: the activity capsule, the
+    /// shelf's search results. Lifts it off bright covers underneath.
+    static var floatingShadow: AppShadow {
+        AppShadow(color: .black.opacity(isAtelier ? 0.1 : 0.15), radius: 12, y: 4)
+    }
+    /// The round floating buttons; the prominent one lies higher. Modern's
+    /// is fainter, as it lies under the glass.
+    static func floatingButtonShadow(prominent: Bool) -> AppShadow {
+        AppShadow(color: .black.opacity(isAtelier ? (prominent ? 0.18 : 0.1) : (prominent ? 0.12 : 0.06)),
+                  radius: prominent ? 10 : 6, y: prominent ? 4 : 2)
+    }
+    /// The panel over the page (`appPanel`): the highest of all.
+    static let panelShadow = AppShadow(color: .black.opacity(0.18), radius: 30, y: 10)
     /// A tile on the statistics page, lifted a little more under the pointer.
     static func tileShadow(hovering: Bool) -> AppShadow {
         isAtelier ? AppShadow(color: AtelierPalette.shadow, radius: hovering ? 8 : 5, y: hovering ? 3 : 2)

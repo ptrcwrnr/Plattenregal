@@ -108,8 +108,8 @@ struct ShelfFurniture<Menu: View>: View {
         }
         .glassEffect(AppStyle.isAtelier ? .identity : .regular,
                      in: .rect(cornerRadius: Self.wellRadius + Self.gap))
-        .shadow(color: AtelierPalette.shadow.opacity(AppStyle.isAtelier ? 1 : 0),
-                radius: AppStyle.isAtelier ? 8 : 0, y: AppStyle.isAtelier ? 2 : 0)
+        // Klassisch's paper body lies on the page like a card; Modern's glass brings its own.
+        .shadow(AppStyle.isAtelier ? AppStyle.cardShadow : .none)
     }
 }
 

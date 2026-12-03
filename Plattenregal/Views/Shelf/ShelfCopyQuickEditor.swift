@@ -56,7 +56,7 @@ struct ShelfCopyQuickEditor: View {
                                 .frame(width: inset + travel * progress, height: 5)
                             Circle().fill(AtelierPalette.accent)
                                 .frame(width: 20, height: 20)
-                                .shadow(color: AtelierPalette.shadow, radius: 2, y: 1)
+                                .shadow(AppStyle.knobShadow)
                                 .offset(x: travel * progress)
                         }
                         .frame(height: geometry.size.height)

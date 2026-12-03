@@ -1,3 +1,21 @@
+# Schatten überall aus zentralen Stufen · 03.12.2026
+
+- **Schatten nach Höhe über der Seite:** `AppStyle` hat jetzt eine Schattenskala:
+  - `knobShadow`: Reglerknopf im Schnell-Editor.
+  - `cardShadow`: Karten der Einstellungen, Tabellenkarten, Regalkorpus in Klassisch.
+  - `floatingShadow`: Aktivitätskapsel, Suchergebnisse im Regal.
+  - `floatingButtonShadow(prominent:)`: runde schwebende Knöpfe.
+  - `panelShadow`: Panel über der Seite.
+  - Dazu die schon vorhandenen Stufen `tileShadow` und `featureCoverShadow`.
+- **Keine freien Schatten mehr in Ansichten.**
+  - Angeglichen haben sich dabei die Aktivitätskapsel und die Suchergebnisse im Regal. Sie teilen sich jetzt einen Schatten (vorher 10 pt und 14 pt weich).
+  - Der Regalkorpus in Klassisch nimmt den Schatten der Karten (7 statt 8 pt).
+- **Bewusst ausgenommen (gezeichnete Geometrie):**
+  - Schatten der Cover-Rahmen (`RecordFrame`, mit dem Widget geteilt).
+  - Mulden und Auswahl der Fächer im Regalbild.
+  - Miniaturen und Farbpunkt in den Darstellungs-Einstellungen.
+- **Geprüft:** Build und 345 Tests bestanden. Live in der Demo, deren Einstellungen getrennt liegen, in Modern und Klassisch: Regalseite mit schwebenden Suchergebnissen, Regalkorpus, schwebendem Knopf und Warnhinweis sowie das Panel mit den Plattendetails über der Statistik sind richtig gezeichnet. Die echte App und ihre Einstellungen wurden nicht angefasst.
+
 # Statistik: Design-Werte zentral festgelegt · 03.12.2026
 
 - **Neue zentrale Stufen in `AppStyle`:**

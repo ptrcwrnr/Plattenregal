@@ -40,7 +40,7 @@ struct AppPanelModifier<Item: Identifiable, Panel: View>: ViewModifier {
                             // doesn't run through the text.
                             .glassEffect(AppStyle.isAtelier ? .identity : AppStyle.panelGlass,
                                          in: .rect(cornerRadius: AppStyle.panelRadius))
-                            .shadow(color: .black.opacity(0.18), radius: 30, y: 10)
+                            .shadow(AppStyle.panelShadow)
                             // Esc closes it, wherever the focus is.
                             .background { PanelEscapeMonitor { item = nil } }
                             .padding(AppStyle.pagePadding)

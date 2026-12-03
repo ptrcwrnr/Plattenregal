@@ -120,7 +120,7 @@ extension View {
             }
             // Glass only for the panel over a page; paper and the menu bar's search draw their own.
             .glassEffect(AppStyle.isAtelier || desktop != nil ? .identity : AppStyle.panelGlass, in: shape)
-            .shadow(color: .black.opacity(AppStyle.isAtelier ? 0.1 : 0.15), radius: 14, y: 4)
+            .shadow(AppStyle.floatingShadow)
     }
 }
 

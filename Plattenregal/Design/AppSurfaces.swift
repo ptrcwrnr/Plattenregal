@@ -16,7 +16,7 @@ extension View {
                 RoundedRectangle(cornerRadius: cornerRadius)
                     .fill(AtelierPalette.surface)
                     .overlay(RoundedRectangle(cornerRadius: cornerRadius).strokeBorder(AtelierPalette.border, lineWidth: AppStyle.borderWidth))
-                    .shadow(color: AtelierPalette.shadow, radius: 7, y: 2)
+                    .shadow(AppStyle.cardShadow)
             }
         }
         .glassEffect(AppStyle.isAtelier ? .identity : .regular, in: .rect(cornerRadius: cornerRadius))
@@ -33,12 +33,12 @@ extension View {
             if AppStyle.isAtelier {
                 shape.fill(AtelierPalette.surface)
                     .overlay(shape.strokeBorder(AtelierPalette.border, lineWidth: AppStyle.borderWidth))
-                    .shadow(color: AtelierPalette.shadow, radius: 7, y: 2)
+                    .shadow(AppStyle.cardShadow)
             } else {
                 Rectangle().fill(.clear)
                     .glassEffect(AppStyle.cardGlass, in: shape)
                     .clipShape(shape)
-                    .shadow(color: .black.opacity(0.05), radius: 6, y: 1)
+                    .shadow(AppStyle.cardShadow)
             }
         }
     }
@@ -157,13 +157,12 @@ extension View {
             if paper {
                 Circle().fill(prominent ? AtelierPalette.petrol : AtelierPalette.surface)
                     .overlay(Circle().strokeBorder(prominent ? Color.clear : AtelierPalette.border, lineWidth: AppStyle.borderWidth))
-                    .shadow(color: .black.opacity(prominent ? 0.18 : 0.1), radius: prominent ? 10 : 6, y: prominent ? 4 : 2)
+                    .shadow(AppStyle.floatingButtonShadow(prominent: prominent))
             }
         }
         .glassEffect(paper ? .identity : .regular.interactive(), in: .circle)
         // Modern's shadow lies under the glass; Klassisch's is the paper circle's own.
-        .shadow(color: paper ? .clear : .black.opacity(prominent ? 0.12 : 0.06),
-                radius: paper ? 0 : prominent ? 10 : 6, y: paper ? 0 : prominent ? 4 : 2)
+        .shadow(paper ? .none : AppStyle.floatingButtonShadow(prominent: prominent))
     }
 
     /// A small capsule or circle on the page – tags on covers, steppers,
