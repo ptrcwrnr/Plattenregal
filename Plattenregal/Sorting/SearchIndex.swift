@@ -91,15 +91,19 @@ extension Release {
     /// The track a search found this release by, shown on its card — `nil`
     /// when the query already matches artist and title (or no track at all).
     /// Folded like the search index, so a record the search kept also shows
-    /// the track it was found by ("strasse" → "Straße").
+    /// the track it was found by ("strasse" → "Straße"). Words found in
+    /// artist or title needn't be in the track as well: "moby porcelain"
+    /// shows "Porcelain" under "Play" – before, every word had to be in the
+    /// track's title, and nothing showed.
     func track(matching query: String) -> Track? {
         let words = SearchIndex<Int>.words(query)
         guard !words.isEmpty, !tracks.isEmpty else { return nil }
         let name = SearchIndex<Int>.fold(artist + " " + title)
-        if words.allSatisfy({ name.contains($0) }) { return nil }
+        let rest = words.filter { !name.contains($0) }
+        guard !rest.isEmpty else { return nil }
         return tracks.first { track in
             let title = SearchIndex<Int>.fold(track.title)
-            return words.allSatisfy { title.contains($0) }
+            return rest.allSatisfy { title.contains($0) }
         }
     }
 }

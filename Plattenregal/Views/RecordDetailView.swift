@@ -184,7 +184,7 @@ struct RecordPopover: View {
                     Text(release?.displayTitle ?? "—")
                         .font(AppStyle.sectionTitle).lineLimit(3)
                         .fixedSize(horizontal: false, vertical: true)
-                    Grid(alignment: .leading, horizontalSpacing: AppStyle.itemSpacing, verticalSpacing: 3) {
+                    Grid(alignment: .leading, horizontalSpacing: AppStyle.itemSpacing, verticalSpacing: AppStyle.tightSpacing) {
                         GridRow { label(String(localized: "Label")); Text(release.map { $0.shownLabel.isEmpty ? "–" : $0.shownLabel } ?? "–").lineLimit(2) }
                         GridRow { label(String(localized: "Jahr")); Text(release?.year.map(String.init) ?? "–").monospacedDigit() }
                         GridRow { label(String(localized: "Style")); Text(release.map { $0.primaryStyle.isEmpty ? "–" : $0.primaryStyle } ?? "–").lineLimit(1) }

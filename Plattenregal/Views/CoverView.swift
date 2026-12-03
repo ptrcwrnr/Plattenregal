@@ -30,12 +30,17 @@ struct CoverView: View {
     var body: some View {
         // A cover shown before (scrolled back into view) is there in the
         // first frame, without the placeholder flashing up.
-        let image = image ?? memoryImage
+        // Only for the address it was loaded for: a cell that now shows
+        // another record (a table row reused, drawn covers switched on)
+        // drew the previous record's cover – or its failure – for a frame,
+        // until `load` ran.
+        let current = loadedURL == url
+        let image = (current ? image : nil) ?? memoryImage
         ZStack {
             Rectangle().fill(.quaternary)
             if let image { Image(nsImage: image).resizable().scaledToFit() }
             else {
-                Image(systemName: failed ? "photo.badge.exclamationmark" : "opticaldisc")
+                Image(systemName: current && failed ? "photo.badge.exclamationmark" : "opticaldisc")
                     .font(.system(size: edge * 0.28, weight: .ultraLight)).foregroundStyle(.secondary)
             }
         }
@@ -45,7 +50,7 @@ struct CoverView: View {
         .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { width in
             if size == nil, abs(width - measured) > 0.5 { measured = width }
         }
-        .accessibilityLabel(failed ? "Cover konnte nicht geladen werden" : "Plattencover")
+        .accessibilityLabel(current && failed ? "Cover konnte nicht geladen werden" : "Plattencover")
         .task(id: LoadKey(url: url, edge: decodeEdge)) { await load() }
     }
 

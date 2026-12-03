@@ -76,6 +76,12 @@ extension AllTests.DiscogsSyncTests {
         #expect(finds("strassenbahn"))
         #expect(release.track(matching: "strassenbahn")?.position == "B2")
         #expect(release.track(matching: "royksopp") == nil)
+        // Artist and track together: the card shows the track.
+        #expect(release.track(matching: "royksopp strassenbahn")?.position == "B2")
+        #expect(release.track(matching: "melody easy")?.position == "A1")
+        // A word found only elsewhere (the label): no track to show.
+        #expect(release.track(matching: "wall") == nil)
+        #expect(release.track(matching: "royksopp melody") == nil)
     }
     @Test func releasesGoneFromDiscogsAreNotAskedAgainAtEveryLaunch() async throws {
         let c = try LibraryStorage.makeContainer(inMemory: true)

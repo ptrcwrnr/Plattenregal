@@ -1,3 +1,12 @@
+# Collection geprüft, Durchlauf 1: Cover, Track-Treffer, Sortierung · 03.12.2026
+
+- **Kein fremdes Cover für einen Frame:** Zeigt eine Zelle eine andere Platte als vorher (eine wiederverwendete Tabellenzeile, „Gezeichnete Cover“ eingeschaltet), zeichnete `CoverView` bis zum Laden das alte Bild oder dessen Fehlersymbol. Jetzt gilt beides nur für die Adresse, für die es geladen wurde. Bis dahin steht der Platzhalter oder das Bild aus dem Speicher.
+- **Track unter dem Cover bei der Suche:** Eine Suche aus Interpret und Track („moby porcelain“) fand die Platte, zeigte aber keinen Track, weil jedes Wort im Tracktitel stehen musste. Jetzt reichen die Wörter, die nicht schon in Interpret oder Titel stehen (`Release.track(matching:)`). Gilt auch für die Wantlist.
+- **Sortieren schneller:** `SortingService.sorted` nimmt die Sortierschlüssel aus dem gemeinsamen Speicher (`ShelfSortKeys`), wie es `first(_:of:)` schon tat. Bisher baute es jeden Schlüssel bei jeder Neusortierung der Collection (nach jeder Synchronisierung, Einstellung, verschobenen Platte) neu aus der Platte. Die ID wird nur noch bei Gleichstand gelesen. `sortedByAlphabetSection` ordnet die Buchstaben über das Objekt statt über die ID zu, das sind zwei Lesezugriffe weniger je Platte.
+- **Abstandsskala:** Das Popover eines Covers hatte zwischen Label, Jahr und Style einen freien Abstand von 3 pt. Jetzt nimmt es die Stufe `tightSpacing` (4 pt).
+- **Test:** `track(matching:)` mit Interpret plus Track und mit einem Wort nur im Label (in `DiscogsSyncTests+Fetching`).
+- **Geprüft:** Build und 342 Tests bestanden. Live-Prüfung folgt nach Durchlauf 2.
+
 # Regal geprüft, Durchlauf 2: Rechtsklick im Raster, Menüleisten-Suche · 03.12.2026
 
 - **Rechtsklick im Fachraster eindeutig:** Der Rechtsklick findet die Kachel über die Rahmen, die jede Kachel meldet (`GridSecondaryClicks`). Verschwindet eine Kachel, ohne sich abzumelden (das lazy Raster tut das nicht immer), bleibt ihr alter Rahmen stehen. Rückt danach eine andere Platte an diese Stelle, enthalten zwei Einträge den Klickpunkt. Bisher entschied die zufällige Reihenfolge des Wörterbuchs, und manchmal war es die Platte, die dort nicht mehr steht. Ihr Menü hatte dann keine Kachel und erschien nicht. Jetzt gewinnt die zuletzt gemeldete Kachel. Das betrifft auch „Platte hinzufügen“, das denselben Baustein nutzt. Ob das der früher gemeldete Fall war (Rechtsklick auf die Nachbarin der markierten Platte tat nichts), ist offen. Er ließ sich nicht nachstellen.

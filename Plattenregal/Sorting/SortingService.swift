@@ -31,13 +31,16 @@ enum SortingService {
     static func sorted(_ copies: [RecordCopy]) -> [RecordCopy] {
         // Everything the comparison needs is read once per item: a SwiftData
         // property read costs microseconds, and a sort does ~n·log n comparisons
-        // (10 000 records: 1.5 s before, most of it reading `id`).
+        // (10 000 records: 1.5 s before, most of it reading `id`). The keys
+        // come from `ShelfSortKeys` like in `first(_:of:)`: the collection
+        // sorts again after every sync, setting and moved record, and built
+        // each key anew from the release each time. The ID only decides a tie.
         let order = ShelfSecondaryOrder.current
-        let items = copies.map { copy in (copy: copy, key: sortKey(copy, by: order), tie: copy.id.uuidString) }
+        let items = copies.map { copy in (copy: copy, key: ShelfSortKeys.key(copy, by: order)) }
         return items.sorted { a, b in
             let comparison = a.key.localizedStandardCompare(b.key)
             if comparison != .orderedSame { return comparison == .orderedAscending }
-            return a.tie < b.tie
+            return a.copy.id.uuidString < b.copy.id.uuidString
         }
         .map(\.copy)
     }
@@ -74,10 +77,12 @@ enum SortingService {
     /// elsewhere ("Þeyr" behind Z, non-Latin scripts at the end).
     static func sortedByAlphabetSection(_ copies: [RecordCopy]) -> [RecordCopy] {
         let order = Dictionary(uniqueKeysWithValues: alphabetNavigationSymbols.enumerated().map { ($1, $0) })
-        let sections = copies.map { order[alphabetSection(for: $0.release?.displayArtist ?? "")] ?? 0 }
-        let rank = Dictionary(zip(copies.map(\.id), sections), uniquingKeysWith: { a, _ in a })
+        // By object, not by `id`: reading the ID is a store read per record,
+        // twice for each of them before.
+        let rank = Dictionary(copies.map { (ObjectIdentifier($0), order[alphabetSection(for: $0.release?.displayArtist ?? "")] ?? 0) },
+                              uniquingKeysWith: { a, _ in a })
         var buckets = Array(repeating: [RecordCopy](), count: alphabetNavigationSymbols.count)
-        for copy in sorted(copies) { buckets[rank[copy.id] ?? 0].append(copy) }
+        for copy in sorted(copies) { buckets[rank[ObjectIdentifier(copy)] ?? 0].append(copy) }
         return buckets.flatMap { $0 }
     }
     /// Artist, then – for the same artist – the chosen `ShelfSecondaryOrder`
