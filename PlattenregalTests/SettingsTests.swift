@@ -766,5 +766,21 @@ extension AllTests {
             let left = try FileManager.default.contentsOfDirectory(atPath: directory.path).sorted()
             #expect(left == ["fresh", "recent"])
         }
+
+        /// A tab asked for from the main window opens only if the switch
+        /// offers it: Apple TV stays out while it is switched off.
+        @Test func onlyOfferedSettingsTabsCanBeRequested() {
+            #expect(AppSettingsView.Tab.offered(.backup) == .backup)
+            #expect(AppSettingsView.Tab.offered(nil) == nil)
+            #expect(AppSettingsView.Tab.offered(.appleTV) == (AppleTVLink.isAvailable ? .appleTV : nil))
+        }
+
+        /// "Einstellungen zurücksetzen" keeps the Apple TV pairings (devices,
+        /// this Mac's ID) along with the backups' place and retention.
+        @Test func resettingSettingsKeepsPairingsAndBackupPlace() {
+            #expect(AppleTVLink.pairingKeys == ["appleTVDevices", "appleTVMacID"])
+            #expect(ResetService.preservedKeys.isSuperset(of: AppleTVLink.pairingKeys))
+            #expect(ResetService.preservedKeys.isSuperset(of: [ShelfAutoBackup.folder.key, ShelfAutoBackup.keptCountKey, ShelfAutoBackup.keptDaysKey]))
+        }
     }
 }

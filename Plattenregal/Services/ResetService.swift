@@ -46,9 +46,10 @@ struct ResetService {
     /// kept. Dropping the folder would hide every backup written there (the
     /// safety backup of the reset included), and a smaller default retention
     /// would delete older ones with the next write.
-    static let preservedKeys: Set<String> = [
+    /// The Apple TV pairings stay as well (`AppleTVLink.pairingKeys`).
+    static let preservedKeys: Set<String> = Set([
         ShelfAutoBackup.folder.key, ShelfAutoBackup.keptCountKey, ShelfAutoBackup.keptDaysKey,
-    ]
+    ]).union(AppleTVLink.pairingKeys)
 
     /// All preferences back to their defaults. The collection, the shelf
     /// layout, the Discogs token and the backups (with their folder and
@@ -64,6 +65,7 @@ struct ResetService {
             }
         }
         AppPreferences.shared.reset()
+        AppleTVLink.shared.resetSettings()
         AppPreferences.shared.applyAppearance()
         ScheduledExport.shared.settingsChanged()
         AppLog.warning("Zurücksetzen", "Einstellungen auf Standard zurückgesetzt")

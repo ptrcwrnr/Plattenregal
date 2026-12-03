@@ -28,6 +28,13 @@ struct BackupSettingsView: View {
     /// A smaller retention that would delete files, waiting for confirmation.
     /// Stored only once confirmed: a backup written meanwhile must not prune with it.
     @State private var pendingRetention: (count: Int, days: Int, removed: Int)?
+    /// What `reload` last read for (see `reloadSignature`).
+    @State private var reloadedFor: [Int]?
+
+    /// A backup written, the collection or the shelves changed. A restore
+    /// changes all three at once: one reload instead of three, each of
+    /// which reads every record and every backup file.
+    private var reloadSignature: [Int] { [autoBackup.version, changes.libraryVersion, changes.shelvesVersion] }
 
     var body: some View {
         SettingsPage {
@@ -134,11 +141,16 @@ struct BackupSettingsView: View {
                 Text("Mit der neuen Einstellung bleiben weniger Sicherungen erhalten. Die überzähligen werden sofort gelöscht und lassen sich nicht zurückholen.")
             }
         }
+        // Read before the first frame, so the hint never flashes "ließ sich
+        // nicht lesen"; after shelf changes (each one leads to a backup) and
+        // syncs once things settle.
         .onAppear(perform: reload)
-        // Re-read after shelf changes (each one leads to a backup) and syncs.
-        .onChange(of: autoBackup.version) { reload() }
-        .onChange(of: changes.libraryVersion) { reload() }
-        .onChange(of: changes.shelvesVersion) { reload() }
+        .task(id: reloadSignature) {
+            guard reloadSignature != reloadedFor else { return }
+            try? await Task.sleep(for: .milliseconds(250))
+            guard !Task.isCancelled else { return }
+            reload()
+        }
         // Moves in the main window only bump a version when a backup is written.
         .onChange(of: appearsActive) { _, active in if active { reload() } }
         .onChange(of: autoEnabled) { _, on in
@@ -216,6 +228,7 @@ struct BackupSettingsView: View {
     }
 
     private func reload() {
+        reloadedFor = reloadSignature
         customFolder = ShelfAutoBackup.folder.url
         entries = autoBackup.entries()
         current = try? ShelfBackupService(context: context).makeBackup()
@@ -254,6 +267,12 @@ struct BackupSettingsView: View {
     }
 
     private func restore(_ backup: ShelfBackup) {
+        // The dialog may have opened before a sync started: its button
+        // still works while the one that opened it is off.
+        guard !sync.busy else {
+            status = (String(localized: "Während der Synchronisierung lässt sich keine Belegung wiederherstellen."), true)
+            return
+        }
         let service = ShelfBackupService(context: context)
         // The collection may have changed while the dialog was open (a sync
         // finished, another account); check again before touching anything.

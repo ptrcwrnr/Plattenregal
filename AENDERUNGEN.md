@@ -1,3 +1,18 @@
+# Einstellungen, Durchlauf 2: Randfälle und Leistung · 03.12.2026
+
+- **Apple-TV-Kopplungen überstehen das Zurücksetzen:**
+  - „Einstellungen zurücksetzen“ (und damit auch „Alles zurücksetzen“) löschte bisher die gespeicherte Geräteliste und die Mac-ID. Die Schlüssel im Schlüsselbund blieben dabei liegen.
+  - Nach dem nächsten Start wären alle Apple TVs vergessen gewesen, und für sie wäre der Mac ein Fremder geworden.
+  - Beides gilt jetzt als Daten und bleibt (`AppleTVLink.pairingKeys` in `ResetService.preservedKeys`). Der Reiter ist zurzeit ausgeblendet, die Kopplungen bleiben trotzdem gespeichert.
+  - „Discogs-Token mitschicken“ geht beim Zurücksetzen auch im Speicher auf an. Vorher galt bis zum Neustart der alte Wert.
+- **Sicherung → Wiederherstellen während einer Synchronisierung:** Ging der Dialog vor dem Start einer Synchronisierung auf, stellte sein Knopf trotzdem wieder her. Jetzt kommt ein Hinweis, und nichts wird ersetzt. So machte es Durchlauf 1 schon beim Zurücksetzen.
+- **Sicherung → seltener neu lesen:** Eine Wiederherstellung meldet Sammlung, Regale und eine neue Sicherung auf einmal. Die Seite las dann dreimal hintereinander jede Platte und jede Sicherungsdatei. Jetzt liest sie einmal, kurz nachdem sich alles beruhigt hat. Beim Öffnen liest sie weiter vor dem ersten Bild, damit kein „ließ sich nicht lesen“ aufblitzt.
+- **Allgemein → „Im Hintergrund weiterlaufen“:** Ohne Schallplatte in der Menüleiste und in der Demo steht der ausgegraute Schalter jetzt auf aus, also auf dem, was gilt. So zeigt es auch die Update-Prüfung in der Demo. Die eigene Wahl bleibt gespeichert.
+- **Tests:** zwei neue in `SettingsTests`:
+  - `onlyOfferedSettingsTabsCanBeRequested`: ein angefragter Reiter nur, wenn der Umschalter ihn zeigt.
+  - `resettingSettingsKeepsPairingsAndBackupPlace`: Kopplungen, Ort und Aufbewahrung der Sicherungen bleiben beim Zurücksetzen.
+- **Geprüft:** App und Tests bauen fehlerfrei (`build-for-testing`). Die Tests laufen am Ende der Prüfung (siehe dort).
+
 # Einstellungen, Durchlauf 1: Logik und Fehler · 03.12.2026
 
 - **Angefragter Reiter, den es nicht gibt:** Fragt das Hauptfenster einen Reiter an, den der Umschalter gerade nicht zeigt (Apple TV, solange es aus ist), bleibt das Fenster beim bisherigen Reiter. Vorher stand eine Seite ohne gewähltes Segment da (`AppSettingsView.Tab.offered`).

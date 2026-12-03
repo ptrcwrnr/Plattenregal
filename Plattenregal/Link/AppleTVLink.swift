@@ -82,6 +82,15 @@ import SystemConfiguration
         static let macID = "appleTVMacID"
     }
     private static let keyService = "de.private.Plattenregal.appletv"
+    /// Kept by "Einstellungen zurücksetzen" (`ResetService.preservedKeys`):
+    /// the paired devices and this Mac's ID are data, not settings. Without
+    /// them the next launch would forget every Apple TV while its key stays
+    /// in the keychain, and a new ID would make this Mac a stranger to them.
+    static let pairingKeys: Set<String> = [Keys.devices, Keys.macID]
+
+    /// "Einstellungen zurücksetzen": the one setting here back to its
+    /// default, also in memory (the stored value is gone already).
+    func resetSettings() { sendsToken = true }
 
     private init() {
         let defaults = AppDefaults.store

@@ -60,10 +60,13 @@ struct GeneralSettingsView: View {
                 }
                 Divider()
                 SettingsRow(title: String(localized: "Im Hintergrund weiterlaufen"), hint: backgroundHint) {
-                    Toggle("Im Hintergrund weiterlaufen", isOn: $preferences.keepsRunningInBackground)
+                    // Shows what applies, like the update check in the demo:
+                    // off while it can't work. The choice stays stored.
+                    Toggle("Im Hintergrund weiterlaufen",
+                           isOn: backgroundUnavailable ? .constant(false) : $preferences.keepsRunningInBackground)
                         .labelsHidden().toggleStyle(.switch)
                 }
-                .disabled(!preferences.menuBarSearch || DemoMode.isActive)
+                .disabled(backgroundUnavailable)
             }
             SettingsCard(title: String(localized: "Menüleiste")) {
                 SettingsRow(title: String(localized: "Suche in der Menüleiste"),
@@ -144,6 +147,10 @@ struct GeneralSettingsView: View {
         .onAppear { loginItem.refresh() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in loginItem.refresh() }
     }
+
+    /// Without the record in the menu bar there is no way to quit from the
+    /// background; the demo always quits (`AppLifecycle.keepsRunning`).
+    private var backgroundUnavailable: Bool { !preferences.menuBarSearch || DemoMode.isActive }
 
     /// Neither the record nor the shortcut: there is no search, its choices rest.
     private var searchOff: Bool { !preferences.menuBarSearch && !preferences.quickSearchHotKey }
