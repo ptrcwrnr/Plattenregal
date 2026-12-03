@@ -53,9 +53,7 @@ struct RandomRecordCard: View {
                         CoverView(url: release.shownCoverURL, size: nil)
                             .atelierRecordSleeve()
                             .frame(width: min(coverWidth, 380))
-                            // Klassisch and Vinyl: none (radius 0 too, so it is skipped).
-                            .shadow(color: .black.opacity(AppStyle.isAtelier ? 0 : 0.25),
-                                    radius: AppStyle.isAtelier ? 0 : 18, y: AppStyle.isAtelier ? 0 : 8)
+                            .shadow(AppStyle.featureCoverShadow)
                     }
                     .buttonStyle(.plain)
                     .help("Details anzeigen")
@@ -91,9 +89,9 @@ struct RandomRecordCard: View {
             VStack(alignment: .leading, spacing: AppStyle.tightSpacing) {
                 Text("Heute aus deiner Sammlung").font(AppStyle.captionMark).foregroundStyle(AppStyle.accent)
                 Text(release.displayArtist)
-                    .font(.system(.largeTitle, design: AppStyle.figureDesign, weight: .bold))
+                    .font(AppStyle.featureTitle)
                     .lineLimit(2)
-                Text(release.displayTitle).font(.title2).foregroundStyle(.secondary).lineLimit(2)
+                Text(release.displayTitle).font(AppStyle.featureSubtitle).foregroundStyle(.secondary).lineLimit(2)
             }
             // Same columns as the page grid to the right of the cover.
             LazyVGrid(columns: StatisticsLayout.columns(max(1, columns - coverSpan)), alignment: .leading, spacing: AppStyle.rowSpacing) {

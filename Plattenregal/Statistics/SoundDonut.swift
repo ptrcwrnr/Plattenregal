@@ -127,7 +127,7 @@ private struct SoundDonutChart: View {
                        angularInset: 1.5)
                 .cornerRadius(5)
                 .foregroundStyle(slice.color)
-                .opacity(hovered == nil || hovered == slice.id ? 1 : 0.35)
+                .opacity(hovered == nil || hovered == slice.id ? 1 : AppStyle.chartDimmedOpacity)
         }
         .chartLegend(.hidden)
         .animation(AppStyle.quickAnimation, value: hovered)
@@ -205,19 +205,22 @@ private struct SoundDonutChart: View {
             ForEach(slices) { slice in
                 Button { select(slice.group) } label: {
                     HStack(spacing: AppStyle.itemSpacing) {
-                        RoundedRectangle(cornerRadius: 3).fill(slice.color).frame(width: 10, height: 10)
+                        RoundedRectangle(cornerRadius: AppStyle.chartMarkRadius).fill(slice.color)
+                            .frame(width: AppStyle.chartSwatchSize, height: AppStyle.chartSwatchSize)
                         Text(slice.label).lineLimit(1)
                         Spacer(minLength: AppStyle.itemSpacing)
-                        Capsule().fill(slice.color.opacity(0.5))
-                            .frame(width: 70 * min(1, CGFloat(slice.group.count) / maximum), height: 4)
-                            .frame(width: 70, alignment: .leading)
+                        // Like the rankings' bars: a share bar on its track, full color under the pointer.
+                        Capsule().fill(slice.color.opacity(hovered == slice.id ? 1 : AppStyle.chartShareBarOpacity))
+                            .frame(width: AppStyle.chartLegendBarWidth * min(1, CGFloat(slice.group.count) / maximum), height: AppStyle.chartShareBarHeight)
+                            .frame(width: AppStyle.chartLegendBarWidth, alignment: .leading)
+                            .background(AppStyle.chartTrack, in: Capsule())
                         Text(slice.group.count.formatted()).monospacedDigit().frame(minWidth: 36, alignment: .trailing)
                         Text(slice.group.percentage(of: total)).monospacedDigit().foregroundStyle(.secondary)
                             .frame(minWidth: 40, alignment: .trailing)
                     }
                     .font(.callout)
                     .padding(.vertical, AppStyle.tightSpacing)
-                    .background(hovered == slice.id ? slice.color.opacity(0.12) : .clear, in: RoundedRectangle(cornerRadius: AppStyle.rowRadius).inset(by: -AppStyle.itemSpacing))
+                    .background(hovered == slice.id ? slice.color.opacity(AppStyle.tintedHighlightOpacity) : .clear, in: RoundedRectangle(cornerRadius: AppStyle.rowRadius).inset(by: -AppStyle.itemSpacing))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

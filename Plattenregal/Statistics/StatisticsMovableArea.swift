@@ -114,11 +114,11 @@ extension View {
             if AppStyle.isAtelier {
                 shape.fill(AtelierPalette.surface)
                     .overlay(shape.strokeBorder(hovering ? AtelierPalette.gold : AtelierPalette.border, lineWidth: AppStyle.borderWidth))
-                    .shadow(color: AtelierPalette.shadow, radius: hovering ? 8 : 5, y: hovering ? 3 : 2)
+                    .shadow(AppStyle.tileShadow(hovering: hovering))
             } else {
                 shape.fill(.background.opacity(0.6))
                     .overlay(shape.strokeBorder(hovering ? AppStyle.selectedBorder.opacity(0.6) : AppStyle.borderColor, lineWidth: AppStyle.borderWidth))
-                    .shadow(color: .black.opacity(hovering ? 0.12 : 0.05), radius: hovering ? 8 : 5, y: hovering ? 3 : 2)
+                    .shadow(AppStyle.tileShadow(hovering: hovering))
             }
         }
     }

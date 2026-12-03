@@ -86,11 +86,11 @@ struct ReleaseHeaderView: View {
         // values are left out; styles are plain text, not badges.
         HStack(alignment: .top, spacing: AppStyle.sectionSpacing) {
             CoverView(url: release.shownCoverURL, size: 220)
-                .shadow(color: .black.opacity(0.2), radius: 14, y: 6)
+                .shadow(AppStyle.featureCoverShadow)
             VStack(alignment: .leading, spacing: AppStyle.cardPadding) {
                 HStack(alignment: .top, spacing: AppStyle.rowSpacing) {
                     VStack(alignment: .leading, spacing: AppStyle.tightSpacing) {
-                        Text(release.displayArtist).font(.title2).foregroundStyle(.secondary).lineLimit(2)
+                        Text(release.displayArtist).font(AppStyle.featureSubtitle).foregroundStyle(.secondary).lineLimit(2)
                         Text(release.displayTitle).font(AppStyle.pageTitle).lineLimit(3)
                     }
                     .textSelection(.enabled)

@@ -24,6 +24,12 @@ struct HoverBarChart: View {
         }
     }
 
+    /// A bar at rest, or dimmed while another one is hovered.
+    private func fade(dimmed: Bool) -> LinearGradient {
+        let fade = dimmed ? AppStyle.chartBarDimmedFade : AppStyle.chartBarFade
+        return LinearGradient(colors: [AppStyle.accent.opacity(fade.top), AppStyle.accent.opacity(fade.bottom)], startPoint: .top, endPoint: .bottom)
+    }
+
     /// The hovered bar, read out below the chart instead of a box inside it.
     private var readout: some View {
         Group {
@@ -45,11 +51,8 @@ struct HoverBarChart: View {
         let step = max(1, Int((Double(bars.count) / 10).rounded(.up)))
         return Chart(bars) { bar in
             BarMark(x: .value("Zeitraum", bar.id), y: .value("Platten", bar.count))
-                .cornerRadius(3)
-                .foregroundStyle(hovered == bar.id
-                                 ? AnyShapeStyle(AppStyle.accent)
-                                 : AnyShapeStyle(LinearGradient(colors: [AppStyle.accent.opacity(hovered == nil ? 0.85 : 0.35), AppStyle.accent.opacity(hovered == nil ? 0.45 : 0.18)],
-                                                                startPoint: .top, endPoint: .bottom)))
+                .cornerRadius(AppStyle.chartMarkRadius)
+                .foregroundStyle(hovered == bar.id ? AnyShapeStyle(AppStyle.accent) : AnyShapeStyle(fade(dimmed: hovered != nil)))
         }
         .chartXAxis {
             AxisMarks { value in
@@ -210,9 +213,10 @@ private struct CoverTile: View {
         let artist = copy.release?.displayArtist ?? String(localized: "Unbekannt")
         let title = copy.release?.displayTitle ?? String(localized: "Unbekannte Veröffentlichung")
         VStack(alignment: .leading, spacing: CoverGrid.captionSpacing) {
+            // Framed like every cover in a grid; under the pointer it grows a little.
             CoverView(url: copy.release?.shownCoverURL, size: nil)
-                .shadow(color: .black.opacity(hovering ? 0.25 : 0.1), radius: hovering ? 10 : 4, y: hovering ? 6 : 2)
-                .scaleEffect(hovering ? 1.04 : 1)
+                .atelierRecordSleeve()
+                .scaleEffect(hovering ? AppStyle.hoverLiftScale : 1)
             VStack(alignment: .leading, spacing: AppStyle.hairSpacing) {
                 Text(artist).font(AppStyle.rowTitle).lineLimit(1)
                 Text(title).font(.caption).foregroundStyle(.secondary).lineLimit(1)

@@ -187,6 +187,26 @@ enum AppStyle {
     static let chartLineWidth: CGFloat = 2
     static let chartInterpolation: InterpolationMethod = .monotone
     static let chartAreaOpacity: Double = 0.25
+    /// A bar of a bar chart: the accent fading from top to bottom, and the
+    /// fainter fade of the others while one bar is hovered.
+    static let chartBarFade: (top: Double, bottom: Double) = (0.85, 0.45)
+    static let chartBarDimmedFade: (top: Double, bottom: Double) = (0.35, 0.18)
+    /// A slice of the donut while another one is hovered.
+    static let chartDimmedOpacity: Double = 0.35
+    /// A thin bar showing a share beside a figure (the rankings, the donut's
+    /// legend) while not hovered; hovered it takes its full color.
+    static let chartShareBarOpacity: Double = 0.6
+    /// The track behind such a bar.
+    static var chartTrack: Color { isAtelier ? AtelierPalette.ink.opacity(0.06) : Color.primary.opacity(0.06) }
+    /// The vertical guide at the hovered point of a value chart.
+    static let chartGuideOpacity: Double = 0.4
+    /// Corners of a bar and of a legend's color swatch.
+    static let chartMarkRadius: CGFloat = 3
+    /// A legend's color swatch, and its share bar at full length.
+    static let chartSwatchSize: CGFloat = 10
+    static let chartLegendBarWidth: CGFloat = 70
+    /// The thickness of a share bar.
+    static let chartShareBarHeight: CGFloat = 4
 
     // MARK: Typography
     static let pageTitle = Font.system(.title, design: .rounded, weight: .semibold)
@@ -206,6 +226,11 @@ enum AppStyle {
     static var figureHeading: Font { .system(.title3, design: figureDesign, weight: .semibold) }
     /// The rank in front of a list entry (podium, labels).
     static var rankFigure: Font { .system(.caption, design: figureDesign, weight: .bold) }
+    /// One record presented on its own (the random pick): its artist large
+    /// and heavy, the other line of its name below or above it, secondary.
+    /// The detail panel takes the second for its artist line.
+    static var featureTitle: Font { .system(.largeTitle, design: figureDesign, weight: .bold) }
+    static let featureSubtitle = Font.title2
     // The running text takes the system's text styles as they are (`.body`,
     // `.callout`, `.caption`, `.caption2`, `.headline` for card titles).
     // Weighted variants have a role of their own and live here.
@@ -318,7 +343,10 @@ enum AppStyle {
     static var accent: Color { isAtelier ? AtelierPalette.accent : AppPreferences.shared.accent.color }
     /// Klassisch: the deeper cream of its paper, not a tint of the petrol
     /// (which turns the cream gray); the gold border marks the choice.
-    static var selectedBackground: Color { isAtelier ? AtelierPalette.soft : accent.opacity(0.12) }
+    static var selectedBackground: Color { isAtelier ? AtelierPalette.soft : accent.opacity(tintedHighlightOpacity) }
+    /// A soft wash in an element's own color behind it: the chosen option,
+    /// a hovered legend row.
+    static let tintedHighlightOpacity: Double = 0.12
     static var selectedBorder: Color { isAtelier ? AtelierPalette.gold : accent }
     static var borderColor: Color { isAtelier ? AtelierPalette.border : DesignScale.modernBorder }
     /// Klassisch keeps the meaning but takes earthy tones that sit on cream
@@ -328,6 +356,20 @@ enum AppStyle {
     static var errorColor: Color { isAtelier ? AtelierPalette.error : Color.red }
     /// The tint behind a status badge, in the badge's own color (`StatusBadge`).
     static let badgeTintOpacity: Double = 0.15
+
+    // MARK: Shadows
+    /// A tile on the statistics page, lifted a little more under the pointer.
+    static func tileShadow(hovering: Bool) -> AppShadow {
+        isAtelier ? AppShadow(color: AtelierPalette.shadow, radius: hovering ? 8 : 5, y: hovering ? 3 : 2)
+                  : AppShadow(color: .black.opacity(hovering ? 0.12 : 0.05), radius: hovering ? 8 : 5, y: hovering ? 3 : 2)
+    }
+    /// A large cover presented on its own (the random pick, the detail
+    /// panel) in Modern. Klassisch and Vinyl: none – the sleeve brings its own.
+    static var featureCoverShadow: AppShadow {
+        isAtelier ? .none : AppShadow(color: .black.opacity(0.2), radius: 14, y: 6)
+    }
+    /// A cover under the pointer grows by this much (the latest additions).
+    static let hoverLiftScale: CGFloat = 1.04
 
     // MARK: Glass
     // The tints of Liquid Glass in Modern, by role. Klassisch draws paper instead.
@@ -459,4 +501,19 @@ private struct FunnelEffect: ViewModifier {
 /// The paper design's colors follow the design chosen in the settings.
 extension AtelierPalette {
     static var colors: ClassicColors { AppPreferences.shared.signatureDesign.paperColors }
+}
+
+/// A shadow from the central values (`AppStyle.tileShadow`, `featureCoverShadow`).
+struct AppShadow {
+    let color: Color
+    let radius: CGFloat
+    let y: CGFloat
+    /// No shadow: clear and of radius 0, which SwiftUI skips.
+    static let none = AppShadow(color: .clear, radius: 0, y: 0)
+}
+
+extension View {
+    func shadow(_ shadow: AppShadow) -> some View {
+        self.shadow(color: shadow.color, radius: shadow.radius, y: shadow.y)
+    }
 }

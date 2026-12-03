@@ -178,7 +178,7 @@ struct HistoryLineChart: View {
                         }
                     }
                     if let selected {
-                        RuleMark(x: .value("Datum", selected.date)).foregroundStyle(.secondary.opacity(0.4))
+                        RuleMark(x: .value("Datum", selected.date)).foregroundStyle(.secondary.opacity(AppStyle.chartGuideOpacity))
                     }
                 }.chartXSelection(value: Binding(get: { selected?.date }, set: { select($0) })).chartYAxisLabel(currency ?? String(localized: "Exemplare"))
                     .chartYScale(domain: .automatic(includesZero: false))

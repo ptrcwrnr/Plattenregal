@@ -1,3 +1,19 @@
+# Statistik: Design-Werte zentral festgelegt · 03.12.2026
+
+- **Neue zentrale Stufen in `AppStyle`:**
+  - **Diagramme:** `chartBarFade` und `chartBarDimmedFade` für den Balkenverlauf, `chartDimmedOpacity` für Segmente, wenn ein anderes überfahren wird, `chartShareBarOpacity`, `chartShareBarHeight` und `chartTrack` für Anteilsbalken, `chartGuideOpacity` für die Hilfslinie, `chartMarkRadius`, `chartSwatchSize` und `chartLegendBarWidth` für Balkenecken und Legende.
+  - **Hervorhebung:** `tintedHighlightOpacity` für eine Tönung in eigener Farbe. Die gewählte Option nutzt sie jetzt auch.
+  - **Schatten:** Schatten als `AppShadow`, mit den Stufen `tileShadow(hovering:)` und `featureCoverShadow`.
+  - **Bewegung:** `hoverLiftScale` für ein Cover unter dem Zeiger.
+  - **Schrift:** `featureTitle` und `featureSubtitle` für eine einzeln gezeigte Platte.
+- **Statistikseite umgestellt:** Balken, Klangbild, Ranglisten, Wertverlauf, Kacheln und Zufallsfund nehmen nur noch diese Stufen.
+- **Angeglichen:**
+  - Die Cover unter „Zuletzt hinzugefügt“ tragen jetzt denselben Rahmen wie jedes Cover im Raster (`atelierRecordSleeve`) statt eines eigenen Schattens.
+  - Die Anteilsbalken der Klangbild-Legende stehen wie die der Ranglisten auf einer Spur und leuchten beim Überfahren auf. Beide haben jetzt dieselbe Deckkraft.
+  - Zufallsfund und Detailfenster einer Platte teilen sich den Coverschatten (in Klassisch und Vinyl keinen, die Hülle bringt ihren eigenen) und die Schrift der Nebenzeile.
+- **Geprüft:** Build und 345 Tests bestanden. Live mit der echten Sammlung, nur lesend: Klangbild, Top-Künstler, Labels, Zufallsfund, Zeitreise (ein Jahrzehnt überfahren, die anderen gedimmt), „Zuletzt hinzugefügt“ mit Rahmen und das Detailfenster einer Platte sind richtig gezeichnet.
+- **Noch offen außerhalb der Statistik:** Auch anderswo stehen Schatten noch als freie Werte, zum Beispiel beim Panel, beim Aktivitätsring, bei den Suchergebnissen im Regal und beim schwebenden Knopf. Sie können die neuen `AppShadow`-Stufen nutzen.
+
 # Statistik geprüft, Durchlauf 2: Zeitreise robuster, Live-Prüfung · 03.12.2026
 
 - **Zeitreise ohne Ausreißer auf der Achse:** Eine Jahres- oder Jahrzehntgruppe, deren Kennung nicht mit einer Jahreszahl beginnt, zählte als Jahr 0. Die Achse reichte dann über zweitausend leere Jahre. Solche Gruppen bleiben jetzt draußen (`TimeTravel.bars`, als Funktion testbar).

@@ -43,11 +43,11 @@ struct RankingBoard: View {
                         Text("\(group.count == 1 ? String(localized: "Platte") : String(localized: "Platten")) · \(group.percentage(of: total))").font(.caption).foregroundStyle(.secondary)
                     }
                     GeometryReader { geo in
-                        Capsule().fill(Color.primary.opacity(0.06))
-                        Capsule().fill(AppStyle.accent.opacity(hovering ? 1 : 0.65))
+                        Capsule().fill(AppStyle.chartTrack)
+                        Capsule().fill(AppStyle.accent.opacity(hovering ? 1 : AppStyle.chartShareBarOpacity))
                             .frame(width: geo.size.width * ratio * (grown ? 1 : 0))
                     }
-                    .frame(height: 4)
+                    .frame(height: AppStyle.chartShareBarHeight)
                 }
                 .padding(StatisticsLayout.tilePadding)
                 .frame(maxWidth: .infinity, alignment: .leading)
