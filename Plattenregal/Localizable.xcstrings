@@ -4017,6 +4017,16 @@
         }
       }
     },
+    "Die Wantlist kommt von Discogs. Eine Synchronisierung holt sie." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The wantlist comes from Discogs. A sync fetches it."
+          }
+        }
+      }
+    },
     "Die Zusammensetzung der Sammlung beeinflusst diese Kennzahl. Sie beschreibt keine Preisentwicklung eines unveränderten Bestands." : {
       "localizations" : {
         "en" : {

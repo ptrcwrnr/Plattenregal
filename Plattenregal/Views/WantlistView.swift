@@ -78,7 +78,10 @@ struct WantlistView: View {
                 AppEmptyState(
                     String(localized: "Wantlist ist leer"),
                     systemImage: "heart.text.clipboard",
-                    description: Text(DemoMode.isActive ? DemoMode.emptyHint : String(localized: "Die Wantlist kommt von Discogs. Den Token dafür trägst du in den Einstellungen ein.")),
+                    // The token hint only while there is none (as in the collection).
+                    description: Text(DemoMode.isActive ? DemoMode.emptyHint
+                                      : hasToken ? String(localized: "Die Wantlist kommt von Discogs. Eine Synchronisierung holt sie.")
+                                      : String(localized: "Die Wantlist kommt von Discogs. Den Token dafür trägst du in den Einstellungen ein.")),
                     actionTitle: DemoMode.isActive ? String(localized: "Demo neu starten") : !hasToken ? String(localized: "Token eintragen") : sync.busy ? nil : String(localized: "Jetzt synchronisieren")
                 ) {
                     if DemoMode.isActive { DemoMode.restart() }
@@ -116,6 +119,9 @@ struct WantlistView: View {
         .background { AmbientBackdrop(covers: Array(visibleEntries.lazy.compactMap { $0.entry.release?.shownCoverURL }.prefix(3))) }
         .settingsOpener($settingsTab)
         .onChange(of: order) { _, _ in scroll.id = nil; rebuildWhenShown() }
+        // Grid and list open popover and menu each in their own way: one
+        // opened in the grid must not reappear at the list's center.
+        .onChange(of: layout) { _, _ in quickLook = nil; menuFor = nil }
         .task(id: sync.tokenRevision) { hasToken = KeychainStore.hasToken }
         .task { rebuild() }
         .onChange(of: entries) { _, _ in dataRevision += 1 }
@@ -219,6 +225,10 @@ struct WantlistView: View {
         if let id = scroll.id, !visible.contains(where: { $0.id == id }) {
             scroll.id = nil
         }
+        // An entry gone (sync, search) closes its popover and menu; else they
+        // would open again by themselves once it comes back.
+        if let id = quickLook?.id, !visible.contains(where: { $0.id == id }) { quickLook = nil }
+        if let id = menuFor?.id, !visible.contains(where: { $0.id == id }) { menuFor = nil }
     }
 
     /// Covers like the collection grid; a click shows the popover with the

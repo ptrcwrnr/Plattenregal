@@ -101,8 +101,10 @@ struct CollectionExportService {
         if groups.contains(.tracklist) { columns.append(ExportColumn.tracklist) }
 
         // Alphabetical, as the wantlist page in that order (random and
-        // "Neueste zuerst" mean nothing in a list to keep).
-        let rows = WantlistPresentation.sorted(entries).map { entry in
+        // "Neueste zuerst" mean nothing in a list to keep). One row per
+        // release, as on the page: without a current account the entries of
+        // several accounts could name the same release twice.
+        let rows = WantlistItem.make(from: WantlistPresentation.sorted(entries)).map(\.entry).map { entry in
             var values = Self.releaseValues(entry.release)
             if groups.contains(.copy) {
                 values.append(Self.date(entry.dateAdded))

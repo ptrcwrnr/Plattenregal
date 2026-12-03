@@ -1,3 +1,13 @@
+# Wantlist geprüft, Durchlauf 1: Popover, leere Liste, Export · 03.12.2026
+
+- **Popover und Menü verschwundener Einträge:** Verschwand ein Eintrag mit offenem Popover oder Menü (Abgleich, Suche), blieb der Zustand stehen. In der Liste zeigte das Popover dann eine leere Fläche. Kam der Eintrag wieder, öffnete es sich von selbst. Jetzt schließt `applyQuery` beides, wenn der Eintrag nicht mehr zu sehen ist.
+- **Wechsel zwischen Raster und Liste:** Ein im Raster geöffnetes Popover tauchte nach dem Umschalten mitten in der Liste wieder auf, weil beide Darstellungen denselben Zustand teilen. Der Wechsel schließt Popover und Menü jetzt.
+- **Leere Wantlist mit Token:** Der Hinweis bat auch mit eingetragenem Token darum, den Token einzutragen. Jetzt steht dort „Eine Synchronisierung holt sie.“, wie bei der Collection. Der Token-Hinweis erscheint nur noch ohne Token.
+- **Export ohne doppelte Zeilen:** Ohne aktuelles Konto listete der Export eine Platte, die zwei Konten suchen, zweimal. Die Seite zeigte sie einmal. Jetzt gilt für beide dieselbe Regel (`WantlistItem.make`).
+- **Ohne Befund durchgesehen:** Zusammenführen der Wantlist beim Abgleich (Doppelte, entfernte Einträge, nur gesuchte Releases), Suchindex der Wantlist, Sortierung, Tabelle, Discogs-Link in der Demo.
+- **Test:** `wantlistListsAReleaseOnceAcrossAccounts` (in `ExportTests`).
+- **Geprüft:** Build und 344 Tests bestanden.
+
 # Wantlist nach dem Zurücksetzen, Regalplatz im Popover · 03.12.2026
 
 - **Wantlist nach „Alles zurücksetzen“:** Wie bisher die Collection behielt die Wantlist nach dem Zurücksetzen ihre Listen, die Scrollposition und ein offenes Popover oder Menü. Das waren Verweise auf gelöschte Einträge. Auf einer gerade nicht gezeigten Seite blieben sie, bis man sie wieder öffnete. `WantlistView` hört jetzt auf `.plattenregalDidReset` und verwirft das alles (`forgetEntries()`).

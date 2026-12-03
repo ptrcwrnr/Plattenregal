@@ -92,6 +92,20 @@ extension AllTests {
             #expect(table.rows.map { $0.values[artist] } == WantlistPresentation.sorted(try context.fetch(FetchDescriptor<WantlistEntry>())).map { $0.release?.displayArtist ?? "" })
         }
 
+        /// Without a current account the entries of every account are listed,
+        /// but a release two accounts want only once – as on the page.
+        @Test func wantlistListsAReleaseOnceAcrossAccounts() throws {
+            let (container, _, _) = try fixture()
+            let context = container.mainContext
+            let release = Release(artist: "Moby", title: "Play")
+            release.discogsID = 7
+            context.insert(release)
+            for owner in ["anna", "ben"] { context.insert(WantlistEntry(owner: owner, release: release, releaseID: 7)) }
+            try context.save()
+            let table = try CollectionExportService(context: context).table(ExportOptions(source: .wantlist, groups: []))
+            #expect(table.rows.count == 1)
+        }
+
         @Test func pdfSpansPagesAndHandlesEmptyLists() throws {
             let rows = (0..<200).map { index in
                 ExportTable.Row(section: "Fach \(index / 70 + 1)",
