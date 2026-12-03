@@ -114,6 +114,8 @@ extension AllTests {
             let stats = CollectionAnalyticsService.calculate(copies.map(AnalyticsItem.init), calendar: calendar, now: now)
             #expect(stats.addedThisYear == 2)
             #expect(stats.addedLastYearToDate == 1)
+            // The card names the year counted for, not the one it is drawn in.
+            #expect(stats.countedAt == now)
         }
         @Test func acquisitionYearsIncludeBoundariesAndExcludeUnknownDates() throws {
             var calendar = Calendar(identifier: .gregorian)

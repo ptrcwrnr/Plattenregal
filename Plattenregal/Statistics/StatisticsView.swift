@@ -49,7 +49,10 @@ struct StatisticsView: View {
                     }
                     // Only once loaded: before the first calculation the count is 0 too.
                     if model.version > 0 && model.statistics.totalItems == 0 {
-                        AppEmptyState(String(localized: "Noch keine Sammlung"), systemImage: "opticaldisc", description: Text(DemoMode.isActive ? DemoMode.emptyHint : String(localized: "Die Statistik entsteht aus deiner Discogs-Collection. Trage den Token in den Einstellungen ein und synchronisiere.")))
+                        // The token hint only while there is none (as in Collection and Wantlist).
+                        AppEmptyState(String(localized: "Noch keine Sammlung"), systemImage: "opticaldisc", description: Text(DemoMode.isActive ? DemoMode.emptyHint
+                            : model.hasToken ? String(localized: "Die Statistik entsteht aus deiner Discogs-Collection. Eine Synchronisierung holt sie.")
+                            : String(localized: "Die Statistik entsteht aus deiner Discogs-Collection. Trage den Token in den Einstellungen ein und synchronisiere.")))
                             .frame(height: 240)
                     }
                     footnotes.padding(.top, AppStyle.itemSpacing)

@@ -28,14 +28,16 @@ struct StatisticsFacts: View {
         if let year = statistics.years.max(by: { $0.count < $1.count }) {
             facts.append(.init(title: String(localized: "Häufigstes Jahr"), value: year.name, detail: "\(AppStyle.records(year.count))", systemImage: "star", color: .purple, group: year))
         }
-        let thisYear = Calendar.current.component(.year, from: .now)
+        // The year and stretch the numbers were counted for, not today's.
+        let counted = statistics.countedAt == .distantPast ? Date.now : statistics.countedAt
+        let thisYear = Calendar.current.component(.year, from: counted)
         // Compared with the same stretch of last year, not all of it: early in
         // the year a whole previous year would always look like much more.
         let current = statistics.addedThisYear, previous = statistics.addedLastYearToDate
         let comparison = current > previous ? String(localized: "\(current - previous) mehr als im Vorjahreszeitraum")
             : current < previous ? String(localized: "\(previous - current) weniger als im Vorjahreszeitraum")
             : String(localized: "genauso viele wie im Vorjahreszeitraum")
-        let period = Date.now.formatted(.dateTime.day().month(.abbreviated))
+        let period = counted.formatted(.dateTime.day().month(.abbreviated))
         facts.append(.init(title: String(localized: "Neu in \(String(thisYear))"), value: "\(AppStyle.records(current))", detail: comparison, systemImage: "plus.circle", color: .orange,
                            help: String(localized: "1. Jan. bis \(period): \(current) in \(String(thisYear)), \(previous) in \(String(thisYear - 1))")))
         return facts

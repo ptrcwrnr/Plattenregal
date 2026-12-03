@@ -41,7 +41,7 @@ struct StatisticsMovableArea<Content: View>: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .overlay(alignment: .top) {
             if !first {
-                Rectangle().fill(AppStyle.borderColor).frame(height: 1)
+                Rectangle().fill(AppStyle.borderColor).frame(height: AppStyle.hairlineWidth)
                     .offset(y: -StatisticsLayout.gutter / 2)
             }
         }

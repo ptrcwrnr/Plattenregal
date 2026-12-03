@@ -1,3 +1,13 @@
+# Statistik geprüft, Durchlauf 1: Hinweis ohne Sammlung, Jahreskachel, Ladefehler · 03.12.2026
+
+- **Hinweis ohne Sammlung:** Die leere Statistik bat auch mit eingetragenem Token darum, den Token einzutragen. Jetzt heißt es dann „Eine Synchronisierung holt sie.“, wie in Collection und Wantlist.
+- **Kachel „Neu in …“:** Jahr und Zeitraum („1. Jan. bis 3. Dez.“) kamen aus dem heutigen Datum, die Zahlen aus der letzten Berechnung. Blieb die App über Silvester offen, stand über den Zahlen des alten Jahres schon das neue. Jetzt merkt sich die Berechnung, wofür sie gezählt hat (`CollectionStatistics.countedAt`), und die Kachel nennt genau das.
+- **Kein alter Ladefehler über neuen Zahlen:** Scheiterte eine Neuberechnung, die eine neuere schon abgelöst hatte, oder eine, die das Zurücksetzen abgebrochen hatte, erschien ihr Fehler trotzdem als Banner. Jetzt zählt nur der Fehler der laufenden Berechnung (`StatisticsViewModel.reload`).
+- **Design:** Die Trennlinie zwischen den Bereichen nimmt die zentrale Haarlinie (`AppStyle.hairlineWidth`) statt einer freien Breite von 1 pt.
+- **Ohne Befund durchgesehen:** Zählung und Rangfolgen (`CollectionAnalyticsService`), Währungen und Beträge (`DiscogsMoney`), Speichern des Sammlungswerts (Tagesregel, geänderte Sammlung während der Abfrage), Wertverlauf, Klangbild und seine Trefferfläche, Zufallsfund, Neuzugänge (auch über Zeitumstellungen), Anordnen der Bereiche.
+- **Test:** `countedAt` in `additionsThisYearCompareWithSameStretchLastYear`.
+- **Geprüft:** Build und 344 Tests bestanden.
+
 # Wantlist geprüft, Durchlauf 2: Suche nach dem Jahr · 03.12.2026
 
 - **Jahr in der Wantlist-Suche:** Die Collection findet eine Platte über ihr Jahr („1999“), die Wantlist fand sie so nicht. `WantlistPresentation.searchText` nimmt das Jahr jetzt mit auf, wie `SortingService.searchText`.

@@ -3947,6 +3947,16 @@
         }
       }
     },
+    "Die Statistik entsteht aus deiner Discogs-Collection. Eine Synchronisierung holt sie." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The statistics are built from your Discogs collection. A sync fetches it."
+          }
+        }
+      }
+    },
     "Die Statistik entsteht aus deiner Discogs-Collection. Trage den Token in den Einstellungen ein und synchronisiere." : {
       "localizations" : {
         "en" : {

@@ -98,6 +98,10 @@ nonisolated struct CollectionStatistics: Sendable {
     /// Added this calendar year so far, and in the same stretch of last year
     /// (1 January up to the same day) — a fair comparison early in the year.
     var addedThisYear = 0, addedLastYearToDate = 0
+    /// The moment those two were counted for: the card names its year and
+    /// the stretch from it, so it never names another one than it counted
+    /// (the app left open over New Year's Eve).
+    var countedAt = Date.distantPast
 }
 nonisolated enum CollectionAnalyticsService {
     // Pure value inputs: no API client, ModelContext or network work in the calculation.
@@ -133,6 +137,7 @@ nonisolated enum CollectionAnalyticsService {
             return Dictionary(grouping: dates, by: { $0 }).map { AcquisitionBin(date: $0.key, count: $0.value.count) }.sorted { $0.date < $1.date }
         }
         s.months = bins(.month); s.acquisitionYears = bins(.year)
+        s.countedAt = now
         if let thisYear = calendar.dateInterval(of: .year, for: now),
            let lastYearStart = calendar.date(byAdding: .year, value: -1, to: thisYear.start),
            let lastYearNow = calendar.date(byAdding: .year, value: -1, to: now) {

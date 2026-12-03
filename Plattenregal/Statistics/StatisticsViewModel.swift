@@ -58,7 +58,11 @@ import Observation
             copiesByID = Dictionary(selected.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             history = newHistory
             version += 1
-        } catch { self.error = ReadError.wrapping(error).reportedMessage() }
+        } catch {
+            // A newer reload (or the reset) took over: its result counts, not this failure.
+            guard current == generation, !(error is CancellationError) else { return }
+            self.error = ReadError.wrapping(error).reportedMessage()
+        }
     }
     /// Only the value history again, without recounting the collection: all
     /// a newly stored collection value changes.
