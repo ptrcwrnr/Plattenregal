@@ -62,15 +62,12 @@ extension View {
     }
 }
 
-/// "♪ A2 · Title" under a cover, replacing the release title while a search
-/// found the record by one of its tracks.
+/// "A2 · Title" under a cover, replacing the release title while a search
+/// found the record by one of its tracks. The tint alone marks it as a track.
 struct MatchedTrackLine: View {
     let track: Track
     var body: some View {
-        HStack(spacing: AppStyle.tightSpacing) {
-            Image(systemName: "music.note")
-            Text(track.position.isEmpty ? track.title : "\(track.position) · \(track.title)")
-        }
+        Text(track.position.isEmpty ? track.title : "\(track.position) · \(track.title)")
         .font(.caption)
         .foregroundStyle(.tint)
         .lineLimit(1)

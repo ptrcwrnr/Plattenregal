@@ -1,3 +1,8 @@
+# Track-Treffer ohne Notensymbol · 03.12.2026
+
+- Steht bei der Suche unter einem Cover der gefundene Track, fehlt jetzt das Notensymbol davor: „B1 · Knackfrisch“ statt „♪ B1 · Knackfrisch“. Die Akzentfarbe zeigt weiter, dass es ein Track ist. Das gilt für Collection und Wantlist (`MatchedTrackLine`).
+- **Geprüft:** Build und 342 Tests bestanden. Live mit der echten Sammlung, nur lesend: Die Suche „extrawelt knackfrisch“ zeigt die Zeile ohne Symbol.
+
 # Collection geprüft, Durchlauf 2: Zurücksetzen · 03.12.2026
 
 - **Nach „Alles zurücksetzen“ keine gelöschten Platten mehr in der Hand:** Die Collection behielt nach dem Zurücksetzen ihre Listen (Raster, Gruppen, Tabelle), die Scrollposition und ein offenes Popover oder Menü. Das waren Verweise auf gelöschte Platten. `CollectionView` hört jetzt auf `.plattenregalDidReset` und verwirft das alles (`forgetCopies()`), wie es die Regalseite schon tat.
