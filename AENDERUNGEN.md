@@ -1,3 +1,20 @@
+# Statistik geprüft, Durchlauf 2: Zeitreise robuster, Live-Prüfung · 03.12.2026
+
+- **Zeitreise ohne Ausreißer auf der Achse:** Eine Jahres- oder Jahrzehntgruppe, deren Kennung nicht mit einer Jahreszahl beginnt, zählte als Jahr 0. Die Achse reichte dann über zweitausend leere Jahre. Solche Gruppen bleiben jetzt draußen (`TimeTravel.bars`, als Funktion testbar).
+- **Ohne Befund durchgesehen:**
+  - Reihenfolge der Ladevorgänge nach Abgleich, Speichern und Zurücksetzen (Generationszähler, verborgene Seite).
+  - Gleichstände bei „Stärkstes Jahrzehnt“ und „Häufigstes Jahr“ (das frühere gewinnt, immer gleich).
+  - Beträge mit Leerzeichen oder Apostroph als Tausendertrenner.
+  - Flache Wertkurven.
+  - Leere Bereiche ohne Sammlung.
+- **Gefunden, nicht geändert (Design):** Einige Werte auf der Statistikseite sind noch frei gewählt statt zentral festgelegt:
+  - der große Interpretenname im Zufallsfund (`.largeTitle` fett) und sein Titel (`.title2`)
+  - Schatten und Vergrößerung der Cover unter „Zuletzt hinzugefügt“ und im Zufallsfund
+  - Deckkraft der Balkenverläufe und der Ranglisten-Spur
+  - Farbfelder der Klangbild-Legende (3 pt Radius, 10 pt)
+- **Test:** `timelineBarsSpanOnlyReadableYears`.
+- **Geprüft:** Build und 345 Tests bestanden. Live mit der echten Sammlung (858 Platten), nur lesend: Die ganze Seite von oben bis zu den Fußnoten ist richtig gezeichnet, die Fußnoten liegen frei vom schwebenden Knopf. Geprüft wurden Sammlungswert mit Verlauf, „Auf einen Blick“ (darunter „Neu in 2026“: 81 Platten), Wertentwicklung, Klangbild mit „Weitere (39)“, Top-Künstler und Labels, Zufallsfund mit Fach, Zeitreise, Neuzugänge und „Zuletzt hinzugefügt“.
+
 # Statistik geprüft, Durchlauf 1: Hinweis ohne Sammlung, Jahreskachel, Ladefehler · 03.12.2026
 
 - **Hinweis ohne Sammlung:** Die leere Statistik bat auch mit eingetragenem Token darum, den Token einzutragen. Jetzt heißt es dann „Eine Synchronisierung holt sie.“, wie in Collection und Wantlist.

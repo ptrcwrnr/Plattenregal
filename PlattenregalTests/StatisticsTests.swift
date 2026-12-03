@@ -52,6 +52,16 @@ extension AllTests {
             #expect(StatisticsView.change(try #require(saved.value)) == .history)
             #expect(StatisticsChange.history < .collection && StatisticsChange.none < .history)
         }
+        /// One bar per decade from the first to the last, gaps included; an
+        /// unreadable group never stretches the axis back to year 0.
+        @Test func timelineBarsSpanOnlyReadableYears() {
+            let groups = [StatisticGroup(id: "1990er", name: "1990er", copyIDs: [UUID()]),
+                          StatisticGroup(id: "2010er", name: "2010er", copyIDs: [UUID(), UUID()]),
+                          StatisticGroup(id: "?", name: "?", copyIDs: [UUID()])]
+            let bars = TimeTravel.bars(groups, byDecade: true)
+            #expect(bars.map(\.count) == [1, 0, 2])
+            #expect(bars[1].group == nil && bars[2].group?.id == "2010er")
+        }
         @Test func implausibleYearsCountAsUnknown() {
             #expect(AnalyticsItem.plausibleYear(1997) == 1997)
             #expect(AnalyticsItem.plausibleYear(1877) == 1877)

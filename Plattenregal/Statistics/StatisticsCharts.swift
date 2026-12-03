@@ -117,10 +117,13 @@ struct TimeTravel: View {
         }
     }
 
+    private var bars: [HoverBarChart.Bar] { Self.bars(byDecade ? statistics.decades : statistics.years, byDecade: byDecade) }
+
     /// Continuous years/decades, including empty ones, so gaps stay visible.
-    private var bars: [HoverBarChart.Bar] {
-        let source = byDecade ? statistics.decades : statistics.years
-        let byKey = Dictionary(source.map { (Int($0.id.prefix(4)) ?? 0, $0) }, uniquingKeysWith: { first, _ in first })
+    /// A group whose ID doesn't start with a year is left out: counted as
+    /// year 0, it stretched the axis over two thousand empty years.
+    static func bars(_ source: [StatisticGroup], byDecade: Bool) -> [HoverBarChart.Bar] {
+        let byKey = Dictionary(source.compactMap { group in Int(group.id.prefix(4)).map { ($0, group) } }, uniquingKeysWith: { first, _ in first })
         guard let low = byKey.keys.min(), let high = byKey.keys.max() else { return [] }
         return stride(from: low, through: high, by: byDecade ? 10 : 1).map { key in
             let label = byDecade ? String(localized: "\(String(key))er") : String(key)
