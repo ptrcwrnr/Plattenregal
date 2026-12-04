@@ -68,6 +68,8 @@ import SwiftUI
         results = ShelfSearchResults()
         highlighted = nil
         pinned = nil
+        // Holds a cabinet and a compartment, maybe deleted by a reset.
+        placeCache = nil
     }
 
     /// Up or down the list, stopping at both ends. A held match moves along.
@@ -127,7 +129,7 @@ import SwiftUI
         let excluded = Set(records.exclusions.map(\.copyID))
         let owner = DiscogsAccount.current(in: records.accounts)?.username
         var placed: [RecordCopy] = [], unplaced: [RecordCopy] = []
-        for copy in copies where !copy.isDeleted && index.matches(copy.id, words) {
+        for copy in copies where Self.exists(copy) && index.matches(copy.id, words) {
             // Same rules as the shelf page: put-away cabinets stay out, and
             // only records that may be sorted in are offered for it.
             if let shelf = copy.shelf { if shelf.isInUse { placed.append(copy) } }
@@ -264,7 +266,10 @@ struct QuickSearchPlace {
     /// Shows or hides the record and registers or frees the shortcut, as set
     /// under Einstellungen → Allgemein.
     func applySettings() {
-        guard container != nil else { return }
+        // Only once started (`start`): test runs never start it, but their
+        // own `AppPreferences` call this too – a record in the menu bar and
+        // ⌥ Leertaste taken by the test host.
+        guard container != nil, model != nil else { return }
         let preferences = AppPreferences.shared
         if preferences.menuBarSearch, statusItem == nil {
             let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
@@ -360,7 +365,7 @@ struct QuickSearchPlace {
     /// `closemain` / `minimizemain` (the main window closed or in the Dock),
     /// `menubar` / `hotkey` / `background` (switch the settings), `quit` (⌘Q),
     /// `quitall` (the record's „Plattenregal beenden“), `openmain` (the
-    /// record's menu), `loginon` / `loginoff` („Bei der Anmeldung öffnen“),
+    /// record's menu), `forgetmain` (as if no window had come up), `loginon` / `loginoff` („Bei der Anmeldung öffnen“),
     /// `wait` (nothing) and `dumpwindows` (writes the state and every window
     /// to the protocol, category „Prüfung“).
     private func pressPreviewKeys() {
@@ -377,6 +382,8 @@ struct QuickSearchPlace {
                 if key == "quit" { AppLifecycle.shared.quitRequested(); return }
                 if key == "quitall" { menuQuit(); return }
                 if key == "openmain" { menuOpenMainWindow(); return }
+                // As if no window had come up since the launch (`reopenThroughSystem`).
+                if key == "forgetmain" { openMainWindow = nil; return }
                 if key == "loginon" || key == "loginoff" {
                     LoginItem.shared.set(key == "loginon")
                     AppLog.info("Prüfung", "Anmeldeobjekt: Status \(LoginItem.shared.status.rawValue), an \(LoginItem.shared.isOn), abgelehnt \(LoginItem.shared.failed)")
@@ -468,6 +475,10 @@ struct QuickSearchPlace {
         } completion: { [weak self, weak panel] in
             guard let self, presentation == closing else { return }
             panel?.orderOut(nil)
+            // Gone: the next opening starts afresh anyway (`open`). Emptied
+            // now, the hidden panel no longer searches again with the old
+            // text after every sync or record sorted in, and holds no records.
+            model?.reset()
         }
     }
 
@@ -501,6 +512,9 @@ struct QuickSearchPlace {
     /// also out of the background, with the Dock icon back.
     func showMainWindow() {
         AppLifecycle.shared.leaveBackground()
+        // Hidden with ⌘H, its windows count as not visible: the one in the
+        // list would be taken for closed, and a second opening would follow.
+        if NSApp.isHidden { NSApp.unhide(nil) }
         NSApp.activate()
         // Only a window on screen or in the Dock: a closed one may linger in
         // the list without its content, `openWindow` builds it anew. Not by
@@ -513,7 +527,20 @@ struct QuickSearchPlace {
             AppLog.info("Menüleiste", "Hauptfenster neu geöffnet")
             openMainWindow()
         } else {
-            AppLog.error("Menüleiste", "Hauptfenster ließ sich nicht öffnen")
+            reopenThroughSystem()
+        }
+    }
+
+    /// No window has handed over how to open one – none came up since the
+    /// launch. Opening this very copy again reaches it as "reopen", like a
+    /// click on its Dock icon, and SwiftUI brings the main window up
+    /// (`AppDelegate.applicationShouldHandleReopen`).
+    private func reopenThroughSystem() {
+        AppLog.info("Menüleiste", "Hauptfenster über erneutes Öffnen der App")
+        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: NSWorkspace.OpenConfiguration()) { _, error in
+            guard let error else { return }
+            let message = "\(error)"
+            DispatchQueue.main.async { AppLog.error("Menüleiste", "Hauptfenster ließ sich nicht öffnen: \(message)") }
         }
     }
 

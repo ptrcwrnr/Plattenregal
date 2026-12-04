@@ -108,8 +108,11 @@ extension AllTests {
             #expect(model.pinned == nil && model.highlighted == nil)
             model.text = "abba"
             model.togglePin(try #require(model.matches.first))
+            _ = model.place(of: try #require(model.matches.first))
             model.reset()
-            #expect(model.pinned == nil)
+            // Nothing left from the search: no text, no matches, no hold.
+            #expect(model.pinned == nil && model.highlighted == nil)
+            #expect(model.text.isEmpty && model.matches.isEmpty && model.results.hidden == 0)
         }
 
         /// "Pos. 2 von 3": out of the records in the compartment; one that

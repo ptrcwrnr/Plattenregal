@@ -149,6 +149,9 @@ extension AllTests {
                 preferences.reset()
                 #expect(AppPreferences(defaults: defaults).menuBarSearch)
                 #expect(AppPreferences(defaults: defaults).quickSearchHotKey)
+                // Switching them doesn't reach the menu bar of a test run:
+                // the search there is never started in one.
+                #expect(!ShelfQuickSearch.shared.showsStatusItem)
                 defaults.set("NO", forKey: AppPreferences.Key.menuBarSearch)
                 defaults.set("YES", forKey: AppPreferences.Key.quickSearchHotKey)
                 #expect(!AppPreferences(defaults: defaults).menuBarSearch)

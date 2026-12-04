@@ -95,10 +95,11 @@ struct RootView: View {
             }
             .onAppear { AppWelcome.shared.showOnFirstLaunch() }
             .task { await statisticsModel.initialLoad(container: context.container) }
-            // An interrupted first tracklist run (or due refreshes) continues on its own.
+            // An interrupted first tracklist run (or due refreshes) continues
+            // on its own, each time the window's content comes up. The
+            // automatic export starts at launch instead (`AppDelegate`), with
+            // or without a window.
             .task { await DiscogsSyncService.shared.resumeTracklistsIfNeeded(container: context.container) }
-            // Writes the export into the chosen folder when it is due.
-            .task { ScheduledExport.shared.start(container: context.container) }
             .task { CoverCache.shared.pruneDisk() }
             #if DEBUG
             // Recording the jump without clicking: --preview-show-on-shelf=Artist

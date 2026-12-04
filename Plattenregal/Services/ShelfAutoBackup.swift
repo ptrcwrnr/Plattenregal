@@ -36,6 +36,9 @@ import SwiftData
     private(set) var lastFailure: Date?
     private var pending: Task<Void, Never>?
     private var pendingContainer: ModelContainer?
+    /// The background write under way; not cancelled by a newer change,
+    /// which waits for it instead (`runPendingInBackground`).
+    private var writing: Task<Void, Never>?
     /// Files already read, by their modification date: the list reloads after
     /// every change and sync, and up to ~140 files of a large collection
     /// (maybe in iCloud) must not be parsed again each time.
@@ -143,13 +146,26 @@ import SwiftData
     private func runPendingInBackground() async {
         guard let container = pendingContainer else { return }
         guard isEnabled else { pendingContainer = nil; return }
-        do {
-            try await backUpInBackground(container)
-            lastFailure = nil
-        } catch {
-            lastFailure = .now
-            AppLog.error("Sicherung", "Automatische Sicherung fehlgeschlagen: \(error)")
+        // A write still under way (a slow network folder) ends first: two at
+        // once would both compare against the same newest file, write the
+        // same layout twice and clear out the same old files.
+        if let writing {
+            await writing.value
+            // A newer change took over meanwhile and writes after this one.
+            guard !Task.isCancelled else { return }
         }
+        let write = Task {
+            do {
+                try await backUpInBackground(container)
+                lastFailure = nil
+            } catch {
+                lastFailure = .now
+                AppLog.error("Sicherung", "Automatische Sicherung fehlgeschlagen: \(error)")
+            }
+        }
+        writing = write
+        await write.value
+        if writing == write { writing = nil }
         // Only now: quitting while the file is still being written writes it
         // once more on the way out. A newer change has scheduled its own run.
         if !Task.isCancelled { pending = nil; pendingContainer = nil }

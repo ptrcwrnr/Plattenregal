@@ -33,6 +33,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let container = ShelfQuickSearch.shared.container, !DemoMode.isActive {
             RecordOfTheDayPublisher.shared.start(container: container)
         }
+        // Here, not with the main window's content: launched at login
+        // straight into the background, that content never appears, and
+        // the automatic export never ran until the window was opened.
+        // The tracklists stay with the window (`RootView`): they read the
+        // Discogs token, and after an update macOS may ask for the keychain
+        // password – not at login with no window in sight.
+        if let container = ShelfQuickSearch.shared.container {
+            ScheduledExport.shared.start(container: container)
+        }
         #if DEBUG
         // --preview-update=…: the update window with a given answer (see `UpdateChecker.showPreview`).
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { UpdateChecker.shared.showPreview() }

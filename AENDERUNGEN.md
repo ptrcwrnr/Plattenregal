@@ -1,3 +1,16 @@
+# Menüleisten-Suche und Hintergrund, Durchlauf 1: Logik und Fehler · 04.12.2026
+
+- **Automatischer Export auch nach dem Start bei der Anmeldung:** Der Export startete mit dem Inhalt des Hauptfensters (`RootView`). Startet Plattenregal bei der Anmeldung direkt in den Hintergrund, kommt dieser Inhalt nie, und der Export lief erst, wenn man das Fenster öffnete. Jetzt startet er in `AppDelegate` mit den anderen Diensten. Die Tracklisten bleiben bewusst beim Fenster: Sie lesen den Discogs-Token, und nach einem Update kann macOS dafür nach dem Schlüsselbund-Passwort fragen – nicht bei der Anmeldung ohne sichtbares Fenster.
+- **Testläufe ohne Schallplatte in der Menüleiste:** Tests, die eigene `AppPreferences` zurücksetzen, riefen über `didSet` `ShelfQuickSearch.applySettings()` auf. Im Test-Host legte das eine Schallplatte in die Menüleiste und registrierte ⌥ Leertaste. `applySettings` wirkt jetzt erst nach `start()`, den Testläufe nie aufrufen.
+- **Geschlossene Suche leert sich:** Die ausgeblendete Suche behielt ihren Text und ihre Treffer bis zum nächsten Öffnen. Im Hintergrund suchte sie so nach jedem Abgleich und jedem Einsortieren mit dem alten Text erneut und hielt Platten fest, die ein Zurücksetzen löschen kann. Jetzt leert sie sich, sobald sie ganz ausgeblendet ist; auch der gemerkte Platz (`placeCache`) geht mit.
+- **Hauptfenster öffnen, auch ohne übergebenes `openWindow`:** „Plattenregal öffnen“ und „In der App“ schrieben nur einen Fehler ins Protokoll, wenn seit dem Start noch nie ein Fenster aufgegangen war. Jetzt öffnet sich die App selbst noch einmal (`NSWorkspace.openApplication`); macOS meldet das als erneutes Öffnen, und SwiftUI bringt das Hauptfenster wie bei einem Klick aufs Dock-Symbol. Ein Klick aufs Widget in diesem Zustand nimmt denselben Weg, statt nur die unsichtbare App zu aktivieren.
+- **Mit ⌘H ausgeblendet:** Die Fenster einer ausgeblendeten App gelten als unsichtbar. Das Hauptfenster wurde dann für geschlossen gehalten. Jetzt blendet `showMainWindow` die App zuerst wieder ein.
+- **Sicherungen nie doppelt zugleich:** Dauerte eine automatische Sicherung länger als die 3 Sekunden bis zur nächsten (langsamer Netzwerkordner), liefen zwei gleichzeitig. Beide verglichen mit derselben neuesten Datei und räumten dieselben alten Dateien auf. Jetzt wartet die nächste, bis die laufende fertig ist.
+- **Kleinigkeit:** Die Suche überspringt Platten ohne Kontext genauso wie gelöschte (`ShelfQuickSearchModel.exists`).
+- **Debug:** Vorschau-Taste `forgetmain` (vergisst `openWindow`, für den neuen Weg zum Hauptfenster).
+- **Tests:** `menuBarSearchAndShortcutAreOnByDefaultAndPersist` prüft, dass ein Testlauf keine Schallplatte bekommt; `aHoldEndsWhenTheMatchIsGoneOrTheSearchStartsAgain` prüft, dass `reset()` alles leert.
+- **Geprüft:** Build und alle 347 Tests bestanden. Live folgt in Durchlauf 2.
+
 # Tests ohne Schlüsselbund, Abschluss der Einstellungs-Prüfung · 03.12.2026
 
 - **Testlauf ohne Schlüsselbund-Abfrage:** Der erste Testlauf nach den beiden Durchläufen hing mit „The test runner hung before establishing connection“. Der Bildschirm war nicht gesperrt.

@@ -420,9 +420,11 @@ extension RecordOfTheDayPublisher {
         AppLog.info("Widget", copy == nil ? "Platte des Tages geöffnet, Platte nicht mehr da" : "Platte des Tages im Regal gezeigt")
         if search.openMainWindow == nil {
             // Launched by the click: the main window is on its way and takes
-            // the record when it appears (`RootView`).
+            // the record when it appears (`RootView`). Running in the
+            // background without a window since the launch, nothing is on
+            // its way: it is opened (`showMainWindow`) and takes it then.
             search.pendingCopy = copy?.id
-            NSApp.activate()
+            if AppLifecycle.shared.isInBackground { search.showMainWindow() } else { NSApp.activate() }
         } else if let copy {
             search.showInShelf(copy)
         } else {
