@@ -127,7 +127,7 @@ private struct NamePopoverLayout: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(AppStyle.cardPadding)
-        .frame(width: 280)
+        .frame(width: AppStyle.narrowPopoverWidth)
         .appPopoverSurface()
     }
 }

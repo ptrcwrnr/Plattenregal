@@ -198,7 +198,7 @@ private struct SignatureDesignOption: View {
                 }
                 Spacer(minLength: AppStyle.itemSpacing)
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                    .font(.title3)
+                    .font(AppStyle.choiceSymbol)
                     .foregroundStyle(selected ? AppStyle.accent : Color.secondary.opacity(0.5))
                     .accessibilityHidden(true)
             }

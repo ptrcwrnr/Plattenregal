@@ -1,3 +1,11 @@
+# Gesamtprüfung, Durchlauf 3: Optimierungen und Design-Einheit · 04.12.2026
+
+- **Popover-Breiten zentral:** Die kleinen Popover setzten ihre Breite als freie Zahl in der Ansicht – 280 (Name eines gesperrten Fachs oder Regals), 320 zweimal (Hinweis eines Abgleichs, Position im Fach), 400 (Platte mit Tracklist), 800 (große Plattenkarte aus der Statistik), dazu 220 als Höhe der Tracklist. Jetzt stehen sie als Stufen nach Inhalt in `AppStyle` (`narrowPopoverWidth`, `popoverWidth`, `recordPopoverWidth`, `recordPanelWidth`, `tracklistMaxHeight`). Die Werte sind gleich geblieben, das Aussehen ändert sich nicht.
+- **Auswahlkreis der Design-Karten:** Der Haken der gewählten Karte (Einstellungen → Darstellung → Design) stand allein mit `.title3`, obwohl allein stehende Symbole eine Stufe nehmen. Jetzt `AppStyle.choiceSymbol` (gleiche Größe).
+- **Durchgesehen ohne Befund:** freie Abstände in Ansichten (nur in den gezeichneten Miniaturen der Design-Karten und innerhalb von Bedienelementen, beides erlaubte Ausnahmen), Schriftstile (Textstile des Systems als Grundskala, Varianten mit eigener Rolle), Maße in den Bausteinen unter `Design/`.
+- **Hinweis, nicht geändert:** Das Symbol der Einsortier-Karte (`AssignmentCard`) ist fest 24 pt groß und liegt zwischen den Symbolstufen `statusSymbol` (22 pt) und `cardSymbol` (30 pt). Eine Angleichung änderte das Aussehen sichtbar und bleibt darum eine Entscheidung fürs Design.
+- **Geprüft:** Build ohne Warnungen, alle 352 Tests bestanden.
+
 # Gesamtprüfung, Durchlauf 2: Randfälle und Nebenläufigkeit · 04.12.2026
 
 - **Apple TV (abgeschaltet, `AppleTVLink.isAvailable = false`):** Die Antwort an ein Apple TV merkte sich die Stelle des Geräts in der Liste vor dem Senden und schrieb danach „zuletzt abgeholt“ dorthin. Wäre das Gerät in der Zwischenzeit in den Einstellungen entfernt worden, hätte das die App abstürzen lassen oder ein anderes Apple TV getroffen. Jetzt wird das Gerät nach dem Senden neu gesucht.

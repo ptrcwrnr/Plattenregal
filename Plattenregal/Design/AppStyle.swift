@@ -76,6 +76,18 @@ enum AppStyle {
     /// at 300 pt titles were cut to a few letters, 330 pt hardly helped
     /// the longest names.
     static let quickSearchWidth: CGFloat = 320
+    /// Popovers, by what they hold: a name to type (a locked compartment,
+    /// a cabinet) …
+    static let narrowPopoverWidth: CGFloat = 280
+    /// … a hint or a small editor (what went wrong in a sync, a record's
+    /// position in its compartment) …
+    static let popoverWidth: CGFloat = 320
+    /// … a record with its tracklist (a click on a cover) …
+    static let recordPopoverWidth: CGFloat = 400
+    /// … and a record at full size with its place (from the statistics).
+    static let recordPanelWidth: CGFloat = 800
+    /// The tracklist in a record's popover scrolls beyond this height.
+    static let tracklistMaxHeight: CGFloat = 220
     /// The round button at the bottom right, and every action in the column
     /// above it the same size (see `FloatingControls`).
     static let floatingButtonSize: CGFloat = 52
@@ -327,6 +339,9 @@ enum AppStyle {
     /// The glyph in the round floating button and in every action of its
     /// column (see `FloatingControls`).
     static let floatingSymbol = Font.title3.weight(.semibold)
+    /// The round mark on a choice card that tells the chosen one
+    /// (Einstellungen → Darstellung → Design).
+    static let choiceSymbol = Font.title3
 
     // MARK: Colors
     // All dynamic/system-based so Light and Dark mode stay correct automatically.

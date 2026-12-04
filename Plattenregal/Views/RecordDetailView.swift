@@ -21,7 +21,7 @@ struct RecordDetailView: View {
                 if let error { AppBanner(message: error, kind: .error).transition(AppStyle.funnelTransition()) }
             }.padding(.horizontal, AppStyle.pagePadding).padding(.vertical, AppStyle.pagePadding)
             .animation(AppStyle.standardAnimation, value: error)
-        }.frame(width: 800)
+        }.frame(width: AppStyle.recordPanelWidth)
         .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -218,7 +218,7 @@ struct RecordPopover: View {
             }
         }
         .padding(AppStyle.cardPadding)
-        .frame(width: 400)
+        .frame(width: AppStyle.recordPopoverWidth)
         .background {
             if AppStyle.isAtelier { AtelierPalette.surface }
         }
@@ -274,7 +274,7 @@ struct RecordPopover: View {
         // The rows' hover background reaches past the text; the list keeps
         // its edge in line with the heading above.
         .padding(.horizontal, -AppStyle.tightSpacing)
-        .frame(maxHeight: 220)
+        .frame(maxHeight: AppStyle.tracklistMaxHeight)
         .fixedSize(horizontal: false, vertical: true)
     }
 

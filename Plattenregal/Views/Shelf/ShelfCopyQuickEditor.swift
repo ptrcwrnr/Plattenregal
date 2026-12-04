@@ -94,7 +94,7 @@ struct ShelfCopyQuickEditor: View {
 
         }
         .padding(AppStyle.cardPadding)
-        .frame(width: 320)
+        .frame(width: AppStyle.popoverWidth)
         .fixedSize(horizontal: false, vertical: true)
         .onAppear { position = min(max(copy.positionInShelf, 1), currentMaxPosition) }
         // Closed in the middle of a drag: the place shown is kept. Otherwise
