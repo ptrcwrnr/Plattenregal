@@ -319,7 +319,7 @@ import SystemConfiguration
             try await link.send(.declined(reason: "Am Mac läuft gerade die Demo. Beende sie dort, dann bekommt das Apple TV wieder deine Sammlung."))
             return
         }
-        guard let index = devices.firstIndex(where: { $0.id == deviceID }),
+        guard devices.contains(where: { $0.id == deviceID }),
               let key = TVLinkKeychain.load(service: Self.keyService, account: deviceID.uuidString) else {
             try await link.send(.declined(reason: "Dieses Apple TV ist am Mac nicht mehr verbunden. Verbinde es in den Einstellungen des Apple TV neu."))
             return
@@ -331,6 +331,10 @@ import SystemConfiguration
         let snapshot = TVLink.Snapshot(nonce: nonce, macName: Self.macName, createdAt: .now, token: token,
                                        backup: try TVLink.encode(backup))
         try await link.send(.snapshot(sealed: TVLink.seal(try TVLink.encode(snapshot), key: key, device: deviceID)))
+        // Looked up again after sending: the device may have been removed in
+        // the settings meanwhile, and an index taken before would then point
+        // past the end or at another Apple TV.
+        guard let index = devices.firstIndex(where: { $0.id == deviceID }) else { return }
         devices[index].lastFetch = .now
         saveDevices()
     }

@@ -1,3 +1,11 @@
+# Gesamtprüfung, Durchlauf 2: Randfälle und Nebenläufigkeit · 04.12.2026
+
+- **Apple TV (abgeschaltet, `AppleTVLink.isAvailable = false`):** Die Antwort an ein Apple TV merkte sich die Stelle des Geräts in der Liste vor dem Senden und schrieb danach „zuletzt abgeholt“ dorthin. Wäre das Gerät in der Zwischenzeit in den Einstellungen entfernt worden, hätte das die App abstürzen lassen oder ein anderes Apple TV getroffen. Jetzt wird das Gerät nach dem Senden neu gesucht.
+- **Gefunden, nicht geändert:** `TVLinkConnection.withDeadline` schließt bei einem schon abgebrochenen Auftrag die Verbindung, bevor sie startet; das Warten auf ihren Aufbau hinge dann. Die Datei muss wortgleich im Apple-TV-Projekt liegen und wird darum nur zusammen mit diesem geändert. Ohne die abgeschaltete Verbindung tritt der Fall nicht auf.
+- **Durchgesehen ohne Befund:** Einsortier-Sitzung (Schnappschuss, gelöschte Platten und Fächer, Platte zwischendurch aus der Collection), Einsortier-Karte im Regal (Neuberechnung nach Änderungen, verzögertes Öffnen), Schnell-Editor, Rückgängig nach „Aus Fach entfernt“, Löschen, Popover (stilles Nachladen der Videos neben dem Hintergrund-Download: die Videoliste ist je Platte eindeutig und wird ersetzt, nicht doppelt angelegt), Pfad mit dem Discogs-Nutzernamen (kodiert, `/ ? #` abgewiesen), Divisionen in Statistik, Export und Sortierprüfung (leere Sammlung, leeres Fach), Collection-Filter und -Suche.
+- **Bewusst so:** Der monatliche Export rechnet ab dem tatsächlichen letzten Lauf, wie der wöchentliche – daher das bekannte Rutschen vom 31. auf den 28.
+- **Geprüft:** Build ohne Warnungen, alle 352 Tests bestanden.
+
 # Gesamtprüfung, Durchlauf 1: Logik und Fehler · 04.12.2026
 
 - **Zwischenüberschriften der Tracklist sind keine Tracks mehr:** Discogs führt in der Tracklist auch Überschriften („Logo Side“, „Disc 1“, „The Remixes“) und Indextracks mit Teilen (`type_`, `sub_tracks`). Die App las jeden Eintrag als Track. Überschriften erschienen so im Popover als anklickbarer Track (eine YouTube-Suche nach „Interpret Logo Side“), in der Suche und im Export. In der echten Sammlung betraf das 96 von 1720 Platten mit 204 Einträgen (nur lesend geprüft). Jetzt bleiben Überschriften draußen; ein Indextrack bleibt, gefolgt von seinen Teilen, wie auf der Discogs-Seite.
