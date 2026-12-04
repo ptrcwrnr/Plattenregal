@@ -390,7 +390,7 @@ struct QuickSearchPlace {
                     return
                 }
                 if key == "dumpwindows" {
-                    AppLog.info("Prüfung", "Prozess \(ProcessInfo.processInfo.processIdentifier) Symbol \(statusItem != nil), Kürzel registriert \(hotKey?.isRegistered == true), abgelehnt \(hotKeyRefused), Tooltip „\(statusItem?.button?.toolTip ?? "–")“, Hintergrund \(AppLifecycle.shared.isInBackground), Dock \(NSApp.activationPolicy() == .regular), aktiv \(NSApp.isActive)")
+                    AppLog.info("Prüfung", "Prozess \(ProcessInfo.processInfo.processIdentifier) Symbol \(statusItem != nil), Kürzel registriert \(hotKey?.isRegistered == true), abgelehnt \(hotKeyRefused), Tooltip „\(statusItem?.button?.toolTip ?? "–")“, Hintergrund \(AppLifecycle.shared.isInBackground), Dock \(NSApp.activationPolicy() == .regular), aktiv \(NSApp.isActive), Suche offen \(isOpen), Suchtext „\(model?.text ?? "–")“, Treffer \(model?.matches.count ?? 0)")
                     for window in NSApp.windows {
                         AppLog.info("Prüfung", "Prozess \(ProcessInfo.processInfo.processIdentifier) Fenster \(window.identifier?.rawValue ?? "–") \(type(of: window)) sichtbar \(window.isVisible) im Dock \(window.isMiniaturized) main \(window.canBecomeMain)")
                     }
@@ -568,7 +568,10 @@ struct QuickSearchPlace {
     /// which sits in the middle whatever the Dock does – or in the top right
     /// corner, as far from the right edge as from the menu bar.
     private func position(_ panel: NSPanel, height: CGFloat) {
-        guard let screen = openScreen ?? NSScreen.main else { return }
+        // A screen unplugged (or rearranged) while the search is open is no
+        // longer in the list: the main screen then, not a place off screen.
+        let current = openScreen.flatMap { screen in NSScreen.screens.first { $0 == screen } }
+        guard let screen = current ?? NSScreen.main else { return }
         let room = QuickSearchPanel.shadowRoom
         let corner = Self.surfaceCorner(width: AppStyle.quickSearchWidth, screen: screen.frame, visible: screen.visibleFrame,
                                         position: AppPreferences.shared.quickSearchPosition)

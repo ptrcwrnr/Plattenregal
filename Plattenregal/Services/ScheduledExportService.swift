@@ -167,6 +167,11 @@ enum ExportInterval: String, CaseIterable, Identifiable {
         guard loop == nil, ShelfAutoBackup.isAppStore(container) else { return }
         Self.adoptSources()
         self.container = container
+        // Says in the protocol that it runs – also after a launch at login
+        // without any window – and when it is due next.
+        if let next = nextRun {
+            AppLog.info("Export", "Automatischer Export eingeschaltet, nächster Lauf \(next <= .now ? "gleich nach dem Start" : next.formatted(date: .abbreviated, time: .shortened))")
+        }
         loop = Task { [weak self] in
             try? await Task.sleep(for: .seconds(20))
             while !Task.isCancelled {

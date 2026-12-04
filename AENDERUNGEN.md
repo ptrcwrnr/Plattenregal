@@ -1,3 +1,19 @@
+# Menüleisten-Suche und Hintergrund, Durchlauf 2: Randfälle, Live-Prüfung · 04.12.2026
+
+- **Bildschirm abgezogen bei offener Suche:** Die Suche merkte sich den Bildschirm, auf dem sie aufging, und stellte sich bei jeder Höhenänderung dorthin. Wird er abgezogen oder neu angeordnet, stünde sie außerhalb jedes Bildschirms. Jetzt nimmt sie dann den Hauptbildschirm.
+- **„Plattenregal x ist da“ aus dem Hintergrund:** Das Update-Fenster wartete nach dem Öffnen des Hauptfensters fest eine Sekunde. Über den neuen Weg (erneutes Öffnen der App) kann das länger dauern. Jetzt fragt es bis zu fünf Sekunden lang alle 250 ms nach.
+- **Protokoll:** Beim Start schreibt der automatische Export, dass er eingeschaltet ist und wann er als Nächstes läuft – so lässt sich auch nach einem Start bei der Anmeldung nachlesen, dass er läuft.
+- **Debug:** `dumpwindows` nennt auch, ob die Suche offen ist, ihren Text und die Zahl der Treffer.
+- **Ohne Befund durchgesehen:** Kürzel ⌥ Leertaste (Carbon, Neuversuch nach Ablehnung), Menü der Schallplatte, Schließen per Klick daneben (kein Wiederöffnen durch denselben Klick), Ein- und Ausblenden mit Überholen, Festhalten und Pfeiltasten, Fachzählung und Platz je Datenstand, Beenden-Entscheidung (`QuitDecision`), automatisches Beenden und App Nap im Hintergrund, Update-Prüfung im Hintergrund, Platte des Tages (Tageswechsel, Aufwachen, Neuversuch fehlender Cover), Wartezeiten über den Ruhezustand (`ContinuousClock`).
+- **Gefunden, nicht geändert:** Ein monatlicher Export rückt nach dem 31. auf den 28. und bleibt dort (31. Jan. → 28. Feb. → 28. März). Er läuft trotzdem jeden Monat.
+- **Live geprüft in der Demo** (die echte App lief nicht und wurde nicht angefasst):
+  - Suche „a“: 6 eingeräumte Treffer mit „Pos. x von 4“ und „Noch nicht einsortiert“ sind richtig gezeichnet.
+  - Mit Suchtext geschlossen: Die verborgene Suche ist danach leer („Suchtext „“, Treffer 0“). Wieder geöffnet, beginnt sie leer.
+  - Mit `--demo-background`: Letztes Fenster geschlossen → Hintergrund ohne Dock-Symbol. `forgetmain` + „Plattenregal öffnen“ → „Hauptfenster über erneutes Öffnen der App“, das Hauptfenster ist sichtbar, keine zweite Instanz.
+  - Start wie bei der Anmeldung (`--simulate-login-launch`): direkt in den Hintergrund, „Plattenregal öffnen“ bringt das Hauptfenster.
+  - Nicht live prüfbar: der automatische Export nach dem Start bei der Anmeldung. Die Demo exportiert nie, und ein Debug-Build auf der echten Sammlung übergibt bei der Anmeldung an die installierte App.
+- **Geprüft:** Build und alle 347 Tests bestanden.
+
 # Menüleisten-Suche und Hintergrund, Durchlauf 1: Logik und Fehler · 04.12.2026
 
 - **Automatischer Export auch nach dem Start bei der Anmeldung:** Der Export startete mit dem Inhalt des Hauptfensters (`RootView`). Startet Plattenregal bei der Anmeldung direkt in den Hintergrund, kommt dieser Inhalt nie, und der Export lief erst, wenn man das Fenster öffnete. Jetzt startet er in `AppDelegate` mit den anderen Diensten. Die Tracklisten bleiben bewusst beim Fenster: Sie lesen den Discogs-Token, und nach einem Update kann macOS dafür nach dem Schlüsselbund-Passwort fragen – nicht bei der Anmeldung ohne sichtbares Fenster.

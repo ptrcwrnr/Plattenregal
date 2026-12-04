@@ -541,9 +541,14 @@ nonisolated enum UpdateCheckInterval: String, CaseIterable, Identifiable, Sendab
         // No window has handed over how to open one yet: the main window does,
         // and the update window follows once it's up.
         ShelfQuickSearch.shared.showMainWindow()
+        // Asked for until the window is up – a few seconds at most, longer
+        // when macOS has to reopen the app (`reopenThroughSystem`).
         Task {
-            try? await Task.sleep(for: .seconds(1))
-            if let openWindow { openWindow() } else { AppLog.error("Update", "Update-Fenster ließ sich nicht öffnen") }
+            for _ in 0..<20 {
+                try? await Task.sleep(for: .milliseconds(250))
+                if let openWindow { openWindow(); return }
+            }
+            AppLog.error("Update", "Update-Fenster ließ sich nicht öffnen")
         }
     }
 
