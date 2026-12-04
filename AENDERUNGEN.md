@@ -1,3 +1,9 @@
+# Plattenregal 1.0.5 veröffentlicht · 04.12.2026
+
+- **GitHub:** `main` gepusht (vorher auf große Dateien und Zugangsdaten durchgesehen – nichts aus `dist/` oder `Marketing/`, als Binärdateien nur die Handbuch-PDFs), Release [v1.0.5](https://github.com/ptrcwrnr/Plattenregal/releases/tag/v1.0.5) „Plattenregal 1.0.5“ auf `731ed31`, Text aus `dist/Hinweise-1.0.5.md`, Anhänge `Plattenregal-1.0.5.dmg` und `Plattenregal.dmg` (je 14 915 658 Bytes, dieselbe Datei).
+- **Geprüft:** 1.0.5 ist „Latest“, weder Entwurf noch Vorabversion, der Tag zeigt auf den gepushten Stand. Der feste Link `…/releases/latest/download/Plattenregal.dmg` liefert die DMG mit der geprüften SHA-256 (`d69140b0…`). Ein vorübergehender Test gab den echten Release-Text an `ReleaseNotes.highlights`: deutsch und englisch genau die vier Punkte unter „Neu in 1.0.5“, die Release Notes darunter nicht. Der Test ist wieder entfernt. Das Update-Fenster selbst ließ sich nicht aufnehmen (`--preview-update=live-release --snapshot` nahm das Hauptfenster auf, bevor GitHub antwortete).
+- **Noch offen:** Webseite (`Webseite/index.html`) nennt Version 1.0.4 und 15 MB; der Download-Knopf lädt über den festen Link schon 1.0.5. Nicht notarisiert.
+
 # Zurück auf 1.0.5, „Was ist neu“ kurz, Release Notes darunter · 04.12.2026
 
 - **Version** wieder 1.0.5: Auf GitHub ist 1.0.4 das neueste Release (`gh release list`), 1.0.5 wird jetzt veröffentlicht. Die Build-Nummer bleibt 102033, damit sich dieser Build von dem 1.0.5-Build vom 21.11. (102032) unterscheidet.
