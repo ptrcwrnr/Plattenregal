@@ -1,3 +1,8 @@
+# Webseite auf 1.0.5 · 04.12.2026
+
+- **Webseite** (`Webseite/index.html` und veröffentlichtes Artifact, Version 19, gleiche Adresse, weiter öffentlich): „Version 1.0.5 · 15 MB“ an beiden Download-Knöpfen und „Plattenregal 1.0.5“ im Fuß, deutsch und englisch. Die Größe bleibt 15 MB (14,9 MB). Bilder und übrige Texte unverändert.
+- **Geprüft:** Fünf Textstellen ersetzt, keine 1.0.4 mehr in der Seite. Die veröffentlichte Seite wurde nicht im Browser angesehen.
+
 # Plattenregal 1.0.5 veröffentlicht · 04.12.2026
 
 - **GitHub:** `main` gepusht (vorher auf große Dateien und Zugangsdaten durchgesehen – nichts aus `dist/` oder `Marketing/`, als Binärdateien nur die Handbuch-PDFs), Release [v1.0.5](https://github.com/ptrcwrnr/Plattenregal/releases/tag/v1.0.5) „Plattenregal 1.0.5“ auf `731ed31`, Text aus `dist/Hinweise-1.0.5.md`, Anhänge `Plattenregal-1.0.5.dmg` und `Plattenregal.dmg` (je 14 915 658 Bytes, dieselbe Datei).
