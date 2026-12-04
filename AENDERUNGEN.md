@@ -1,3 +1,12 @@
+# Menüleisten-Suche und Hintergrund, zweite Prüfung, Durchlauf 1 · 04.12.2026
+
+- **Kein liegengebliebener Beobachter je Rückkehr aus dem Hintergrund:** Das Statistik-Modell meldete sich für „Alles zurückgesetzt“ an und nie wieder ab. Weil das Hauptfenster nach jeder Rückkehr aus dem Hintergrund neu aufgebaut wird (`ReleasedInBackground`), blieb bei jeder Rückkehr einer mehr übrig. Jetzt meldet es sich beim Abbau ab.
+- **Das kleine Regal der Menüleisten-Suche wie Regalseite und Widget:** Es fand die Fächer über Zeile und Spalte, Regalseite und Widget über den Platz im Regal (`sortOrder`). Bei einem nicht ganz stimmigen Bestand hätte die Suche ein anderes Regal gezeigt. Ein Platz ohne Fach sah aus wie ein leeres Fach. Jetzt geht die Suche auch nach dem Platz, und ein Platz ohne Fach ist eine leere Mulde wie im Widget.
+- **Ein Suchindex statt zwei:** Die Menüleisten-Suche baute ihren eigenen Index über alle Platten samt Tracklisten, obwohl die Collection denselben schon gemeinsam vorhält (`LibrarySearchIndexes`). Jetzt nutzt sie diesen: halb so viel Speicher, und wer in der Collection gesucht hat, findet die Menüleisten-Suche sofort bereit (und umgekehrt).
+- **Durchgesehen ohne Befund:** Protokoll (Rotation, gleichzeitiges Schreiben zweier Instanzen), Ordnerzugriff mit Lesezeichen (veraltet, im Papierkorb), Cover-Cache (gemeinsame Downloads, Leeren während eines Downloads, Widget-Cover ohne Speicher-Cache), Discogs-Client (Takt, Sperre nach 429, Wiederholungen), Widget (Zeitleiste, Datei in einem Stück, alte Cover), Schlüsselbund im Hintergrund, Bedienungshilfe der Schallplatte.
+- **Test:** `aTracklistLoadedLaterIsFound` – eine nachgeladene Trackliste findet die Menüleisten-Suche über den gemeinsamen Index.
+- **Geprüft:** Build und alle 348 Tests bestanden.
+
 # Menüleisten-Suche und Hintergrund, Durchlauf 2: Randfälle, Live-Prüfung · 04.12.2026
 
 - **Bildschirm abgezogen bei offener Suche:** Die Suche merkte sich den Bildschirm, auf dem sie aufging, und stellte sich bei jeder Höhenänderung dorthin. Wird er abgezogen oder neu angeordnet, stünde sie außerhalb jedes Bildschirms. Jetzt nimmt sie dann den Hauptbildschirm.

@@ -26,9 +26,6 @@ import SwiftUI
     private(set) var focusRequests = 0
 
     @ObservationIgnored private let context: ModelContext
-    @ObservationIgnored private var index = SearchIndex<UUID>()
-    /// Library and tracklists the index was built from, and how many records.
-    @ObservationIgnored private var indexState: (library: Int, tracks: Int, count: Int)?
     @ObservationIgnored private let labelsCache = ShelfLabelsCache()
     /// The data state and label style `labels` were made for; they are only
     /// made again when one changes, not on every keystroke.
@@ -36,8 +33,7 @@ import SwiftUI
     /// The place last worked out, for this record in this data state: the
     /// view asks on every redraw (the pointer moving over the list), and
     /// for a record without a shelf it walks every placed record.
-    @ObservationIgnored private var placeCache: (key: [AnyHashable], place: QuickSearchPlace?)?
-    /// Records per compartment for "Pos. x von y", in the data state they
+    @ObservationIgnored private var placeCache: (key: [AnyHashable], place: QuickSearchPlace?)?    /// Records per compartment for "Pos. x von y", in the data state they
     /// were counted in: every row and the rack ask on every redraw (the
     /// pointer, the arrow keys, each keystroke), and counting reads every
     /// record of the compartment.
@@ -120,12 +116,9 @@ import SwiftUI
         guard !words.isEmpty else { results = ShelfSearchResults(); highlighted = nil; pinned = nil; return }
         let records = records
         let copies = records.copies
-        let changes = LibraryChanges.shared
-        let state = (changes.libraryVersion, changes.tracksVersion, copies.count)
-        if indexState.map({ $0 != state }) ?? true {
-            index = SearchIndex(copies, id: \.id, text: SortingService.searchText)
-            indexState = state
-        }
+        // The collection page's index: the same records and texts, built
+        // once for both (and kept up to date there by the same changes).
+        let index = LibrarySearchIndexes.shared.collection(copies)
         let excluded = Set(records.exclusions.map(\.copyID))
         let owner = DiscogsAccount.current(in: records.accounts)?.username
         var placed: [RecordCopy] = [], unplaced: [RecordCopy] = []
@@ -795,13 +788,16 @@ struct QuickSearchRack: View {
     private var grid: some View {
         let cabinet = place.cabinet
         // A compartment deleted meanwhile (a reset not reported yet) must
-        // not be read: SwiftData traps on deleted objects.
-        let shelves = Dictionary(cabinet.shelves.filter { !$0.isDeleted }.map { ("\($0.row)-\($0.column)", $0) }) { a, _ in a }
+        // not be read: SwiftData traps on deleted objects. Addressed by its
+        // place in the cabinet, like the shelf page (`ShelfFurniture`) and
+        // the widget do, so all three draw the same grid.
+        let shelves = Dictionary(cabinet.shelves.filter { !$0.isDeleted }.map { ($0.sortOrder, $0) }) { a, _ in a }
+        let rows = max(cabinet.rows, 1), columns = max(cabinet.columns, 1)
         return Grid(horizontalSpacing: AppStyle.tightSpacing, verticalSpacing: AppStyle.tightSpacing) {
-            ForEach(1...max(cabinet.rows, 1), id: \.self) { row in
+            ForEach(0..<rows, id: \.self) { row in
                 GridRow {
-                    ForEach(1...max(cabinet.columns, 1), id: \.self) { column in
-                        cell(shelves["\(row)-\(column)"])
+                    ForEach(1...columns, id: \.self) { column in
+                        cell(shelves[row * columns + column])
                     }
                 }
             }
@@ -814,7 +810,9 @@ struct QuickSearchRack: View {
 
     private func cell(_ shelf: Shelf?) -> some View {
         let marked = shelf?.id == place.shelf.id
-        let locked = shelf?.isReserved == true
+        // A place without a compartment is hollow like a locked one, as in
+        // the widget's rack – not a compartment that just has no records.
+        let locked = shelf?.isReserved ?? true
         let shape = RoundedRectangle(cornerRadius: AppStyle.menuRowRadius)
         // A locked compartment by its name ("Deko"), as on the shelf page.
         return Text(shelf.map { $0.isReserved ? $0.name : labels[$0.id] ?? "" } ?? "")

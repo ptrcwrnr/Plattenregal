@@ -20,6 +20,7 @@ import Observation
     /// Set by the page when a save during `refresh` touched the collection
     /// itself, not only the value history; see `refresh`.
     @ObservationIgnored var collectionChangedDuringRefresh = false
+    @ObservationIgnored private var resetObserver: (any NSObjectProtocol)?
 
     init() {
         // After "Alles zurücksetzen" `copies` are deleted records: reading
@@ -27,9 +28,16 @@ import Observation
         // longer be found"). The reset posts on the main thread before
         // anything is drawn again, so everything is dropped right there; the
         // page reloads on the save that came with it.
-        NotificationCenter.default.addObserver(forName: .plattenregalDidReset, object: nil, queue: nil) { [weak self] _ in
+        resetObserver = NotificationCenter.default.addObserver(forName: .plattenregalDidReset, object: nil, queue: nil) { [weak self] _ in
             MainActor.assumeIsolated { self?.forget() }
         }
+    }
+
+    // A new model comes with every main window built anew (after each return
+    // from the background, see `ReleasedInBackground`); without this every
+    // one of them left its observer behind for the rest of the session.
+    isolated deinit {
+        if let resetObserver { NotificationCenter.default.removeObserver(resetObserver) }
     }
 
     /// Drops every loaded record; an unfinished `reload` won't commit either.

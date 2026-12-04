@@ -115,6 +115,21 @@ extension AllTests {
             #expect(model.text.isEmpty && model.matches.isEmpty && model.results.hidden == 0)
         }
 
+        /// The search shares the collection page's index: a tracklist loaded
+        /// later is found once it is reported, without opening anything else.
+        @Test func aTracklistLoadedLaterIsFound() throws {
+            let (container, model, _) = try search(["Arrival", "Gold"])
+            defer { _ = container }
+            model.text = "dancing queen"
+            #expect(model.matches.isEmpty)
+            let gold = try #require(LibraryRecords.of(container.mainContext).copies.first { $0.release?.title == "Gold" })
+            gold.release?.tracks = [Track(position: "A1", title: "Dancing Queen", duration: "3:51")]
+            try container.mainContext.save()
+            LibraryChanges.shared.tracksDidChange()
+            model.refresh()
+            #expect(model.matches.map(\.id) == [gold.id])
+        }
+
         /// "Pos. 2 von 3": out of the records in the compartment; one that
         /// only belongs there would be one more; never fewer than the position.
         @Test func thePlaceSaysOutOfHowMany() throws {
