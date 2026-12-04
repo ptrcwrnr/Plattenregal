@@ -1,3 +1,15 @@
+# Menüleisten-Suche und Hintergrund, zweite Prüfung, Durchlauf 2 · 04.12.2026
+
+- **Die Menüleisten-Suche bleibt auf dem Bildschirm:** Sie wächst nach unten und war nirgends begrenzt. Mit 9 Treffern und einem Regal mit 6 Reihen wird sie gut 800 pt hoch. Auf einem kleinen oder skalierten Bildschirm ragte sie unten hinaus, und abgeschnitten war ausgerechnet das Regal. Jetzt wird die Trefferliste scrollbar, sobald der Platz bis zum Dock bzw. Bildschirmrand nicht reicht (mindestens zwei Zeilen hoch). Das Regal bleibt ganz sichtbar, und ↑ ↓ scrollen den markierten Treffer ins Bild. Der Zeiger scrollt nicht, sonst rutschten die Zeilen unter ihm weg. Gemessen werden nur Feld und Regal, nie der gezeigte Teil der Liste: Eine erste Fassung, die das tat, pendelte live endlos zwischen zwei Höhen (100 % CPU). Das ist behoben, bevor es eingecheckt wurde.
+- **Gemeinsamer Suchindex je Datenbank:** Der in Durchlauf 1 geteilte Index erkannte seinen Bestand nur an Änderungszählern und der Zahl der Platten. Eine andere Datenbank mit gleich vielen Platten hätte den alten Index bekommen und Platten nicht gefunden. In der App gibt es je Prozess nur eine Datenbank, in den Tests aber viele – aufgefallen ist es an einem neuen Test. Jetzt gehört der Index zu seinem Container (schwach gehalten, damit ein neuer Container an derselben Adresse nicht täuscht).
+- **Kommentare:** Zwei veraltete bzw. verrutschte Kommentare in `ShelfQuickSearchModel` berichtigt.
+- **Debug:** `--preview-quicksearch-room=` begrenzt die Höhe wie ein kleiner Bildschirm; `dumpwindows` nennt auch die Höhe des Fensters.
+- **Tests:** `onlyTheArrowKeysScrollTheList` (nur die Pfeiltasten scrollen, auch am Listenende), `sharedSearchIndexBelongsToItsStore` (zwei Datenbanken mit gleich vielen Platten).
+- **Live geprüft in der Demo** (`--demo-background`; die echte App wurde nicht angefasst, Demos nur über ihre PID beendet):
+  - Suche „a“ mit 300 pt Platz: Das Fenster ist 340 pt hoch (mit Schattenrand), die Liste scrollt, das Regal ist ganz zu sehen. Nach siebenmal ↓ steht der markierte Treffer im Bild. Danach 0 % CPU.
+  - Ohne Begrenzung: wie bisher 765 pt ohne Scrollen; „abc“ getippt („Keine Treffer“) → 124 pt.
+- **Geprüft:** Build und alle 350 Tests bestanden.
+
 # Menüleisten-Suche und Hintergrund, zweite Prüfung, Durchlauf 1 · 04.12.2026
 
 - **Kein liegengebliebener Beobachter je Rückkehr aus dem Hintergrund:** Das Statistik-Modell meldete sich für „Alles zurückgesetzt“ an und nie wieder ab. Weil das Hauptfenster nach jeder Rückkehr aus dem Hintergrund neu aufgebaut wird (`ReleasedInBackground`), blieb bei jeder Rückkehr einer mehr übrig. Jetzt meldet es sich beim Abbau ab.

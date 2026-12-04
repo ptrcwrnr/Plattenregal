@@ -77,6 +77,24 @@ extension AllTests.LibraryTests {
         LibrarySearchIndexes.shared.invalidate(.collection)
         #expect(try index().matches(second.id, ["source"]))
     }
+    /// Two stores with as many records and no change reported in between
+    /// (tests, each with its own container): each gets an index of its own
+    /// records, not the other's.
+    @Test func sharedSearchIndexBelongsToItsStore() throws {
+        func store(_ artist: String) throws -> (ModelContainer, RecordCopy) {
+            let container = try LibraryStorage.makeContainer(inMemory: true)
+            let copy = try PositionService(context: container.mainContext).insert(release: Release(artist: artist, title: "X"), shelf: nil)
+            return (container, copy)
+        }
+        let (moby, mobyCopy) = try store("Moby")
+        let (air, airCopy) = try store("Air")
+        LibraryChanges.shared.libraryDidChange()
+        let first = LibrarySearchIndexes.shared.collection(try moby.mainContext.fetch(FetchDescriptor<RecordCopy>()))
+        #expect(first.matches(mobyCopy.id, ["moby"]))
+        let second = LibrarySearchIndexes.shared.collection(try air.mainContext.fetch(FetchDescriptor<RecordCopy>()))
+        #expect(second.matches(airCopy.id, ["air"]))
+        #expect(!second.matches(mobyCopy.id, ["moby"]))
+    }
     /// Kept ends give the same labels as computing everything afresh, also after moves.
     @Test func cachedShelfLabelsMatchFullComputation() throws {
         let container = try LibraryStorage.makeContainer(inMemory: true)

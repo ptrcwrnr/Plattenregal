@@ -88,6 +88,24 @@ extension AllTests {
             #expect(model.highlighted == ids[2])
         }
 
+        /// A list cut short by the screen scrolls to the match under the
+        /// arrow keys (`keyMoves`), never to the one under the pointer – that
+        /// would move the rows under it.
+        @Test func onlyTheArrowKeysScrollTheList() throws {
+            let (container, model, _) = try search(["Arrival", "Gold", "Voulez-Vous"])
+            defer { _ = container }
+            model.text = "abba"
+            try #require(model.matches.count == 3)
+            model.hover(model.matches[2])
+            #expect(model.keyMoves == 0)
+            model.move(-1)
+            model.move(1)
+            #expect(model.keyMoves == 2)
+            // At the end of the list too: the match stays, it is scrolled to.
+            model.move(1)
+            #expect(model.keyMoves == 3 && model.highlighted == model.matches[2].id)
+        }
+
         @Test func aHoldEndsWhenTheMatchIsGoneOrTheSearchStartsAgain() throws {
             let (container, model, _) = try search(["Arrival", "Gold"])
             defer { _ = container }

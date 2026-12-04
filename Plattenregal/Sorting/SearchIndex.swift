@@ -57,8 +57,23 @@ final class LibrarySearchIndexes {
     /// One per index: a wantlist rebuild must not throw away the collection's
     /// index (about 1,700 records with their tracklists folded anew).
     private var generations: [Kind: Int] = [:]
-    private var collection: (key: Key, index: SearchIndex<UUID>)?
-    private var wantlist: (key: Key, index: SearchIndex<PersistentIdentifier>)?
+    private var collection: (key: Key, store: Store, index: SearchIndex<UUID>)?
+    private var wantlist: (key: Key, store: Store, index: SearchIndex<PersistentIdentifier>)?
+
+    /// The database an index was built from. The counters above are the
+    /// same for two stores with as many records (tests, each with its own
+    /// container): an index of the other one would miss records. Held
+    /// weakly – a container gone is never mistaken for a new one at the
+    /// same address.
+    private struct Store {
+        weak var container: ModelContainer?
+        init(_ model: (any PersistentModel)?) { container = model?.modelContext?.container }
+        func matches(_ model: (any PersistentModel)?) -> Bool {
+            // Nothing to search: any index finds nothing in it.
+            guard let model else { return true }
+            return container != nil && container === model.modelContext?.container
+        }
+    }
 
     /// A page rebuilt from changed data: its next search builds afresh.
     func invalidate(_ kind: Kind) { generations[kind, default: 0] += 1 }
@@ -71,18 +86,18 @@ final class LibrarySearchIndexes {
     /// `copies`: every record, only read when the index has to be built.
     func collection(_ copies: [RecordCopy]) -> SearchIndex<UUID> {
         let key = key(.collection, count: copies.count)
-        if let collection, collection.key == key { return collection.index }
+        if let collection, collection.key == key, collection.store.matches(copies.first) { return collection.index }
         let index = SearchIndex(copies, id: \.id, text: SortingService.searchText)
-        collection = (key, index)
+        collection = (key, Store(copies.first), index)
         return index
     }
 
     /// `entries`: every wantlist entry.
     func wantlist(_ entries: [WantlistEntry]) -> SearchIndex<PersistentIdentifier> {
         let key = key(.wantlist, count: entries.count)
-        if let wantlist, wantlist.key == key { return wantlist.index }
+        if let wantlist, wantlist.key == key, wantlist.store.matches(entries.first) { return wantlist.index }
         let index = SearchIndex(entries, id: \.persistentModelID, text: WantlistPresentation.searchText)
-        wantlist = (key, index)
+        wantlist = (key, Store(entries.first), index)
         return index
     }
 }

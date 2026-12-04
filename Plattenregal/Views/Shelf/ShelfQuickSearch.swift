@@ -24,6 +24,9 @@ import SwiftUI
     /// Bumped once the panel is on screen: the field takes the cursor then
     /// (a focus set while the panel is hidden doesn't stick).
     private(set) var focusRequests = 0
+    /// Bumped by the arrow keys: a list cut short by the screen scrolls the
+    /// highlighted match into view then – not when the pointer picks one.
+    private(set) var keyMoves = 0
 
     @ObservationIgnored private let context: ModelContext
     @ObservationIgnored private let labelsCache = ShelfLabelsCache()
@@ -33,7 +36,8 @@ import SwiftUI
     /// The place last worked out, for this record in this data state: the
     /// view asks on every redraw (the pointer moving over the list), and
     /// for a record without a shelf it walks every placed record.
-    @ObservationIgnored private var placeCache: (key: [AnyHashable], place: QuickSearchPlace?)?    /// Records per compartment for "Pos. x von y", in the data state they
+    @ObservationIgnored private var placeCache: (key: [AnyHashable], place: QuickSearchPlace?)?
+    /// Records per compartment for "Pos. x von y", in the data state they
     /// were counted in: every row and the rack ask on every redraw (the
     /// pointer, the arrow keys, each keystroke), and counting reads every
     /// record of the compartment.
@@ -75,6 +79,7 @@ import SwiftUI
         let current = matches.firstIndex { $0.id == highlightedCopy?.id } ?? 0
         highlighted = matches[min(max(current + offset, 0), matches.count - 1)].id
         if pinned != nil { pinned = highlighted }
+        keyMoves += 1
     }
 
     /// The pointer over a row picks it, like the arrow keys – unless a
@@ -98,8 +103,8 @@ import SwiftUI
 
     /// The records changed while the panel is open (a sync, a record
     /// sorted in or deleted): the matches are found again, so none points
-    /// at a deleted record – reading one crashes. The index keeps itself
-    /// up to date (`indexState`); places aren't part of it.
+    /// at a deleted record – reading one crashes. The shared index keeps
+    /// itself up to date (`LibrarySearchIndexes`); places aren't part of it.
     func refresh() {
         search()
     }
@@ -383,7 +388,7 @@ struct QuickSearchPlace {
                     return
                 }
                 if key == "dumpwindows" {
-                    AppLog.info("Prüfung", "Prozess \(ProcessInfo.processInfo.processIdentifier) Symbol \(statusItem != nil), Kürzel registriert \(hotKey?.isRegistered == true), abgelehnt \(hotKeyRefused), Tooltip „\(statusItem?.button?.toolTip ?? "–")“, Hintergrund \(AppLifecycle.shared.isInBackground), Dock \(NSApp.activationPolicy() == .regular), aktiv \(NSApp.isActive), Suche offen \(isOpen), Suchtext „\(model?.text ?? "–")“, Treffer \(model?.matches.count ?? 0)")
+                    AppLog.info("Prüfung", "Prozess \(ProcessInfo.processInfo.processIdentifier) Symbol \(statusItem != nil), Kürzel registriert \(hotKey?.isRegistered == true), abgelehnt \(hotKeyRefused), Tooltip „\(statusItem?.button?.toolTip ?? "–")“, Hintergrund \(AppLifecycle.shared.isInBackground), Dock \(NSApp.activationPolicy() == .regular), aktiv \(NSApp.isActive), Suche offen \(isOpen), Suchtext „\(model?.text ?? "–")“, Treffer \(model?.matches.count ?? 0), Panelhöhe \(Int(panel?.frame.height ?? 0)) pt")
                     for window in NSApp.windows {
                         AppLog.info("Prüfung", "Prozess \(ProcessInfo.processInfo.processIdentifier) Fenster \(window.identifier?.rawValue ?? "–") \(type(of: window)) sichtbar \(window.isVisible) im Dock \(window.isMiniaturized) main \(window.canBecomeMain)")
                     }
@@ -568,6 +573,17 @@ struct QuickSearchPlace {
         let room = QuickSearchPanel.shadowRoom
         let corner = Self.surfaceCorner(width: AppStyle.quickSearchWidth, screen: screen.frame, visible: screen.visibleFrame,
                                         position: AppPreferences.shared.quickSearchPosition)
+        // The panel's top stays put, it grows downward: a long list with a
+        // high rack below it is cut short there, see `ShelfQuickSearchView`.
+        var available = corner.y - screen.visibleFrame.minY - AppStyle.tightSpacing
+        #if DEBUG
+        // --preview-quicksearch-room=400: as on a small screen.
+        if let raw = ProcessInfo.processInfo.arguments.first(where: { $0.hasPrefix("--preview-quicksearch-room=") }),
+           let room = Double(raw.dropFirst("--preview-quicksearch-room=".count)) {
+            available = min(available, room)
+        }
+        #endif
+        if presence.room != available { presence.room = available }
         // The shadow room around the surface is transparent.
         let top = corner.y + room
         panel.setFrame(NSRect(x: corner.x - room, y: top - height, width: AppStyle.quickSearchWidth + 2 * room, height: height),
@@ -625,6 +641,10 @@ final class QuickSearchPanel: NSPanel {
 /// `ShelfQuickSearchView`.
 @Observable final class QuickSearchPresence {
     var shown = false
+    /// The most the surface may be high on its screen: from its top edge
+    /// below the menu bar down to the same gap above the Dock or the
+    /// screen's edge. Set by `ShelfQuickSearch.position`.
+    var room = CGFloat.infinity
 }
 
 /// Search field, the matches, and the rack with the place of the
@@ -640,6 +660,13 @@ struct ShelfQuickSearchView: View {
     /// The panel follows the content's height.
     let resize: (CGFloat) -> Void
     @FocusState private var focused: Bool
+    /// The list's own height and those of the parts around it: what the
+    /// list may take follows from them and `presence.room` (`listRoom`).
+    /// None of them depends on how much of the list is shown, so cutting it
+    /// short can't change what it is cut to.
+    @State private var listHeight: CGFloat = 0
+    @State private var headerHeight: CGFloat = 0
+    @State private var rackHeight: CGFloat = 0
     @AppStorage(DisplaySettings.missingListKey) private var missingEnabled = true
     @Environment(\.modelContext) private var context
 
@@ -651,16 +678,24 @@ struct ShelfQuickSearchView: View {
     var body: some View {
         // Once per redraw, not per row.
         let highlighted = model.highlightedCopy
+        let searching = !SearchIndex<UUID>.words(model.text).isEmpty
         VStack(alignment: .leading, spacing: 0) {
-            field
-            if !SearchIndex<UUID>.words(model.text).isEmpty {
-                Divider()
+            VStack(alignment: .leading, spacing: 0) {
+                field
+                if searching { Divider() }
+            }
+            .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { headerHeight = $0 }
+            if searching {
                 results(highlighted: highlighted?.id)
                 if let copy = highlighted, let place = model.place(of: copy) {
-                    Divider()
-                    QuickSearchRack(place: place, labels: model.labels, showsCabinet: model.cabinetCount > 1,
-                                    recordCount: model.recordCount(in: place.shelf))
-                        .padding(AppStyle.cardPadding)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Divider()
+                        QuickSearchRack(place: place, labels: model.labels, showsCabinet: model.cabinetCount > 1,
+                                        recordCount: model.recordCount(in: place.shelf))
+                            .padding(AppStyle.cardPadding)
+                    }
+                    .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { rackHeight = $0 }
+                    .onDisappear { rackHeight = 0 }
                 }
             }
         }
@@ -722,7 +757,7 @@ struct ShelfQuickSearchView: View {
                 .padding(.vertical, AppStyle.rowSpacing)
                 .frame(maxWidth: .infinity, alignment: .leading)
         } else {
-            VStack(alignment: .leading, spacing: 0) {
+            let list = VStack(alignment: .leading, spacing: 0) {
                 ForEach(placed) { row($0, placeable: false, missing: missing, highlighted: highlighted, pinned: pinned) }
                 if !unplaced.isEmpty {
                     ShelfSearchUnplacedTitle(first: placed.isEmpty)
@@ -731,7 +766,30 @@ struct ShelfQuickSearchView: View {
                 if model.results.hidden > 0 { ShelfSearchMoreNote(hidden: model.results.hidden) }
             }
             .padding(AppStyle.itemSpacing)
+            .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { listHeight = $0 }
+            let room = listRoom
+            // Taller than the screen leaves (a high rack below many matches
+            // on a small or scaled screen): the list scrolls, so the rack
+            // stays on screen.
+            if listHeight > room {
+                ScrollViewReader { proxy in
+                    ScrollView { list }
+                        .frame(height: room)
+                        .onChange(of: model.keyMoves) {
+                            guard let id = model.highlightedCopy?.id else { return }
+                            withAnimation(AppStyle.quickAnimation) { proxy.scrollTo(id) }
+                        }
+                }
+            } else {
+                list
+            }
         }
+    }
+
+    /// What the list may take: the surface's room on its screen less field
+    /// and rack – but always two rows.
+    private var listRoom: CGFloat {
+        max(presence.room - headerHeight - rackHeight, 2 * AssignmentRowMetrics.height)
     }
 
     private func row(_ copy: RecordCopy, placeable: Bool, missing: Set<UUID>, highlighted: UUID?, pinned: UUID?) -> some View {
@@ -742,6 +800,8 @@ struct ShelfQuickSearchView: View {
                             shelfCount: copy.shelf.map(model.recordCount(in:)))
         }
         .buttonStyle(.plain)
+        // For scrolling a list cut short to the match under the arrow keys.
+        .id(copy.id)
         // The pointer picks the match the rack shows, like the arrow keys –
         // unless a click holds one.
         .onHover { if $0 { model.hover(copy) } }
