@@ -12,9 +12,9 @@ struct AssignmentCard<Trailing: View>: View {
 
     var body: some View {
         HStack(spacing: AppStyle.rowSpacing) {
+            // Leading the card next to its headline, like a status line.
             Image(systemName: systemImage)
-                .resizable()
-                .frame(width: 24, height: 24)
+                .font(AppStyle.statusSymbol)
                 .foregroundStyle(AppStyle.accent)
                 .frame(width: Self.coverSize)
             VStack(alignment: .leading, spacing: AppStyle.hairSpacing) {

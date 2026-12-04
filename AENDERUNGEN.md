@@ -1,3 +1,9 @@
+# Symbol der Einsortier-Karte auf der Symbolstufe · 04.12.2026
+
+- **Einheitliche Symbolgröße:** Das Symbol der Karte über „Platte hinzufügen“ und dem Verlauf (`AssignmentCard`) war als Bild fest auf 24 × 24 pt gezogen und lag damit zwischen den Symbolstufen. Jetzt nimmt es `AppStyle.statusSymbol` (22 pt), wie andere allein stehende Symbole neben einer Überschrift. Der Hinweis aus Durchlauf 3 der Gesamtprüfung ist damit erledigt.
+- **Live geprüft in der Demo** (`--preview-add`, `--preview-history`; die echte App lief nicht, Demos nur über ihre PID beendet): Das Symbol steht mittig über der Cover-Spalte, auf der Höhe von Titel und Hinweis. Die Karte ist nicht höher geworden.
+- **Geprüft:** Build ohne Warnungen, alle 352 Tests bestanden.
+
 # Gesamtprüfung, Durchlauf 3: Optimierungen und Design-Einheit · 04.12.2026
 
 - **Popover-Breiten zentral:** Die kleinen Popover setzten ihre Breite als freie Zahl in der Ansicht – 280 (Name eines gesperrten Fachs oder Regals), 320 zweimal (Hinweis eines Abgleichs, Position im Fach), 400 (Platte mit Tracklist), 800 (große Plattenkarte aus der Statistik), dazu 220 als Höhe der Tracklist. Jetzt stehen sie als Stufen nach Inhalt in `AppStyle` (`narrowPopoverWidth`, `popoverWidth`, `recordPopoverWidth`, `recordPanelWidth`, `tracklistMaxHeight`). Die Werte sind gleich geblieben, das Aussehen ändert sich nicht.

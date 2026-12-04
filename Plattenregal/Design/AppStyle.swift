@@ -312,7 +312,8 @@ enum AppStyle {
     /// compartment, "Bei Discogs öffnen", the steppers).
     static let buttonSymbol = Font.system(size: 11, weight: .semibold)
     /// Leading a status line or a list step next to a headline ("Alles in
-    /// Ordnung", "Alles umgestellt", a ticked-off step).
+    /// Ordnung", "Alles umgestellt", a ticked-off step), and the card over
+    /// "Platte hinzufügen" and the "Verlauf" (`AssignmentCard`).
     static let statusSymbol = Font.system(size: 22)
     /// Leading a card next to a page title (where a record stands).
     static let cardSymbol = Font.system(size: 30)
