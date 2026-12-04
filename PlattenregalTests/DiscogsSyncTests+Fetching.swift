@@ -104,6 +104,36 @@ extension AllTests.DiscogsSyncTests {
         #expect(lists[404] == [])
         #expect(lists[403] == nil)
     }
+    /// Tracklists loaded while Discogs' headings still counted as tracks are
+    /// loaded once more; one loaded since isn't asked again, even when an
+    /// entry without position and length remains.
+    @Test func tracklistsWithHeadingsAreLoadedOnceMore() async throws {
+        let c = try LibraryStorage.makeContainer(inMemory: true)
+        try merge(c, collection: [entry(1, release: 200), entry(2, release: 404)])
+        let context = ModelContext(c)
+        let releases = Dictionary(uniqueKeysWithValues: try context.fetch(FetchDescriptor<Release>()).map { ($0.discogsID, $0) })
+        let headings = [Track(position: "", title: "Logo Side", duration: ""), Track(position: "A", title: "Mix", duration: "7:12")]
+        let before = DiscogsReleaseDTO.tracklistHeadingsDropped.addingTimeInterval(-86_400)
+        let since = Date.now
+        try #require(releases[200]).tracks = headings
+        try #require(releases[200]).detailsFetchedAt = before
+        try #require(releases[404]).tracks = headings
+        try #require(releases[404]).detailsFetchedAt = since
+        // Both have their videos: only the headings can make them due.
+        for id in [200, 404] { context.insert(ReleaseVideoList(discogsID: id, videos: [])) }
+        try context.save()
+
+        let sync = DiscogsSyncService(api: .stubbed(TracklistStatusProtocol.self))
+        #expect(await sync.loadTracklists(container: c, quiet: true))
+        let fresh = Dictionary(uniqueKeysWithValues: try ModelContext(c).fetch(FetchDescriptor<Release>()).map { ($0.discogsID, $0) })
+        #expect(fresh[200]?.tracks.map(\.title) == ["Intro"])
+        // Loaded since: not asked (a request would have stamped it anew).
+        #expect(fresh[404]?.tracks.map(\.title) == ["Logo Side", "Mix"])
+        #expect(fresh[404]?.detailsFetchedAt == since)
+        // Nothing left to do.
+        #expect(await sync.loadTracklists(container: c, quiet: true) == false)
+    }
+
     /// A refused release (403) may be about that release – but several in a
     /// row mean the token or an outage: the download stops instead of asking
     /// every remaining release, and leaves them for next time.

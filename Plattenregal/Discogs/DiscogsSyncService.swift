@@ -183,7 +183,9 @@ import Observation
     // release is asked once (even if Discogs has no tracklist) and refreshed
     // after `tracklistRefreshAge`, at most `tracklistRefreshesPerRun` per run.
     // The same request brings the release's videos (`ReleaseVideoList`); a
-    // release with details but no video list yet is asked once more.
+    // release with details but no video list yet is asked once more, and so
+    // is one loaded while Discogs' headings still counted as tracks
+    // (`DiscogsReleaseDTO.mayHoldHeadings`).
 
     nonisolated static let tracklistRefreshAge: TimeInterval = 180 * 86400
     nonisolated static let tracklistRefreshesPerRun = 100
@@ -390,7 +392,7 @@ import Observation
         for list in videoLists where !releaseIDs.contains(list.discogsID) { context.delete(list) }
         let now = Date()
         var seen = Set<PersistentIdentifier>()
-        var missing: [Release] = [], withoutVideos: [Release] = [], stale: [Release] = []
+        var missing: [Release] = [], withoutVideos: [Release] = [], withHeadings: [Release] = [], stale: [Release] = []
         // Collection first, then the wantlist (its tracks make search find wanted records too).
         for release in copies.filter(\.discogsActive).compactMap(\.release) + wants.compactMap(\.release)
         where seen.insert(release.persistentModelID).inserted {
@@ -409,11 +411,15 @@ import Observation
                 withoutVideos.append(release)
             } else if let fetched = release.detailsFetchedAt, now.timeIntervalSince(fetched) > tracklistRefreshAge {
                 stale.append(release)
+            } else if let fetched = release.detailsFetchedAt, fetched < DiscogsReleaseDTO.tracklistHeadingsDropped,
+                      DiscogsReleaseDTO.mayHoldHeadings(release.tracks) {
+                // Loaded with Discogs' headings as tracks: once more, without them.
+                withHeadings.append(release)
             }
         }
         if context.hasChanges { try? context.save() }
         stale.sort { ($0.detailsFetchedAt ?? now) < ($1.detailsFetchedAt ?? now) }
-        return (missing + withoutVideos + stale.prefix(tracklistRefreshesPerRun)).map(\.persistentModelID)
+        return (missing + withoutVideos + withHeadings + stale.prefix(tracklistRefreshesPerRun)).map(\.persistentModelID)
     }
 
     /// Off the main actor; cancelling the sync cancels the merge with it.

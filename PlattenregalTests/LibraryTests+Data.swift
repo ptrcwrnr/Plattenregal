@@ -34,6 +34,32 @@ extension AllTests.LibraryTests {
         try JSONDecoder().decode(DiscogsReleaseDTO.self, from: Data(#"{"id":1}"#.utf8)).applyDetails(to: minimal)
         #expect(minimal.tracks.isEmpty && minimal.country.isEmpty && minimal.detailsFetchedAt != nil)
     }
+    /// Discogs puts headings between the tracks ("Logo Side", "Disc 1") and
+    /// lists the parts of an index track below it. A heading is no track:
+    /// it showed up in the popover as one (searching YouTube for it), in
+    /// searches and in the export. An index track keeps its parts.
+    @Test func releaseDetailsLeaveOutHeadingsAndKeepIndexParts() throws {
+        let data = Data(#"""
+            {"id":7,"tracklist":[
+              {"position":"","type_":"heading","title":"Logo Side","duration":""},
+              {"position":"A","type_":"track","title":"Original Mix","duration":"7:12"},
+              {"position":"","type_":"heading","title":"This Side","duration":""},
+              {"position":"B","type_":"index","title":"Suite","duration":"","sub_tracks":[
+                {"position":"B.a","type_":"track","title":"Part One","duration":"3:00"},
+                {"position":"B.b","type_":"track","title":"Part Two","duration":"4:00"}]},
+              {"position":"C","title":"Without Type","duration":"1:00"}]}
+            """#.utf8)
+        let release = Release(artist: "Artist", title: "Single")
+        try JSONDecoder().decode(DiscogsReleaseDTO.self, from: data).applyDetails(to: release)
+        #expect(release.tracks.map(\.title) == ["Original Mix", "Suite", "Part One", "Part Two", "Without Type"])
+        #expect(release.tracks.map(\.position) == ["A", "B", "B.a", "B.b", "C"])
+        // What a tracklist loaded before looked like: headings between the tracks.
+        let old = [Track(position: "", title: "Logo Side", duration: ""), Track(position: "A", title: "Mix", duration: "7:12")]
+        #expect(DiscogsReleaseDTO.mayHoldHeadings(old))
+        #expect(!DiscogsReleaseDTO.mayHoldHeadings(release.tracks.filter { !$0.position.isEmpty }))
+        // Tracks without any position (some CDs, digital releases) are no headings.
+        #expect(!DiscogsReleaseDTO.mayHoldHeadings([Track(position: "", title: "One", duration: ""), Track(position: "", title: "Two", duration: "")]))
+    }
     @Test func artistLineFollowsDiscogsJoins() {
         typealias A = DiscogsBasicInformation.Artist
         func line(_ artists: [A]) -> String { DiscogsBasicInformation.artistLine(artists) }

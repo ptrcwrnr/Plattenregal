@@ -4,7 +4,17 @@ import Foundation
 /// basic information lacks is read from it – tracklist, country and videos;
 /// everything else comes with the sync (`DiscogsBasicInformation`).
 nonisolated struct DiscogsReleaseDTO: Decodable, Sendable {
-    struct TrackDTO: Decodable, Sendable { let position: String?; let title: String; let duration: String? }
+    /// One entry of Discogs' tracklist. `type_` tells a track from a heading
+    /// between tracks ("Logo Side", "Disc 1", "The Remixes") and from an
+    /// index track, which lists its parts in `sub_tracks`. Missing in older
+    /// answers: then it is a track.
+    struct TrackDTO: Decodable, Sendable {
+        let position: String?
+        let title: String
+        let duration: String?
+        let type_: String?
+        let sub_tracks: [TrackDTO]?
+    }
     struct VideoDTO: Decodable, Sendable { let uri: String?; let title: String? }
     let id: Int
     let country: String?
@@ -28,8 +38,32 @@ nonisolated struct DiscogsReleaseDTO: Decodable, Sendable {
     /// Leaves everything else (and `basicInformation`) untouched, so the next
     /// collection sync doesn't see the release as changed.
     func applyDetails(to release: Release) {
-        release.tracks = (tracklist ?? []).map { Track(position: $0.position ?? "", title: $0.title, duration: $0.duration ?? "") }
+        release.tracks = Self.tracks(tracklist ?? [])
         release.country = country ?? ""
         release.detailsFetchedAt = .now
+    }
+
+    /// The playable tracks, as Discogs lists them: headings are left out –
+    /// they named no track but showed up as one in the popover (a YouTube
+    /// search for "Artist Logo Side"), in searches and in the export. An
+    /// index track stays, followed by its parts, as on Discogs' own page.
+    static func tracks(_ entries: [TrackDTO]) -> [Track] {
+        entries.flatMap { entry -> [Track] in
+            if entry.type_ == "heading" { return [] }
+            let track = Track(position: entry.position ?? "", title: entry.title, duration: entry.duration ?? "")
+            return [track] + tracks(entry.sub_tracks ?? [])
+        }
+    }
+
+    /// Tracklists loaded before headings were left out
+    /// (`tracklistHeadingsDropped`) are loaded once more when they look like
+    /// they hold one: an entry without position and length beside entries
+    /// with a position. Loaded again, they are dated after that day and
+    /// never asked twice – even if a real track has neither.
+    nonisolated static let tracklistHeadingsDropped = Date(timeIntervalSince1970: 1_796_342_400) // 04.12.2026, 00:00 UTC
+
+    static func mayHoldHeadings(_ tracks: [Track]) -> Bool {
+        tracks.contains { $0.position.isEmpty && $0.duration.isEmpty }
+            && tracks.contains { !$0.position.isEmpty }
     }
 }
