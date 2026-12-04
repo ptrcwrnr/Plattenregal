@@ -1,3 +1,12 @@
+# Version 1.0.6 und Release vorbereitet · 04.12.2026
+
+- **Version** 1.0.6 (Build 102033, vorher 1.0.5 / 102032) in allen Build-Einstellungen. 1.0.5 war nie veröffentlicht. Ihr Eintrag in „Was ist neu“ (`Changelog`) ist deshalb in 1.0.6 aufgegangen, damit „Über Plattenregal“ keine Version nennt, die niemand bekommen hat. Die drei Zeilen von 1.0.5 bleiben, fünf neue decken die Änderungen seit dem 21.11. ab: Tracklist ohne Zwischenüberschriften und aktueller Regalplatz, Jahr in der Wantlist-Suche und Track unter dem Cover, Menüleisten-Suche auf kleinen Bildschirmen, Leistung, Korrekturen (Start bei der Anmeldung, Export im Hintergrund, Zurücksetzen während einer Synchronisierung, Platzkarte am Fachende). Acht Zeilen, deutsch und englisch (String-Katalog).
+- **Handbuch-PDFs** neu erzeugt (Version 1.0.6; die Quellen beschrieben schon den Umschalter mit Symbolen vom 03.12.).
+- **DMG** `dist/Plattenregal-1.0.6.dmg` (`Scripts/make-dmg.sh`, Release nach `clean`), 14 917 131 Bytes, SHA-256 `92b93d39…02727f8d`. Vorher wurde `dist/Plattenregal-1.0.5.dmg` mit dem heutigen Stand neu gebaut (ersetzt die vom 21.11.). Sie ist durch 1.0.6 überholt.
+- **Hinweise zur Version** in `dist/Hinweise-1.0.6.md`, aufgebaut wie bei 1.0.4 („Neu in 1.0.6“, `---`, „New in 1.0.6“). Dazu der Hinweis auf den neuen Ort der App-Symbole und auf das einmalige Nachladen von Tracklisten.
+- **Geprüft:** Build ohne Warnungen, alle 352 Tests bestanden (darunter: neuester Changelog-Eintrag = Version der App). DMG: `hdiutil verify` gültig; App 1.0.6 (102033), ab macOS 27.0, nur arm64, `codesign --verify --deep --strict` ohne Befund, Widget und Dock-Plugin dabei, Handbücher identisch mit dem Repository, keine Vorschau-Schalter im Release, neue englische Zeilen im Bundle.
+- **Noch nicht getan:** nicht gepusht, kein Tag, kein GitHub-Release, Webseite weiter auf 1.0.4. Nicht notarisiert.
+
 # Symbol der Einsortier-Karte auf der Symbolstufe · 04.12.2026
 
 - **Einheitliche Symbolgröße:** Das Symbol der Karte über „Platte hinzufügen“ und dem Verlauf (`AssignmentCard`) war als Bild fest auf 24 × 24 pt gezogen und lag damit zwischen den Symbolstufen. Jetzt nimmt es `AppStyle.statusSymbol` (22 pt), wie andere allein stehende Symbole neben einer Überschrift. Der Hinweis aus Durchlauf 3 der Gesamtprüfung ist damit erledigt.

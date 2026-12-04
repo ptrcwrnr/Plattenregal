@@ -430,6 +430,16 @@
         }
       }
     },
+    "Fenster: die Suche in der Menüleiste bleibt auch auf kleinen Bildschirmen ganz sichtbar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Window: the menu bar search stays fully visible on small screens too."
+          }
+        }
+      }
+    },
     "Flower Power" : {
       "localizations" : {
         "en" : {
@@ -506,6 +516,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Click: add to the end of the compartment. Right-click: more actions."
+          }
+        }
+      }
+    },
+    "Listen: die Suche in der Wantlist findet auch das Jahr, eine Suche nach Interpret und Track zeigt den Track unter dem Cover." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lists: the wantlist search finds the year too, a search for artist and track shows the track under the cover."
+          }
+        }
+      }
+    },
+    "Leistung: schnelleres Sortieren der Collection, die Suche in der Menüleiste braucht nur halb so viel Speicher." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Performance: faster sorting of the collection, the menu bar search needs only half the memory."
+          }
+        }
+      }
+    },
+    "Korrekturen: Start bei der Anmeldung, automatischer Export im Hintergrund, Zurücksetzen während einer Synchronisierung, Platzkarte am Fachende." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixes: launch at login, automatic export in the background, resetting during a sync, place card at the end of a compartment."
           }
         }
       }
@@ -636,6 +676,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Records, locations, wantlist and statistics history. It can only be deleted under “Reset”."
+          }
+        }
+      }
+    },
+    "Plattenkarte: Zwischenüberschriften der Tracklist erscheinen nicht mehr als Tracks, der Regalplatz bleibt stets aktuell." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record card: headings in the tracklist no longer show up as tracks, the shelf place always stays up to date."
           }
         }
       }
