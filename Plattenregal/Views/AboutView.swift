@@ -89,15 +89,11 @@ enum Changelog {
     /// „Korrekturen“ last; no „jetzt“, no „vorher“, nothing technical.
     static var entries: [Entry] {
         [
-            Entry(version: "1.0.6", date: day(2026, 12, 4), changes: [
-                String(localized: "Einsortieren: Fächer auch in eigener Reihenfolge füllen – mit der nummerierten Liste in der Fachkarte kommt jede Platte ans Ende."),
-                String(localized: "Einsortieren: ist nichts mehr einzusortieren, steht nur noch der Hinweis mittig im Fenster."),
+            Entry(version: "1.0.5", date: day(2026, 12, 4), changes: [
+                String(localized: "Einsortieren: Fächer auch in eigener Reihenfolge füllen."),
                 String(localized: "Einstellungen: neuer Bereich „Experimentell“ mit den App-Symbolen."),
-                String(localized: "Plattenkarte: Zwischenüberschriften der Tracklist erscheinen nicht mehr als Tracks, der Regalplatz bleibt stets aktuell."),
-                String(localized: "Listen: die Suche in der Wantlist findet auch das Jahr, eine Suche nach Interpret und Track zeigt den Track unter dem Cover."),
-                String(localized: "Fenster: die Suche in der Menüleiste bleibt auch auf kleinen Bildschirmen ganz sichtbar."),
-                String(localized: "Leistung: schnelleres Sortieren der Collection, die Suche in der Menüleiste braucht nur halb so viel Speicher."),
-                String(localized: "Korrekturen: Start bei der Anmeldung, automatischer Export im Hintergrund, Zurücksetzen während einer Synchronisierung, Platzkarte am Fachende."),
+                String(localized: "Plattenkarte: Tracklisten ohne Zwischenüberschriften."),
+                String(localized: "Korrekturen: viele kleine Verbesserungen bei Suche, Einsortieren und Hintergrundbetrieb."),
             ]),
             Entry(version: "1.0.4", date: day(2026, 11, 9), changes: [
                 String(localized: "Design: neues Design „Vinyl“ in kühlem Graphit, immer dunkel; dazu 18 App-Symbole fürs Dock (experimentell)."),

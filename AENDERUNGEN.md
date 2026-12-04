@@ -1,3 +1,11 @@
+# Zurück auf 1.0.5, „Was ist neu“ kurz, Release Notes darunter · 04.12.2026
+
+- **Version** wieder 1.0.5: Auf GitHub ist 1.0.4 das neueste Release (`gh release list`), 1.0.5 wird jetzt veröffentlicht. Die Build-Nummer bleibt 102033, damit sich dieser Build von dem 1.0.5-Build vom 21.11. (102032) unterscheidet.
+- **„Was ist neu“ kurz und bündig** (`Changelog`, deutsch und englisch), vier Zeilen: eigene Reihenfolge beim Einsortieren, Bereich „Experimentell“, Tracklisten ohne Zwischenüberschriften, Korrekturen in einem Satz. Die Zeilen von 1.0.6 und die zwei langen von 1.0.5 sind aus dem String-Katalog entfernt.
+- **Hinweise zur Version** `dist/Hinweise-1.0.5.md`: oben „Neu in 1.0.5“ mit denselben vier Punkten (nur die zeigt das Update-Fenster), darunter „Verbesserungen und Korrekturen“ mit acht Punkten als übliche Release Notes, jeweils auch auf Englisch. `dist/Plattenregal-1.0.6.dmg` und `dist/Hinweise-1.0.6.md` sind beiseitegelegt (temporärer Ordner, nicht im Repository).
+- **DMG** `dist/Plattenregal-1.0.5.dmg` neu (Release nach `clean`, Handbücher mit 1.0.5 neu erzeugt), 14 915 658 Bytes, SHA-256 `d69140b0…9b8e8688`.
+- **Geprüft:** Build ohne Warnungen, alle 352 Tests bestanden. DMG: `hdiutil verify` gültig; App 1.0.5 (102033), ab macOS 27.0, nur arm64, `codesign --verify --deep --strict` ohne Befund, Widget und Dock-Plugin dabei, Handbücher identisch mit dem Repository, keine Vorschau-Schalter, englische Zeilen im Bundle.
+
 # Version 1.0.6 und Release vorbereitet · 04.12.2026
 
 - **Version** 1.0.6 (Build 102033, vorher 1.0.5 / 102032) in allen Build-Einstellungen. 1.0.5 war nie veröffentlicht. Ihr Eintrag in „Was ist neu“ (`Changelog`) ist deshalb in 1.0.6 aufgegangen, damit „Über Plattenregal“ keine Version nennt, die niemand bekommen hat. Die drei Zeilen von 1.0.5 bleiben, fünf neue decken die Änderungen seit dem 21.11. ab: Tracklist ohne Zwischenüberschriften und aktueller Regalplatz, Jahr in der Wantlist-Suche und Track unter dem Cover, Menüleisten-Suche auf kleinen Bildschirmen, Leistung, Korrekturen (Start bei der Anmeldung, Export im Hintergrund, Zurücksetzen während einer Synchronisierung, Platzkarte am Fachende). Acht Zeilen, deutsch und englisch (String-Katalog).

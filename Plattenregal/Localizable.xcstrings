@@ -370,22 +370,12 @@
         }
       }
     },
-    "Einsortieren: Fächer auch in eigener Reihenfolge füllen – mit der nummerierten Liste in der Fachkarte kommt jede Platte ans Ende." : {
+    "Einsortieren: Fächer auch in eigener Reihenfolge füllen." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sorting in: fill compartments in your own order too – with the numbered list on the compartment card each record goes to the end."
-          }
-        }
-      }
-    },
-    "Einsortieren: ist nichts mehr einzusortieren, steht nur noch der Hinweis mittig im Fenster." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sorting in: with nothing left to sort in, only the note remains, centered in the window."
+            "value" : "Sorting in: fill compartments in your own order too."
           }
         }
       }
@@ -426,16 +416,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Experimental"
-          }
-        }
-      }
-    },
-    "Fenster: die Suche in der Menüleiste bleibt auch auf kleinen Bildschirmen ganz sichtbar." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Window: the menu bar search stays fully visible on small screens too."
           }
         }
       }
@@ -520,32 +500,12 @@
         }
       }
     },
-    "Listen: die Suche in der Wantlist findet auch das Jahr, eine Suche nach Interpret und Track zeigt den Track unter dem Cover." : {
+    "Korrekturen: viele kleine Verbesserungen bei Suche, Einsortieren und Hintergrundbetrieb." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lists: the wantlist search finds the year too, a search for artist and track shows the track under the cover."
-          }
-        }
-      }
-    },
-    "Leistung: schnelleres Sortieren der Collection, die Suche in der Menüleiste braucht nur halb so viel Speicher." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Performance: faster sorting of the collection, the menu bar search needs only half the memory."
-          }
-        }
-      }
-    },
-    "Korrekturen: Start bei der Anmeldung, automatischer Export im Hintergrund, Zurücksetzen während einer Synchronisierung, Platzkarte am Fachende." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fixes: launch at login, automatic export in the background, resetting during a sync, place card at the end of a compartment."
+            "value" : "Fixes: many small improvements to search, sorting in and running in the background."
           }
         }
       }
@@ -680,12 +640,12 @@
         }
       }
     },
-    "Plattenkarte: Zwischenüberschriften der Tracklist erscheinen nicht mehr als Tracks, der Regalplatz bleibt stets aktuell." : {
+    "Plattenkarte: Tracklisten ohne Zwischenüberschriften." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Record card: headings in the tracklist no longer show up as tracks, the shelf place always stays up to date."
+            "value" : "Record card: tracklists without headings."
           }
         }
       }
