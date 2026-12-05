@@ -334,6 +334,49 @@ extension AllTests {
             #expect(zombie.shelf?.id == rack.eket.id)
         }
 
+        @Test func toastOffersUndoOnlyWhileTheChangeStands() throws {
+            let rack = try rack()
+            let abba = try #require(PositionService.inShelfOrder(rack.kallax.copies).first)
+            let entry = try #require(try rack.positions.move(abba, to: rack.eket, position: 1))
+            let change = RecentShelfChange(copy: abba, shelf: rack.kallax, entry: entry, target: rack.eket)
+            #expect(change.canUndo(in: rack.context))
+            // Moved again within the compartment it went to (the slider): it
+            // still stands there, but the newer change has to go first.
+            try rack.positions.move(abba, to: rack.eket, position: 3)
+            #expect(abba.shelf?.id == rack.eket.id)
+            #expect(!change.canUndo(in: rack.context))
+            // That one undone, the move can be taken back again.
+            let newer = try #require(try ShelfHistory.entries(in: rack.context).first)
+            try rack.positions.undo(newer)
+            #expect(change.canUndo(in: rack.context))
+            try rack.positions.undo(entry)
+            #expect(!change.canUndo(in: rack.context))
+            #expect(abba.shelf?.id == rack.kallax.id && abba.positionInShelf == 1)
+        }
+
+        @Test func toastOffersNoUndoIntoALockedOrDeletedCompartment() throws {
+            let rack = try rack()
+            let cabinets = CabinetService(context: rack.context)
+            let spare = try cabinets.add(name: "Kiste", columns: 1, rows: 1).orderedShelves[0]
+            let zombie = try #require(PositionService.inShelfOrder(rack.eket.copies).last)
+            try rack.positions.move(zombie, to: spare, position: 1)
+            let abba = try #require(PositionService.inShelfOrder(rack.kallax.copies).first)
+            let entry = try #require(try rack.positions.move(abba, to: rack.eket, position: 1))
+            let change = RecentShelfChange(copy: abba, shelf: rack.kallax, entry: entry, target: rack.eket)
+            #expect(change.canUndo(in: rack.context))
+            // Taken out by "Aus Fach entfernen", Zombie Nation's own toast: its
+            // compartment locked meanwhile (possible once it is empty).
+            let out = try #require(try rack.positions.unplace(zombie))
+            let outChange = RecentShelfChange(copy: zombie, shelf: spare, entry: out, target: nil)
+            #expect(outChange.canUndo(in: rack.context))
+            try rack.positions.configure(spare, name: "Deko", isReserved: true)
+            #expect(!outChange.canUndo(in: rack.context))
+            // Its whole cabinet removed: the compartment is gone, no crash.
+            try cabinets.delete(try #require(spare.cabinet))
+            #expect(!outChange.canUndo(in: rack.context))
+            #expect(change.canUndo(in: rack.context))
+        }
+
         @Test func lockedOrKeptOutRecordsStayWhereTheyAre() throws {
             let rack = try rack()
             let abba = try #require(PositionService.inShelfOrder(rack.kallax.copies).first)

@@ -14,8 +14,6 @@ struct ShelfCopyQuickEditor: View {
     /// and the history entry to undo it with.
     let moved: (RecordCopy, Shelf, ShelfHistoryEntry) -> Void
     @Environment(\.modelContext) private var context
-    /// Put-away cabinets aren't on the shelf page, so not offered here either.
-    @Query(filter: #Predicate<Cabinet> { $0.isActive }, sort: \Cabinet.sortOrder) private var cabinets: [Cabinet]
     @State private var position = 1
     @State private var isSliding = false
     @State private var error: String?
@@ -24,24 +22,33 @@ struct ShelfCopyQuickEditor: View {
     /// The cabinet the small rack shows; `nil`: the record's.
     @State private var shownCabinetID: UUID?
 
-    /// The compartment picked, unless a reset or restore deleted it meanwhile
-    /// (reading it would crash).
+    /// The cabinets on the shelf page, in its order: put-away ones aren't
+    /// shown there, so not offered here either.
+    private var cabinets: [Cabinet] { LibraryRecords.of(context).cabinets.filter { Self.exists($0) && $0.isActive } }
+
+    private static func exists(_ model: some PersistentModel) -> Bool { !model.isDeleted && model.modelContext != nil }
+
+    /// The record's compartment – `nil` once the record or it is gone (a
+    /// reset or restore while the popover is open; the compartment's list
+    /// holds back its update until the popover closes, and reading a deleted
+    /// model crashes) or the record left the shelves.
+    private var ownShelf: Shelf? {
+        guard Self.exists(copy), let shelf = copy.shelf, Self.exists(shelf) else { return nil }
+        return shelf
+    }
+
+    /// The compartment picked, while it can still take the record: not
+    /// deleted, locked or put away meanwhile, and not the record's own.
     private var target: Shelf? {
-        guard let chosen, !chosen.isDeleted, chosen.modelContext != nil, chosen.id != copy.shelf?.id else { return nil }
+        guard let chosen, Self.exists(chosen), !chosen.isReserved, chosen.isInUse,
+              let own = ownShelf, chosen.id != own.id else { return nil }
         return chosen
     }
 
-    /// Where the slider places the record: the picked compartment or its own.
-    private var destination: Shelf? { target ?? copy.shelf }
-
-    /// Walks the compartment's records: `body` reads it once (it runs again
-    /// with every step of the slider), not in each of the places that show it.
-    /// The record itself never counts: in its own compartment it can go to
-    /// any place there is, in another one it is one more.
-    private func lastPosition(in shelf: Shelf?) -> Int {
-        guard let shelf else { return 1 }
-        return shelf.recordCount(excluding: copy.id) + 1
-    }
+    /// The last place the slider offers in `shelf`. The record itself never
+    /// counts: in its own compartment it can go to any place there is, in
+    /// another one it is one more. Walks the compartment's records.
+    private func lastPosition(in shelf: Shelf) -> Int { shelf.recordCount(excluding: copy.id) + 1 }
 
     /// Where a record starts out in another compartment: its alphabetical
     /// place there, which the slider then moves.
@@ -50,22 +57,29 @@ struct ShelfCopyQuickEditor: View {
     }
 
     var body: some View {
+        let own = ownShelf
         let target = target
-        let maxPosition = lastPosition(in: destination)
+        // Counted once per run of `body` (it runs with every step of the
+        // slider): the records standing in the compartment the slider is
+        // for – its own counts the record, another one doesn't yet.
+        let destination = target ?? own
+        let count = destination?.recordCount() ?? 0
+        let maxPosition = target != nil ? count + 1 : max(count, 1)
+        let release = Self.exists(copy) ? copy.release : nil
         VStack(alignment: .leading, spacing: AppStyle.rowSpacing) {
             HStack(spacing: AppStyle.rowSpacing) {
-                CoverView(url: copy.release?.shownCoverURL, size: 44)
+                CoverView(url: release?.shownCoverURL, size: 44)
                     .atelierRecordSleeve()
                 VStack(alignment: .leading, spacing: AppStyle.hairSpacing) {
-                    Text(copy.release?.displayArtist ?? "—")
+                    Text(release?.displayArtist ?? "—")
                         .font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                    Text(copy.release?.displayTitle ?? "—")
+                    Text(release?.displayTitle ?? "—")
                         .font(.headline).lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            rack(target: target)
+            if let own { rack(own: own, target: target, count: count) }
             Slider(value: Binding(
                 get: { Double(position) },
                 set: { value in
@@ -141,7 +155,7 @@ struct ShelfCopyQuickEditor: View {
         .frame(width: AppStyle.popoverWidth)
         .fixedSize(horizontal: false, vertical: true)
         .animation(AppStyle.quickAnimation, value: target?.id)
-        .onAppear { position = min(max(copy.positionInShelf, 1), lastPosition(in: copy.shelf)) }
+        .onAppear { if let own { position = min(max(copy.positionInShelf, 1), lastPosition(in: own)) } }
         // Closed in the middle of a drag: the place shown is kept. Otherwise
         // every step was saved already, and `position` may be older than
         // the record's place now (another record moved meanwhile) – saving
@@ -153,31 +167,34 @@ struct ShelfCopyQuickEditor: View {
 
     /// The cabinet in small, with a switch above it when there is more
     /// than one: its own compartment outlined, the one it goes to marked.
-    @ViewBuilder private func rack(target: Shelf?) -> some View {
-        if let shelf = copy.shelf, let own = shelf.cabinet {
-            let shown = cabinets.first { $0.id == (shownCabinetID ?? own.id) } ?? own
+    /// `count`: the records in the compartment the slider is for.
+    @ViewBuilder private func rack(own shelf: Shelf, target: Shelf?, count: Int) -> some View {
+        // Without a cabinet (only before the first one is set up) there is
+        // no rack to show; the slider works as before.
+        if let ownCabinet = shelf.cabinet, Self.exists(ownCabinet) {
+            let cabinets = cabinets
+            let shown = cabinets.first { $0.id == (shownCabinetID ?? ownCabinet.id) } ?? ownCabinet
             let destination = target ?? shelf
             VStack(alignment: .leading, spacing: AppStyle.itemSpacing) {
-                if cabinets.count > 1 { cabinetSwitch(shown: shown) }
+                if cabinets.count > 1 { cabinetSwitch(cabinets, shown: shown) }
                 ShelfPlaceRack(
                     caption: target == nil ? String(localized: "Steht in") : String(localized: "Kommt in"),
                     location: ShelfPlaceRack.location(of: destination, position: position, joining: target != nil,
-                                                      count: destination.recordCount(), labels: labels,
-                                                      showsCabinet: cabinets.count > 1),
+                                                      count: count, labels: labels, showsCabinet: cabinets.count > 1),
                     cabinet: shown,
                     labels: labels,
                     marked: destination.id,
                     origin: target == nil ? nil : shelf.id,
                     choose: choose
                 )
+                .help(String(localized: "Klicke auf ein Fach, um die Platte dorthin zu verschieben."))
             }
-            .help(String(localized: "Klicke auf ein Fach, um die Platte dorthin zu verschieben."))
         }
     }
 
     /// Like the cabinet tabs on the shelf page; a menu when the names
     /// don't fit side by side.
-    private func cabinetSwitch(shown: Cabinet) -> some View {
+    private func cabinetSwitch(_ cabinets: [Cabinet], shown: Cabinet) -> some View {
         let selection = Binding(get: { shown.id }, set: { shownCabinetID = $0 })
         return ViewThatFits(in: .horizontal) {
             GlassSegmentedPicker(selection: selection, options: cabinets.map(\.id), small: true, separators: true) { id in
@@ -193,7 +210,7 @@ struct ShelfCopyQuickEditor: View {
     /// A click on a compartment: its own takes back a choice, another one is
     /// chosen with the record's alphabetical place there.
     private func choose(_ shelf: Shelf) {
-        guard !copy.isDeleted, copy.modelContext != nil, let own = copy.shelf else { return }
+        guard let own = ownShelf, Self.exists(shelf), !shelf.isReserved else { return }
         error = nil
         if shelf.id == own.id { stayHere(); return }
         chosen = shelf
@@ -204,14 +221,15 @@ struct ShelfCopyQuickEditor: View {
     private func stayHere() {
         chosen = nil
         shownCabinetID = nil
-        guard !copy.isDeleted, copy.modelContext != nil else { return }
-        position = min(max(copy.positionInShelf, 1), lastPosition(in: copy.shelf))
+        error = nil
+        guard let own = ownShelf else { return }
+        position = min(max(copy.positionInShelf, 1), lastPosition(in: own))
     }
 
     private func moveThere() {
         // Removed while the popover was open ("Alles zurücksetzen"), or the
         // compartment gone or locked meanwhile (`move` refuses a locked one).
-        guard !copy.isDeleted, copy.modelContext != nil, let from = copy.shelf, let target else { return }
+        guard let from = ownShelf, let target else { return }
         do {
             let clamped = min(max(position, 1), lastPosition(in: target))
             guard let entry = try PositionService(context: context).move(copy, to: target, position: clamped) else { return }
@@ -224,7 +242,7 @@ struct ShelfCopyQuickEditor: View {
     private func setPosition(_ value: Int) {
         // Removed while the popover was open ("Alles zurücksetzen"): once
         // saved, a deleted record only shows in its missing context.
-        guard !copy.isDeleted, copy.modelContext != nil, let shelf = copy.shelf else { return }
+        guard let shelf = ownShelf else { return }
         do {
             let clamped = min(max(value, 1), lastPosition(in: shelf))
             if clamped != copy.positionInShelf {

@@ -618,7 +618,7 @@ struct KallaxView: View {
                         session: contentsSession,
                         owner: owner,
                         missing: missingIDs,
-                        labels: rangeLabels,
+                        labels: { rangeLabels },
                         focusCopy: focusCopy,
                         focusRevision: focusRevision,
                         select: { copy in
@@ -673,12 +673,12 @@ struct KallaxView: View {
     @ViewBuilder private var undoToast: some View {
         if let entry = recentChange {
             HStack(spacing: AppStyle.rowSpacing) {
-                Text(entry.message)
+                Text(changeMessage(entry))
                     .lineLimit(1).truncationMode(.middle)
                 // A shelf locked meanwhile takes no records, and a record marked
-                // "Ohne Regalplatz" meanwhile stays out; nothing to undo then.
-                if canUndo(entry) {
-                    if entry.moved {
+                // "Ohne Regalplatz" or moved again meanwhile stays; nothing to undo then.
+                if entry.canUndo(in: context) {
+                    if entry.target != nil {
                         Button("Zeigen") { showMoved(entry) }
                             .appLinkButton()
                     }
@@ -1003,8 +1003,7 @@ struct KallaxView: View {
         do {
             guard let entry = try PositionService(context: context).unplace(copy) else { return }
             withAnimation(AppStyle.standardAnimation) {
-                recentChange = RecentShelfChange(copy: copy, shelf: shelf, entry: entry,
-                                                 message: String(localized: "Aus Fach entfernt"), moved: false)
+                recentChange = RecentShelfChange(copy: copy, shelf: shelf, entry: entry, target: nil)
             }
         } catch { self.error = error.reportedMessage() }
     }
@@ -1014,38 +1013,32 @@ struct KallaxView: View {
     private func moved(_ copy: RecordCopy, from shelf: Shelf, entry: ShelfHistoryEntry) {
         if focusCopy?.id == copy.id { focusCopy = nil }
         guard let target = copy.shelf else { return }
-        let name = rangeLabels.prefix(for: target) + ShelfPlaceRack.name(of: target, labels: rangeLabels)
         withAnimation(AppStyle.standardAnimation) {
-            recentChange = RecentShelfChange(copy: copy, shelf: shelf, entry: entry,
-                                             message: String(localized: "Verschoben nach „\(name)“"), moved: true)
+            recentChange = RecentShelfChange(copy: copy, shelf: shelf, entry: entry, target: target)
         }
+    }
+
+    /// The compartment by its label now: the labels follow the move
+    /// ("Ma – Mo" may read "A – M" once the record stands in it).
+    private func changeMessage(_ entry: RecentShelfChange) -> String {
+        guard let target = entry.target else { return String(localized: "Aus Fach entfernt") }
+        guard !target.isDeleted, target.modelContext != nil else { return String(localized: "Verschoben") }
+        let name = rangeLabels.prefix(for: target) + ShelfPlaceRack.name(of: target, labels: rangeLabels)
+        return String(localized: "Verschoben nach „\(name)“")
     }
 
     /// Opens the compartment the record was moved to, with the record picked.
     private func showMoved(_ entry: RecentShelfChange) {
         withAnimation(AppStyle.standardAnimation) { recentChange = nil }
+        guard !entry.copy.isDeleted, entry.copy.modelContext != nil else { return }
         showPlaced(entry.copy)
-    }
-
-    private func canUndo(_ entry: RecentShelfChange) -> Bool {
-        // The compartment may be gone meanwhile (cabinet made smaller, backup
-        // restored, reset); reading a deleted model would crash. The entry is
-        // read only once it is known to be there.
-        guard !entry.copy.isDeleted, entry.copy.modelContext != nil,
-              !entry.shelf.isDeleted, entry.shelf.modelContext != nil,
-              !entry.entry.isDeleted, entry.entry.modelContext != nil, entry.entry.undoneAt == nil else { return false }
-        // Still where the change put it: out of the shelves, or in the
-        // compartment it was moved to.
-        let target = entry.entry.toShelfID
-        return entry.copy.shelf?.id == target && !entry.shelf.isReserved
-            && (target != nil || !exclusions.contains { $0.copyID == entry.copy.id })
     }
 
     private func undoChange() {
         guard let entry = recentChange else { return }
         withAnimation(AppStyle.standardAnimation) { recentChange = nil }
         // Someone may have re-placed the copy meanwhile; don't yank it back.
-        guard canUndo(entry) else { return }
+        guard entry.canUndo(in: context) else { return }
         do { try PositionService(context: context).undo(entry.entry) }
         catch { self.error = error.reportedMessage() }
     }

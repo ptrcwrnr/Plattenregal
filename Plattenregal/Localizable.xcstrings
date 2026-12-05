@@ -750,6 +750,16 @@
         }
       }
     },
+    "Verschoben" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moved"
+          }
+        }
+      }
+    },
     "Verschoben nach „%@“" : {
       "localizations" : {
         "en" : {

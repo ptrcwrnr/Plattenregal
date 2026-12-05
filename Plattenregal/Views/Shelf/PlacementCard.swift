@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 
 /// A record being sorted in: the spots it fits (one, or two at a shelf
 /// boundary) and the one currently shown. For a record that already has a
@@ -164,8 +165,23 @@ struct RecentShelfChange {
     let shelf: Shelf
     /// Undone through the history, so the entry is marked and no new one is written.
     let entry: ShelfHistoryEntry
-    /// "Aus Fach entfernt", "Verschoben nach „B“".
-    let message: String
-    /// Moved into another compartment (not taken out): the toast offers to show it there.
-    let moved: Bool
+    /// The compartment it was moved to; `nil`: taken out of the shelves.
+    let target: Shelf?
+
+    /// Whether "Rückgängig" can still take the change back – the same rules
+    /// as the history (`ShelfHistory.check`): the record still stands where
+    /// this change put it, no later change of it is open, its old
+    /// compartment is there and not locked, and a record taken out wasn't
+    /// put on "Ohne Regalplatz" since. Asked only while the toast shows.
+    func canUndo(in context: ModelContext) -> Bool {
+        // The compartment or the record may be gone meanwhile (cabinet made
+        // smaller, backup restored, reset); reading a deleted model would
+        // crash, so the entry is read only once it is known to be there.
+        guard Self.exists(copy), Self.exists(shelf), Self.exists(entry), entry.undoneAt == nil else { return false }
+        // A failed read counts as not possible: `try?` would flatten it
+        // into the same `nil` as "nothing in the way".
+        do { return try ShelfHistory.check(entry, in: context).blocker == nil } catch { return false }
+    }
+
+    private static func exists(_ model: some PersistentModel) -> Bool { !model.isDeleted && model.modelContext != nil }
 }
