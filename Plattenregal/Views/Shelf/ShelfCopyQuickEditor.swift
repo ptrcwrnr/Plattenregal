@@ -84,6 +84,9 @@ struct ShelfCopyQuickEditor: View {
                 get: { Double(position) },
                 set: { value in
                     let next = min(max(Int(value.rounded()), 1), maxPosition)
+                    // Every mouse movement of a drag arrives here; only a new
+                    // place changes anything (and redraws the editor).
+                    guard next != position else { return }
                     // Another compartment: only chosen, "Verschieben" saves.
                     if isSliding || target != nil { position = next } else { setPosition(next) }
                 }
@@ -183,7 +186,11 @@ struct ShelfCopyQuickEditor: View {
             let shown = cabinets.first { $0.id == (shownCabinetID ?? ownCabinet.id) } ?? ownCabinet
             let destination = target ?? shelf
             VStack(alignment: .leading, spacing: AppStyle.itemSpacing) {
-                if cabinets.count > 1 { cabinetSwitch(cabinets, shown: shown) }
+                if cabinets.count > 1 {
+                    CabinetSwitch(cabinets: cabinets.map { .init(id: $0.id, name: $0.name) }, shown: shown.id,
+                                  select: { shownCabinetID = $0 })
+                        .equatable()
+                }
                 ShelfPlaceRack(
                     caption: target == nil ? String(localized: "Steht in") : String(localized: "Kommt in"),
                     location: ShelfPlaceRack.location(of: destination, position: position, joining: target != nil,
@@ -195,21 +202,6 @@ struct ShelfCopyQuickEditor: View {
                     choose: choose
                 )
                 .help(String(localized: "Klicke auf ein Fach, um die Platte dorthin zu verschieben."))
-            }
-        }
-    }
-
-    /// Like the cabinet tabs on the shelf page; a menu when the names
-    /// don't fit side by side.
-    private func cabinetSwitch(_ cabinets: [Cabinet], shown: Cabinet) -> some View {
-        let selection = Binding(get: { shown.id }, set: { shownCabinetID = $0 })
-        return ViewThatFits(in: .horizontal) {
-            GlassSegmentedPicker(selection: selection, options: cabinets.map(\.id), small: true, separators: true) { id in
-                Text(cabinets.first { $0.id == id }?.name ?? "").lineLimit(1)
-            }
-            .fixedSize()
-            GlassMenuPicker(title: String(localized: "Regal"), selection: selection, current: shown.name) {
-                ForEach(cabinets) { Text($0.name).tag($0.id) }
             }
         }
     }
@@ -260,6 +252,33 @@ struct ShelfCopyQuickEditor: View {
         } catch {
             position = min(max(copy.positionInShelf, 1), lastPosition(in: shelf))
             self.error = error.reportedMessage()
+        }
+    }
+}
+
+/// The cabinet tabs above the quick editor's rack, like those on the shelf
+/// page; a menu when the names don't fit side by side. Compared by names
+/// and choice: built from plain values, so a slider step in the editor
+/// doesn't measure both variants again.
+private struct CabinetSwitch: View, Equatable {
+    struct Option: Equatable { let id: UUID; let name: String }
+    let cabinets: [Option]
+    let shown: UUID
+    let select: (UUID) -> Void
+
+    static func == (a: Self, b: Self) -> Bool { a.cabinets == b.cabinets && a.shown == b.shown }
+
+    var body: some View {
+        let selection = Binding(get: { shown }, set: { select($0) })
+        ViewThatFits(in: .horizontal) {
+            GlassSegmentedPicker(selection: selection, options: cabinets.map(\.id), small: true, separators: true) { id in
+                Text(cabinets.first { $0.id == id }?.name ?? "").lineLimit(1)
+            }
+            .fixedSize()
+            GlassMenuPicker(title: String(localized: "Regal"), selection: selection,
+                            current: cabinets.first { $0.id == shown }?.name ?? "") {
+                ForEach(cabinets, id: \.id) { Text($0.name).tag($0.id) }
+            }
         }
     }
 }

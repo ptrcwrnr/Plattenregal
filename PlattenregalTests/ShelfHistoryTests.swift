@@ -377,6 +377,23 @@ extension AllTests {
             #expect(change.canUndo(in: rack.context))
         }
 
+        @Test func smallRackRedrawsOnlyWhenWhatItShowsChanges() throws {
+            let rack = try rack()
+            let cabinet = try #require(rack.kallax.cabinet)
+            let labels = ShelfLabelsCache().labels(for: rack.inUse, style: .range)
+            func grid(marked: UUID?, origin: UUID? = nil, labels: ShelfLabels = labels, picking: Bool = true) -> ShelfPlaceGrid {
+                ShelfPlaceGrid(cabinet: cabinet, labels: labels, marked: marked, origin: origin, choose: picking ? { _ in } : nil)
+            }
+            // A new closure each time (every slider step) is no change.
+            #expect(grid(marked: rack.kallax.id) == grid(marked: rack.kallax.id))
+            #expect(grid(marked: rack.kallax.id) != grid(marked: nil))
+            #expect(grid(marked: rack.kallax.id) != grid(marked: rack.kallax.id, origin: rack.kallax.id))
+            #expect(grid(marked: rack.kallax.id) != grid(marked: rack.kallax.id, picking: false))
+            #expect(grid(marked: rack.kallax.id) != grid(marked: rack.kallax.id, labels: ShelfLabels()))
+            let other = try #require(rack.eket.cabinet)
+            #expect(grid(marked: nil) != ShelfPlaceGrid(cabinet: other, labels: labels, marked: nil, origin: nil, choose: { _ in }))
+        }
+
         @Test func lockedOrKeptOutRecordsStayWhereTheyAre() throws {
             let rack = try rack()
             let abba = try #require(PositionService.inShelfOrder(rack.kallax.copies).first)

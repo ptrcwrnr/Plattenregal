@@ -854,8 +854,6 @@ struct ShelfPlaceRack: View {
     /// places without a compartment stay as they are.
     var choose: ((Shelf) -> Void)? = nil
 
-    @State private var hovered: UUID?
-
     var body: some View {
         VStack(alignment: .leading, spacing: AppStyle.itemSpacing) {
             HStack(alignment: .firstTextBaseline, spacing: AppStyle.itemSpacing) {
@@ -863,10 +861,13 @@ struct ShelfPlaceRack: View {
                     .font(AppStyle.captionLabel).foregroundStyle(SearchPanelInk.muted)
                 Text(location).font(AppStyle.captionMark).foregroundStyle(SearchPanelInk.ink)
                     .lineLimit(1).truncationMode(.middle)
-                    .contentTransition(.numericText())
                 Spacer(minLength: 0)
             }
-            grid
+            // The line above changes with every step of the quick editor's
+            // slider; the grid only when the cabinet, a mark or a label does.
+            ShelfPlaceGrid(cabinet: cabinet, labels: labels, marked: marked, origin: origin, choose: choose)
+                .equatable()
+                .accessibilityLabel(location)
         }
     }
 
@@ -889,8 +890,27 @@ struct ShelfPlaceRack: View {
         guard showsCabinet, let cabinet = shelf.cabinet else { return text }
         return "\(cabinet.name) · \(text)"
     }
+}
 
-    private var grid: some View {
+/// The compartments of `ShelfPlaceRack`. Compared by what it shows, so a
+/// new location line above (every slider step in the quick editor) doesn't
+/// rebuild it: `choose` only calls into the editor's state, and changes of
+/// the compartments themselves (lock, name) arrive through Observation.
+struct ShelfPlaceGrid: View, Equatable {
+    let cabinet: Cabinet
+    let labels: ShelfLabels
+    let marked: UUID?
+    let origin: UUID?
+    let choose: ((Shelf) -> Void)?
+
+    @State private var hovered: UUID?
+
+    static func == (a: Self, b: Self) -> Bool {
+        a.cabinet === b.cabinet && a.marked == b.marked && a.origin == b.origin
+            && (a.choose == nil) == (b.choose == nil) && a.labels == b.labels
+    }
+
+    var body: some View {
         // A compartment deleted meanwhile (a reset not reported yet) must
         // not be read: SwiftData traps on deleted objects. Addressed by its
         // place in the cabinet, like the shelf page (`ShelfFurniture`) and
@@ -908,10 +928,9 @@ struct ShelfPlaceRack: View {
         }
         .padding(AppStyle.tightSpacing)
         .background(SearchPanelRack.body, in: RoundedRectangle(cornerRadius: AppStyle.rowRadius))
-        // Shown only: one element that says where. To pick from: each
-        // compartment is a button of its own.
+        // Shown only: one element that says where (labelled by the rack).
+        // To pick from: each compartment is a button of its own.
         .accessibilityElement(children: choose == nil ? .ignore : .contain)
-        .accessibilityLabel(location)
     }
 
     @ViewBuilder private func compartment(_ shelf: Shelf?) -> some View {
@@ -921,7 +940,7 @@ struct ShelfPlaceRack: View {
                 .onHover { inside in
                     if inside { hovered = shelf.id } else if hovered == shelf.id { hovered = nil }
                 }
-                .accessibilityLabel(String(localized: "Fach „\(Self.name(of: shelf, labels: labels))“"))
+                .accessibilityLabel(String(localized: "Fach „\(ShelfPlaceRack.name(of: shelf, labels: labels))“"))
                 .accessibilityAddTraits(shelf.id == marked ? .isSelected : [])
         } else if let shelf, choose != nil, shelf.isReserved {
             // To pick from, a locked compartment says why it can't be picked.
