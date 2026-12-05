@@ -212,9 +212,31 @@ struct RecentShelfChange {
         // into the same `nil` as "nothing in the way".
         do {
             if entries.count == 1 { return try ShelfHistory.check(entries[0], in: context).blocker == nil }
-            return try ShelfHistory.check(entries, in: context).blocker == nil
+            // A compartment's records stand in the two compartments the toast
+            // holds while nothing changed since; read from there, not fetched
+            // (see `ShelfHistory.check(_:copies:shelves:in:)`).
+            guard let target, Self.exists(target) else { return false }
+            // The page runs its body several times while the toast shows
+            // (the move's labels, its animation); the answer only changes
+            // with a saved change, and every one bumps one of these.
+            let changes = LibraryChanges.shared
+            let key = [changes.placementsVersion, changes.shelvesVersion, changes.libraryVersion]
+            if let known = memo.answer, memo.key == key { return known }
+            let answer = try ShelfHistory.check(entries, copies: shelf.copies + target.copies, shelves: [shelf, target],
+                                                in: context).blocker == nil
+            memo.key = key; memo.answer = answer
+            return answer
         } catch { return false }
     }
 
     private static func exists(_ model: some PersistentModel) -> Bool { !model.isDeleted && model.modelContext != nil }
+
+    /// `canUndo`'s last answer for a compartment's records, with the change
+    /// counters it was given for. A class, so the toast's copy of the value
+    /// shares it; touched only on the main actor, from the view.
+    private final class Memo {
+        var key: [Int] = []
+        var answer: Bool?
+    }
+    private let memo = Memo()
 }

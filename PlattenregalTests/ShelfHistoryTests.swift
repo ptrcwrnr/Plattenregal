@@ -413,7 +413,7 @@ extension AllTests {
             #expect(titles(rack.eket) == ["Stronger", "Kernkraft 400", "Gold", "Anjunabeats Archive 02"])
             #expect(positions(rack.eket) == [1, 2, 3, 4])
             #expect(rack.kallax.copies.isEmpty)
-            // A millisecond apart each, in the compartment's order: the
+            // 10 µs apart each, in the compartment's order: the
             // history lists them the same way every time.
             #expect(entries.count == 2 && entries[0].date > entries[1].date)
             #expect(try ShelfHistory.entries(in: rack.context).prefix(2).map(\.id) == entries.map(\.id))
@@ -454,6 +454,34 @@ extension AllTests {
             try rack.positions.undo(entries)
             #expect(titles(rack.kallax) == ["Gold", "Play", "Anjunabeats Archive 02"] && positions(rack.kallax) == [1, 2, 3])
             #expect(titles(rack.eket) == ["Stronger", "Kernkraft 400"] && positions(rack.eket) == [1, 2])
+        }
+
+        /// Compartment moves one right after the other, some undone at once:
+        /// every undo goes through (the group's entries reach back only 10 µs
+        /// each, not before the change made just before), and afterwards each
+        /// record stands in exactly one compartment, numbered 1…n without gaps.
+        @Test func compartmentMovesInQuickSuccessionStayConsistentAndUndoable() throws {
+            let container = try LibraryStorage.makeContainer(inMemory: true)
+            let context = container.mainContext
+            let positions = PositionService(context: context)
+            let shelves = Array(try #require(try CabinetService(context: context).cabinets().first).orderedShelves.prefix(4))
+            for i in 0..<120 {
+                let shelf = shelves[i % shelves.count]
+                try positions.insert(release: Release(artist: "Artist \(i)", title: "Title \(i)"), shelf: shelf,
+                                     position: shelf.copies.count + 1)
+            }
+            for round in 0..<24 {
+                let a = shelves[round % 4], b = shelves[(round + 1 + round / 4) % 4]
+                guard a.id != b.id else { continue }
+                let entries = round.isMultiple(of: 2) ? try positions.swapContents(of: a, with: b)
+                                                      : try positions.moveContents(of: a, to: b)
+                if round.isMultiple(of: 3), !entries.isEmpty { try positions.undo(entries) }
+                #expect(shelves.reduce(0) { $0 + $1.copies.count } == 120)
+                for shelf in shelves {
+                    #expect(shelf.copies.allSatisfy { $0.shelf?.id == shelf.id })
+                    #expect(shelf.copies.map(\.positionInShelf).sorted() == Array(0..<shelf.copies.count).map { $0 + 1 })
+                }
+            }
         }
 
         /// Stored numbers with a gap and a tie (an old store, a sync): the

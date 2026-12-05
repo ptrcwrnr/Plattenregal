@@ -194,11 +194,14 @@ struct PositionService {
         AppLog.info("Regal", "Inhalt getauscht: \(Self.name(a)) (\(fromA.count)) ↔ \(Self.name(b)) (\(fromB.count))")
         return entries
     }
-    /// The time of a group's `index`th entry: a millisecond earlier each, so
-    /// the history (newest first, by time alone) lists them in the
+    /// The time of a group's `index`th entry: 10 µs earlier each, so the
+    /// history (newest first, by time alone) lists them in the
     /// compartment's order, always the same – with one time for all, their
-    /// order there was left to the store.
-    static func groupDate(_ date: Date, _ index: Int) -> Date { date.addingTimeInterval(-Double(index) / 1000) }
+    /// order there was left to the store. Kept that small (a stored date
+    /// still tells 10 µs apart) because the entries reach back in time: a
+    /// millisecond each put the last of 300 records before a change made a
+    /// fraction of a second earlier, and undoing it took that for newer.
+    static func groupDate(_ date: Date, _ index: Int) -> Date { date.addingTimeInterval(-Double(index) / 100_000) }
 
     /// Takes several copies out of their shelves in one transaction: either all
     /// of them leave and every affected shelf closes its gaps, or none does.

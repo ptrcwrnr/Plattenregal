@@ -93,22 +93,36 @@ enum ShelfHistory {
 
     /// Several entries undone together (a whole compartment moved or
     /// swapped): `blocker` for the first one in the way, `nil` when all of
-    /// them can. Four fetches however many records – the toast asks while
-    /// it shows.
+    /// them can. At most four fetches however many records.
     static func check(_ entries: [ShelfHistoryEntry], in context: ModelContext) throws -> GroupCheck {
         let copyIDs = Array(Set(entries.map(\.copyID)))
         let shelfIDs = Array(Set(entries.compactMap(\.fromShelfID)))
         let copies = try context.fetch(FetchDescriptor<RecordCopy>(predicate: #Predicate { copyIDs.contains($0.id) }))
         let shelves = try context.fetch(FetchDescriptor<Shelf>(predicate: #Predicate { shelfIDs.contains($0.id) }))
+        return try check(entries, copies: copies, shelves: shelves, in: context)
+    }
+
+    /// The same for a change whose records and compartments are at hand
+    /// (the toast holds both compartments of a compartment move): fetching
+    /// records or compartments makes SwiftData reload what they hold, and
+    /// the shelf page then reads it all again for its labels – twice the
+    /// time, each time the toast asks. A record not among `copies` counts
+    /// as moved since. Only the history (and, for records taken out, the
+    /// "Ohne Regalplatz" marks) is fetched.
+    static func check(_ entries: [ShelfHistoryEntry], copies: [RecordCopy], shelves: [Shelf],
+                      in context: ModelContext) throws -> GroupCheck {
+        let copyIDs = Array(Set(entries.map(\.copyID)))
         let open = try context.fetch(FetchDescriptor<ShelfHistoryEntry>(
             predicate: #Predicate { $0.undoneAt == nil && copyIDs.contains($0.copyID) },
             sortBy: [SortDescriptor(\.date, order: .reverse)]))
-        let excluded = try context.fetch(FetchDescriptor<OptimizationExclusion>(predicate: #Predicate { copyIDs.contains($0.copyID) }))
+        // Only a record taken out can be kept out on purpose.
+        let excludedIDs: Set<UUID> = entries.contains { $0.toShelfID == nil }
+            ? Set(try context.fetch(FetchDescriptor<OptimizationExclusion>(predicate: #Predicate { copyIDs.contains($0.copyID) })).map(\.copyID))
+            : []
         var newestOpen: [UUID: UUID] = [:]
         for entry in open where newestOpen[entry.copyID] == nil { newestOpen[entry.copyID] = entry.id }
         let copyByID = Dictionary(copies.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         let shelfByID = Dictionary(shelves.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-        let excludedIDs = Set(excluded.map(\.copyID))
         var result = GroupCheck(copies: copyByID, shelves: shelfByID)
         for entry in entries {
             if let blocker = blocker(entry, isNewest: newestOpen[entry.copyID] == entry.id, copy: copyByID[entry.copyID],
