@@ -750,6 +750,16 @@
         }
       }
     },
+    "Korrekturen: gesperrte und leere Fächer im kleinen Regal deutlicher, „Rückgängig“ nur, wenn es auch gelingt." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixes: locked and empty compartments clearer in the small rack, “Undo” only when it will work."
+          }
+        }
+      }
+    },
     "Korrekturen: viele kleine Verbesserungen bei Suche, Einsortieren und Hintergrundbetrieb." : {
       "localizations" : {
         "en" : {
@@ -940,6 +950,26 @@
         }
       }
     },
+    "Regal: den Inhalt eines Fachs verschieben oder zwei Fächer tauschen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shelf: move the contents of a compartment or swap two compartments."
+          }
+        }
+      }
+    },
+    "Regal: eine Platte per Klick in ein anderes Fach verschieben, mit „Rückgängig“." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shelf: move a record to another compartment with a click, with “Undo”."
+          }
+        }
+      }
+    },
     "Retro" : {
       "localizations" : {
         "en" : {
@@ -996,6 +1026,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Swaps with"
+          }
+        }
+      }
+    },
+    "Verlauf: nennt die Fächer so, wie sie zur Zeit der Änderung hießen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "History: names the compartments as they were called at the time of the change."
           }
         }
       }

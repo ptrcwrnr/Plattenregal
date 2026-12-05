@@ -89,6 +89,12 @@ enum Changelog {
     /// „Korrekturen“ last; no „jetzt“, no „vorher“, nothing technical.
     static var entries: [Entry] {
         [
+            Entry(version: "1.0.6", date: day(2026, 12, 5), changes: [
+                String(localized: "Regal: eine Platte per Klick in ein anderes Fach verschieben, mit „Rückgängig“."),
+                String(localized: "Regal: den Inhalt eines Fachs verschieben oder zwei Fächer tauschen."),
+                String(localized: "Verlauf: nennt die Fächer so, wie sie zur Zeit der Änderung hießen."),
+                String(localized: "Korrekturen: gesperrte und leere Fächer im kleinen Regal deutlicher, „Rückgängig“ nur, wenn es auch gelingt."),
+            ]),
             Entry(version: "1.0.5", date: day(2026, 12, 4), changes: [
                 String(localized: "Einsortieren: Fächer auch in eigener Reihenfolge füllen."),
                 String(localized: "Einstellungen: neuer Bereich „Experimentell“ mit den App-Symbolen."),

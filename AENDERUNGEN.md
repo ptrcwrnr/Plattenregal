@@ -1,3 +1,13 @@
+# Version 1.0.6 und Release vorbereitet · 05.12.2026
+
+- **Version** 1.0.6 (Build 102034, vorher 1.0.5 / 102033) in allen sechs Build-Einstellungen. Auf GitHub ist 1.0.5 das neueste Release.
+- **„Was ist neu“** (`Changelog`, deutsch und englisch im String-Katalog), Eintrag 1.0.6 vom 05.12. mit vier Zeilen: Platte per Klick in ein anderes Fach verschieben, Inhalt eines Fachs verschieben oder zwei Fächer tauschen, Verlauf mit den Fachnamen von damals, Korrekturen (gesperrte und leere Fächer im kleinen Regal deutlicher, „Rückgängig“ nur, wenn es gelingt). Grundlage sind alle elf Commits seit dem Release-Stand `731ed31`. Eine erste Fassung nannte „„Exemplar bearbeiten“ reagiert flüssiger“; das ist verworfen, weil die Messung nur zwei Fassungen des neuen Editors verglich und er gegenüber 1.0.5 etwa gleich schnell ist.
+- **Hinweise zur Version** `dist/Hinweise-1.0.6.md` (nicht im Repository), aufgebaut wie bei 1.0.5: „Neu in 1.0.6“ mit denselben vier Punkten (nur die zeigt das Update-Fenster), darunter „Verbesserungen und Korrekturen“ mit fünf Punkten, „Aktualisieren“ und „Neu installieren“, dann `---` und alles auf Englisch. Der Hinweis auf den neuen Ort der App-Symbole aus 1.0.5 entfällt.
+- **Handbuch-PDFs** mit Version 1.0.6 neu erzeugt (über `Scripts/make-dmg.sh`), weiter je zehn Seiten.
+- **DMG** `dist/Plattenregal-1.0.6.dmg` (Release nach `clean`), 15 005 031 Bytes, SHA-256 `031e343c…64752323`, in den Hinweisen eingetragen. Die erste DMG von heute mit der verworfenen Zeile ist ersetzt.
+- **Geprüft:** alle 364 Tests bestanden (darunter: neuester Changelog-Eintrag = Version der App). DMG: `hdiutil verify` gültig; App 1.0.6 (102034), ab macOS 27.0, nur arm64, `codesign --verify --deep --strict` ohne Befund, Widget und Dock-Plugin dabei, Handbücher identisch mit dem Repository, keine Vorschau-Schalter im Release, die vier neuen englischen Zeilen im Bundle. Das Fenster „Über Plattenregal“ wurde nicht angesehen.
+- **Noch nicht getan:** nicht gepusht, kein Tag, kein GitHub-Release, Webseite weiter auf 1.0.5. Nicht notarisiert.
+
 # Ganzes Fach verschieben oder tauschen: Leistung, Durchlauf 2 · 05.12.2026
 
 - **„Rückgängig“ ohne Nachladen:** Auch die Rücknahme selbst fragte Platten und Fächer neu ab. Jetzt reicht die Meldung, was sie hält (`RecentShelfChange.known`, `PositionService.undo(_:known:)`), und die Prüfung liest es von dort. Das bringt rund 7 ms weniger bei 334 Platten (129 statt 136 ms). Der Rest ist die Zuordnung je Platte und das Speichern; beides ist nötig (die Sammelzuordnung ist aus Durchlauf 1 verworfen).
