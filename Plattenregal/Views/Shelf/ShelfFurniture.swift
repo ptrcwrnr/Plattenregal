@@ -7,7 +7,7 @@ import SwiftUI
 /// the rack); the compartment under the pointer brightens a little. While a
 /// search or the placement card lights some compartments, the others fade
 /// and the selection shows only if it is one of the lit ones.
-struct ShelfFurniture<Menu: View>: View {
+struct ShelfFurniture<Menu: View, Mover: View>: View {
     let shelves: [Shelf]
     let rows: Int
     let columns: Int
@@ -21,6 +21,11 @@ struct ShelfFurniture<Menu: View>: View {
     /// The "+" in a compartment: add records to it ("Platte hinzufügen").
     let add: (Shelf) -> Void
     @ViewBuilder let menu: (Shelf) -> Menu
+    /// The compartment whose "Inhalt verschieben" popover is open, the
+    /// popover itself and what closes it.
+    let movingID: UUID?
+    @ViewBuilder let mover: (Shelf) -> Mover
+    let endMoving: () -> Void
 
     /// The compartment whose menu is open, and where it was right-clicked.
     @State private var menuFor: (id: UUID, anchor: UnitPoint)?
@@ -84,6 +89,14 @@ struct ShelfFurniture<Menu: View>: View {
                                 set: { if !$0, menuFor?.id == shelf.id { menuFor = nil } }
                             ), attachmentAnchor: .point(menuFor?.anchor ?? .center), arrowEdge: .trailing) {
                                 AppMenu(dismiss: { menuFor = nil }) { menu(shelf) }
+                            }
+                            // On a layer of its own: two popovers on one view
+                            // get in each other's way.
+                            .background {
+                                Color.clear.popover(isPresented: Binding(
+                                    get: { movingID == shelf.id },
+                                    set: { if !$0, movingID == shelf.id { endMoving() } }
+                                ), arrowEdge: .trailing) { mover(shelf) }
                             }
                         } else {
                             ShelfWell().frame(maxWidth: .infinity, maxHeight: .infinity)

@@ -156,31 +156,64 @@ struct PlacementCard: View {
     }
 }
 
-/// A record just taken out of its compartment or moved into another, kept
-/// briefly so the change can be undone from the toast (or with ⌘Z).
+/// A record just taken out of its compartment or moved into another – or a
+/// compartment's whole contents moved or swapped – kept briefly so the
+/// change can be undone from the toast (or with ⌘Z).
 struct RecentShelfChange {
+    /// What changed: one record, or a compartment's whole contents.
+    enum Kind {
+        case record(RecordCopy)
+        /// `swapped`: the two compartments traded contents ("Inhalt
+        /// tauschen"); otherwise `shelf`'s records went behind `target`'s.
+        case contents(swapped: Bool)
+    }
     let id = UUID()
-    let copy: RecordCopy
+    let kind: Kind
     /// Where it stood: the compartment undoing puts it back into.
     let shelf: Shelf
-    /// Undone through the history, so the entry is marked and no new one is written.
-    let entry: ShelfHistoryEntry
+    /// Undone through the history, so the entries are marked and no new
+    /// ones are written; one per record, a compartment's all together.
+    let entries: [ShelfHistoryEntry]
     /// The compartment it was moved to; `nil`: taken out of the shelves.
     let target: Shelf?
 
+    init(copy: RecordCopy, shelf: Shelf, entry: ShelfHistoryEntry, target: Shelf?) {
+        kind = .record(copy); self.shelf = shelf; entries = [entry]; self.target = target
+    }
+    init(contentsOf shelf: Shelf, swapped: Bool, entries: [ShelfHistoryEntry], target: Shelf) {
+        kind = .contents(swapped: swapped); self.shelf = shelf; self.entries = entries; self.target = target
+    }
+
+    /// The single record, for "Zeigen".
+    var copy: RecordCopy? {
+        if case .record(let copy) = kind { copy } else { nil }
+    }
+
+    /// Whether `id` is one of the records it moved (a deleted record must
+    /// drop the toast: reading it afterwards would crash).
+    func involves(_ id: UUID) -> Bool {
+        if let copy { return copy.id == id }
+        return entries.contains { Self.exists($0) && $0.copyID == id }
+    }
+
     /// Whether "Rückgängig" can still take the change back – the same rules
-    /// as the history (`ShelfHistory.check`): the record still stands where
-    /// this change put it, no later change of it is open, its old
-    /// compartment is there and not locked, and a record taken out wasn't
-    /// put on "Ohne Regalplatz" since. Asked only while the toast shows.
+    /// as the history (`ShelfHistory.check`), for every record: it still
+    /// stands where this change put it, no later change of it is open, its
+    /// old compartment is there and not locked, and a record taken out
+    /// wasn't put on "Ohne Regalplatz" since. Asked only while the toast shows.
     func canUndo(in context: ModelContext) -> Bool {
         // The compartment or the record may be gone meanwhile (cabinet made
         // smaller, backup restored, reset); reading a deleted model would
-        // crash, so the entry is read only once it is known to be there.
-        guard Self.exists(copy), Self.exists(shelf), Self.exists(entry), entry.undoneAt == nil else { return false }
+        // crash, so the entries are read only once they are known to be there.
+        if let copy, !Self.exists(copy) { return false }
+        guard Self.exists(shelf), !entries.isEmpty,
+              entries.allSatisfy({ Self.exists($0) && $0.undoneAt == nil }) else { return false }
         // A failed read counts as not possible: `try?` would flatten it
         // into the same `nil` as "nothing in the way".
-        do { return try ShelfHistory.check(entry, in: context).blocker == nil } catch { return false }
+        do {
+            if entries.count == 1 { return try ShelfHistory.check(entries[0], in: context).blocker == nil }
+            return try ShelfHistory.check(entries, in: context) == nil
+        } catch { return false }
     }
 
     private static func exists(_ model: some PersistentModel) -> Bool { !model.isDeleted && model.modelContext != nil }

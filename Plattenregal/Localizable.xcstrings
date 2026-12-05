@@ -100,6 +100,126 @@
         }
       }
     },
+    "%lld Platten" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 Platte"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Platten"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 record"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld records"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld Platten verschoben" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 Platte verschoben"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Platten verschoben"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 record moved"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld records moved"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld Platten verschoben nach „%@“" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 Platte verschoben nach „%@“"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Platten verschoben nach „%@“"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 record moved to “%@”"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld records moved to “%@”"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     ", %lld Exemplare" : {
       "localizations" : {
         "en" : {
@@ -216,6 +336,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Automatic backups of the shelf layout. How many are kept is set under “Backup”."
+          }
+        }
+      }
+    },
+    "Beide Fächer tauschen ihren Inhalt, jede Seite in ihrer Reihenfolge." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Both compartments trade their contents, each side in its order."
           }
         }
       }
@@ -340,6 +470,26 @@
         }
       }
     },
+    "Die Platten kommen in ihrer Reihenfolge hinter die, die dort stehen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The records go behind the ones standing there, in their order."
+          }
+        }
+      }
+    },
+    "Die Platten kommen in ihrer Reihenfolge in das leere Fach." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The records go into the empty compartment in their order."
+          }
+        }
+      }
+    },
     "Diese Datei ist keine Sicherung der Fach-Belegung oder sie ist beschädigt. Wähle eine Datei, die Plattenregal mit „Sichern unter“ oder automatisch erstellt hat." : {
       "localizations" : {
         "en" : {
@@ -420,6 +570,26 @@
         }
       }
     },
+    "Fach wählen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a compartment"
+          }
+        }
+      }
+    },
+    "Fachinhalte getauscht" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartment contents swapped"
+          }
+        }
+      }
+    },
     "Flower Power" : {
       "localizations" : {
         "en" : {
@@ -480,6 +650,36 @@
         }
       }
     },
+    "In diesem Fach steht nichts, das verschoben werden könnte." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is nothing in this compartment to move."
+          }
+        }
+      }
+    },
+    "Inhalt aus" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contents of"
+          }
+        }
+      }
+    },
+    "Inhalt verschieben" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move contents"
+          }
+        }
+      }
+    },
     "Jede Platte kommt ans Ende, in der Reihenfolge deiner Klicks" : {
       "localizations" : {
         "en" : {
@@ -496,6 +696,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Click: add to the end of the compartment. Right-click: more actions."
+          }
+        }
+      }
+    },
+    "Klicke auf das Fach, aus dem der Inhalt kommt." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click the compartment the contents come from."
+          }
+        }
+      }
+    },
+    "Klicke auf das Fach, in das der Inhalt soll." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click the compartment the contents go to."
           }
         }
       }
@@ -526,6 +746,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fixes: many small improvements to search, sorting in and running in the background."
+          }
+        }
+      }
+    },
+    "leer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "empty"
           }
         }
       }
@@ -736,6 +966,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Screen Print"
+          }
+        }
+      }
+    },
+    "Tauschen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swap"
+          }
+        }
+      }
+    },
+    "Tauscht mit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swaps with"
           }
         }
       }

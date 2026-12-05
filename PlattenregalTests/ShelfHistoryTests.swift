@@ -394,6 +394,82 @@ extension AllTests {
             #expect(grid(marked: nil) != ShelfPlaceGrid(cabinet: other, labels: labels, marked: nil, origin: nil, choose: { _ in }))
         }
 
+        // MARK: A compartment's whole contents
+
+        private func titles(_ shelf: Shelf) -> [String] {
+            PositionService.inShelfOrder(shelf.copies).map { $0.release?.title ?? "?" }
+        }
+        private func positions(_ shelf: Shelf) -> [Int] {
+            PositionService.inShelfOrder(shelf.copies).map(\.positionInShelf)
+        }
+
+        @Test func movingACompartmentAppendsItsRecordsAndUndoesThemTogether() throws {
+            let rack = try rack()
+            let entries = try rack.positions.moveContents(of: rack.kallax, to: rack.eket)
+            // Behind those standing there, each side in its order; one time for all.
+            #expect(titles(rack.eket) == ["Stronger", "Kernkraft 400", "Gold", "Anjunabeats Archive 02"])
+            #expect(positions(rack.eket) == [1, 2, 3, 4])
+            #expect(rack.kallax.copies.isEmpty)
+            #expect(entries.count == 2 && Set(entries.map(\.date)).count == 1)
+            #expect(entries.map(\.toPosition) == [3, 4] && entries.map(\.fromPosition) == [1, 2])
+            let change = RecentShelfChange(contentsOf: rack.kallax, swapped: false, entries: entries, target: rack.eket)
+            #expect(change.copy == nil && change.canUndo(in: rack.context))
+            let abba = try #require(rack.eket.copies.first { $0.release?.artist == "Abba" })
+            let yakooza = try #require(rack.eket.copies.first { $0.release?.artist == "Yakooza" })
+            #expect(change.involves(abba.id) && !change.involves(yakooza.id))
+            // "Rückgängig": both back, in their order, the other compartment closes up.
+            try rack.positions.undo(change.entries)
+            #expect(titles(rack.kallax) == ["Gold", "Anjunabeats Archive 02"] && positions(rack.kallax) == [1, 2])
+            #expect(titles(rack.eket) == ["Stronger", "Kernkraft 400"] && positions(rack.eket) == [1, 2])
+            #expect(entries.allSatisfy { $0.undoneAt != nil })
+            #expect(!change.canUndo(in: rack.context))
+        }
+
+        @Test func swappingTwoCompartmentsTradesTheirContentsOneToOne() throws {
+            let rack = try rack()
+            try rack.positions.insert(release: Release(artist: "Moby", title: "Play"), shelf: rack.kallax, position: 2)
+            let entries = try rack.positions.swapContents(of: rack.kallax, with: rack.eket)
+            #expect(titles(rack.kallax) == ["Stronger", "Kernkraft 400"] && positions(rack.kallax) == [1, 2])
+            #expect(titles(rack.eket) == ["Gold", "Play", "Anjunabeats Archive 02"] && positions(rack.eket) == [1, 2, 3])
+            #expect(entries.count == 5)
+            let change = RecentShelfChange(contentsOf: rack.kallax, swapped: true, entries: entries, target: rack.eket)
+            #expect(change.canUndo(in: rack.context))
+            // One record moved again since: all or nothing – no undo, and
+            // trying anyway changes nothing.
+            let moby = try #require(rack.eket.copies.first { $0.release?.artist == "Moby" })
+            let newer = try #require(try rack.positions.move(moby, to: rack.eket, position: 3))
+            #expect(!change.canUndo(in: rack.context))
+            #expect(throws: LibraryError.self) { try rack.positions.undo(entries) }
+            #expect(titles(rack.eket) == ["Gold", "Anjunabeats Archive 02", "Play"])
+            #expect(titles(rack.kallax) == ["Stronger", "Kernkraft 400"])
+            // That one taken back first, the swap goes back as a whole.
+            try rack.positions.undo(newer)
+            #expect(change.canUndo(in: rack.context))
+            try rack.positions.undo(entries)
+            #expect(titles(rack.kallax) == ["Gold", "Play", "Anjunabeats Archive 02"] && positions(rack.kallax) == [1, 2, 3])
+            #expect(titles(rack.eket) == ["Stronger", "Kernkraft 400"] && positions(rack.eket) == [1, 2])
+        }
+
+        @Test func compartmentMovesRefuseWhatCantWork() throws {
+            let rack = try rack()
+            let cabinets = CabinetService(context: rack.context)
+            let empty = try cabinets.add(name: "Kiste", columns: 2, rows: 1).orderedShelves
+            // Into itself, or nothing to move: nothing happens, no entry.
+            let written = try ShelfHistory.entries(in: rack.context).count
+            #expect(try rack.positions.moveContents(of: rack.kallax, to: rack.kallax).isEmpty)
+            #expect(try rack.positions.moveContents(of: empty[0], to: rack.kallax).isEmpty)
+            #expect(try rack.positions.swapContents(of: empty[0], with: empty[1]).isEmpty)
+            #expect(try ShelfHistory.entries(in: rack.context).count == written)
+            // A locked compartment neither takes nor gives.
+            try rack.positions.configure(empty[1], name: "Deko", isReserved: true)
+            #expect(throws: LibraryError.self) { try rack.positions.moveContents(of: rack.kallax, to: empty[1]) }
+            #expect(throws: LibraryError.self) { try rack.positions.swapContents(of: empty[1], with: rack.kallax) }
+            #expect(titles(rack.kallax) == ["Gold", "Anjunabeats Archive 02"])
+            // Swapping with an empty one is moving: the other side stays empty.
+            let entries = try rack.positions.swapContents(of: empty[0], with: rack.eket)
+            #expect(titles(empty[0]) == ["Stronger", "Kernkraft 400"] && rack.eket.copies.isEmpty && entries.count == 2)
+        }
+
         @Test func lockedOrKeptOutRecordsStayWhereTheyAre() throws {
             let rack = try rack()
             let abba = try #require(PositionService.inShelfOrder(rack.kallax.copies).first)

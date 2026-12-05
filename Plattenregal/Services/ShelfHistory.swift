@@ -83,6 +83,31 @@ enum ShelfHistory {
         return Check(copy: copy, fromShelf: fromShelf, blocker: blocker)
     }
 
+    /// Several entries undone together (a whole compartment moved or
+    /// swapped): why not, for the first one in the way; `nil`: all of them
+    /// can. Four fetches however many records – the toast asks while it shows.
+    static func check(_ entries: [ShelfHistoryEntry], in context: ModelContext) throws -> Blocker? {
+        let copyIDs = Array(Set(entries.map(\.copyID)))
+        let shelfIDs = Array(Set(entries.compactMap(\.fromShelfID)))
+        let copies = try context.fetch(FetchDescriptor<RecordCopy>(predicate: #Predicate { copyIDs.contains($0.id) }))
+        let shelves = try context.fetch(FetchDescriptor<Shelf>(predicate: #Predicate { shelfIDs.contains($0.id) }))
+        let open = try context.fetch(FetchDescriptor<ShelfHistoryEntry>(
+            predicate: #Predicate { $0.undoneAt == nil && copyIDs.contains($0.copyID) },
+            sortBy: [SortDescriptor(\.date, order: .reverse)]))
+        let excluded = try context.fetch(FetchDescriptor<OptimizationExclusion>(predicate: #Predicate { copyIDs.contains($0.copyID) }))
+        var newestOpen: [UUID: UUID] = [:]
+        for entry in open where newestOpen[entry.copyID] == nil { newestOpen[entry.copyID] = entry.id }
+        let copyByID = Dictionary(copies.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        let shelfByID = Dictionary(shelves.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        let excludedIDs = Set(excluded.map(\.copyID))
+        for entry in entries {
+            if let blocker = blocker(entry, isNewest: newestOpen[entry.copyID] == entry.id, copy: copyByID[entry.copyID],
+                                     fromShelf: entry.fromShelfID.flatMap { shelfByID[$0] },
+                                     excluded: excludedIDs.contains(entry.copyID)) { return blocker }
+        }
+        return nil
+    }
+
     /// The list at once: for each entry (by ID) why it can't be undone;
     /// missing from the result means it can. `entries` newest first, as
     /// `entries(in:)` returns them.

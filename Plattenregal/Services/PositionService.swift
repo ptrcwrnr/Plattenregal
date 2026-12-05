@@ -132,6 +132,54 @@ struct PositionService {
         AppLog.info("Regal", "\(Self.name(copy)) aus \(from) genommen")
         return entry
     }
+    /// "Inhalt verschieben": every record of `source` goes behind those in
+    /// `target`, in its order; `source` is empty then. One transaction, one
+    /// history entry per record, all with the same time. Returns the
+    /// entries (none when there was nothing to move), for the toast's
+    /// "Rückgängig" (`undo(_ entries:)`).
+    @discardableResult func moveContents(of source: Shelf, to target: Shelf) throws -> [ShelfHistoryEntry] {
+        guard source.id != target.id else { return [] }
+        guard !source.isReserved, !target.isReserved else { throw LibraryError.reserved }
+        let moving = ordered(source)
+        guard !moving.isEmpty else { return [] }
+        let staying = ordered(target)
+        var entries: [ShelfHistoryEntry] = []
+        try save {
+            let date = Date.now
+            renumber(staying)
+            for (index, copy) in moving.enumerated() {
+                let from = copy.positionInShelf, to = staying.count + index + 1
+                copy.shelf = target
+                copy.positionInShelf = to
+                entries.append(record(copy, from: source, position: from, to: target, position: to, date: date))
+            }
+        }
+        AppLog.info("Regal", "Inhalt von \(Self.name(source)) (\(moving.count) Platte(n)) hinten an \(Self.name(target)) angehängt")
+        return entries
+    }
+    /// "Inhalt tauschen": the records of `a` and `b` change compartments
+    /// 1:1, each side in its order. With one side empty it is the same as
+    /// moving the other. One transaction; returns the history entries.
+    @discardableResult func swapContents(of a: Shelf, with b: Shelf) throws -> [ShelfHistoryEntry] {
+        guard a.id != b.id else { return [] }
+        guard !a.isReserved, !b.isReserved else { throw LibraryError.reserved }
+        let fromA = ordered(a), fromB = ordered(b)
+        guard !fromA.isEmpty || !fromB.isEmpty else { return [] }
+        var entries: [ShelfHistoryEntry] = []
+        try save {
+            let date = Date.now
+            for (copies, from, to) in [(fromA, a, b), (fromB, b, a)] {
+                for (index, copy) in copies.enumerated() {
+                    let old = copy.positionInShelf
+                    copy.shelf = to
+                    copy.positionInShelf = index + 1
+                    entries.append(record(copy, from: from, position: old, to: to, position: index + 1, date: date))
+                }
+            }
+        }
+        AppLog.info("Regal", "Inhalt getauscht: \(Self.name(a)) (\(fromA.count)) ↔ \(Self.name(b)) (\(fromB.count))")
+        return entries
+    }
     /// Takes several copies out of their shelves in one transaction: either all
     /// of them leave and every affected shelf closes its gaps, or none does.
     func unplace(_ copies: [RecordCopy]) throws {
@@ -266,12 +314,13 @@ struct PositionService {
 
     /// Notes a change of place in the history; runs inside a `save`.
     @discardableResult private func record(_ copy: RecordCopy, from: Shelf?, position fromPosition: Int, to: Shelf?, position toPosition: Int,
-                                           clearedMissing: Bool = false, clearedExclusion: Bool = false) -> ShelfHistoryEntry {
+                                           clearedMissing: Bool = false, clearedExclusion: Bool = false,
+                                           date: Date = .now) -> ShelfHistoryEntry {
         let entry = ShelfHistoryEntry(
             copyID: copy.id, artist: copy.release?.displayArtist ?? "", title: copy.release?.displayTitle ?? "",
             fromShelfID: from?.id, fromPosition: from == nil ? 0 : fromPosition, fromName: from.map(Self.name) ?? "",
             toShelfID: to?.id, toPosition: to == nil ? 0 : toPosition, toName: to.map(Self.name) ?? "",
-            clearedMissing: clearedMissing, clearedExclusion: clearedExclusion)
+            clearedMissing: clearedMissing, clearedExclusion: clearedExclusion, date: date)
         context.insert(entry)
         return entry
     }
@@ -306,6 +355,49 @@ struct PositionService {
         }
         let to = back.map { "\(Self.name($0)), Position \(position)" } ?? "ohne Fach"
         AppLog.info("Regal", "Rückgängig: \(Self.name(copy)) wieder \(to)\(entry.clearedMissing ? " · wieder auf der Suchliste" : "")\(entry.clearedExclusion ? " · wieder „Ohne Regalplatz“" : "")")
+    }
+
+    /// Takes several changes back at once – a whole compartment moved or
+    /// swapped: every record returns to its old compartment, in the order it
+    /// stood there. All or nothing: only if each entry can be undone
+    /// (`ShelfHistory.check`), in one transaction.
+    func undo(_ entries: [ShelfHistoryEntry]) throws {
+        guard entries.count > 1 else {
+            if let entry = entries.first { try undo(entry) }
+            return
+        }
+        var back: [(entry: ShelfHistoryEntry, copy: RecordCopy, shelf: Shelf?)] = []
+        for entry in entries {
+            let check = try ShelfHistory.check(entry, in: context)
+            if let blocker = check.blocker { throw LibraryError.undoNotPossible(blocker) }
+            guard let copy = check.copy else { throw LibraryError.undoNotPossible(.recordGone) }
+            back.append((entry, copy, check.fromShelf))
+        }
+        try save {
+            let copies = back.map(\.copy)
+            let ids = Set(copies.map(\.id))
+            // Out first, so the records coming back don't count where they
+            // go: in a swap each compartment still holds the other's.
+            takeOut(copies)
+            let groups = Dictionary(grouping: back.filter { $0.shelf != nil }, by: { $0.shelf!.id })
+            for group in groups.values {
+                let shelf = group[0].shelf!
+                var destination = ordered(shelf).filter { !ids.contains($0.id) }
+                for item in group.sorted(by: { $0.entry.fromPosition < $1.entry.fromPosition }) {
+                    let position = min(max(item.entry.fromPosition, 1), destination.count + 1)
+                    item.copy.shelf = shelf
+                    destination.insert(item.copy, at: position - 1)
+                }
+                renumber(destination)
+            }
+            let missing = Set(back.filter { $0.entry.clearedMissing }.map(\.copy.id))
+            let excluded = Set(back.filter { $0.entry.clearedExclusion }.map(\.copy.id))
+            if !missing.isEmpty { try markMissing(missing, true) }
+            if !excluded.isEmpty { try markExcluded(excluded, true) }
+            let now = Date.now
+            for item in back { item.entry.undoneAt = now }
+        }
+        AppLog.info("Regal", "Rückgängig: \(back.count) Platten wieder in ihren alten Fächern")
     }
 
     /// For the protocol: which record, which compartment.

@@ -883,10 +883,14 @@ struct ShelfPlaceRack: View {
     /// quotes – not "Fach „Fach 2“".
     static func location(of shelf: Shelf, position: Int, joining: Bool, count: Int,
                          labels: ShelfLabels, showsCabinet: Bool) -> String {
-        let place = shelf.positionText(position, joining: joining, count: count)
+        "\(place(of: shelf, labels: labels, showsCabinet: showsCabinet)) · \(shelf.positionText(position, joining: joining, count: count))"
+    }
+
+    /// "Flur · Fach „A – Be“" – the compartment without a place in it.
+    static func place(of shelf: Shelf, labels: ShelfLabels, showsCabinet: Bool) -> String {
         let text = !shelf.isReserved && labels[shelf.id] == nil
-            ? "\(shelf.numberText) · \(place)"
-            : String(localized: "Fach „\(name(of: shelf, labels: labels))“ · \(place)")
+            ? shelf.numberText
+            : String(localized: "Fach „\(name(of: shelf, labels: labels))“")
         guard showsCabinet, let cabinet = shelf.cabinet else { return text }
         return "\(cabinet.name) · \(text)"
     }
@@ -989,4 +993,31 @@ private enum SearchPanelRack {
     static var cell: Color { AppStyle.isAtelier ? AtelierPalette.surface : Color.primary.opacity(0.05) }
     /// The edge of a hollow (locked) compartment, as in the widget's rack.
     static var lockedEdge: Color { AppStyle.isAtelier ? AtelierPalette.ink.opacity(0.2) : Color.primary.opacity(0.2) }
+}
+
+/// The cabinet tabs above a small rack (quick editor, "Inhalt verschieben"),
+/// like those on the shelf page; a menu when the names don't fit side by
+/// side. Compared by names and choice: built from plain values, so a slider
+/// step in the quick editor doesn't measure both variants again.
+struct CabinetSwitch: View, Equatable {
+    struct Option: Equatable { let id: UUID; let name: String }
+    let cabinets: [Option]
+    let shown: UUID
+    let select: (UUID) -> Void
+
+    static func == (a: Self, b: Self) -> Bool { a.cabinets == b.cabinets && a.shown == b.shown }
+
+    var body: some View {
+        let selection = Binding(get: { shown }, set: { select($0) })
+        ViewThatFits(in: .horizontal) {
+            GlassSegmentedPicker(selection: selection, options: cabinets.map(\.id), small: true, separators: true) { id in
+                Text(cabinets.first { $0.id == id }?.name ?? "").lineLimit(1)
+            }
+            .fixedSize()
+            GlassMenuPicker(title: String(localized: "Regal"), selection: selection,
+                            current: cabinets.first { $0.id == shown }?.name ?? "") {
+                ForEach(cabinets, id: \.id) { Text($0.name).tag($0.id) }
+            }
+        }
+    }
 }

@@ -48,6 +48,8 @@ struct KallaxView: View {
     // Last copy taken out of a shelf or moved into another one, kept briefly
     // so the change can be undone (toast button or ⌘Z) instead of confirmed up front.
     @State private var recentChange: RecentShelfChange?
+    /// The compartment whose "Inhalt verschieben" popover is open.
+    @State private var movingShelfID: UUID?
     @State private var pendingDelete: RecordCopy?
     @State private var confirmRemoveSold = false
     /// Count for the question, taken when it is asked – `soldInShelves` walks
@@ -320,7 +322,14 @@ struct KallaxView: View {
                         lockPreview: lockPreview,
                         select: selectShelf,
                         add: { shelf in selectShelf(shelf); startAssignment(shelf) },
-                        menu: shelfMenu(for:)
+                        menu: shelfMenu(for:),
+                        movingID: movingShelfID,
+                        mover: { shelf in
+                            // Fresh state per compartment: a choice made for
+                            // one must never be applied to another.
+                            ShelfContentsMover(shelf: shelf, labels: rangeLabels, done: contentsMoved).id(shelf.id)
+                        },
+                        endMoving: { movingShelfID = nil }
                     )
                     // A compact overview with roughly KALLAX-like proportions, so the
                     // compartment area below (strip + table) gets most of the height.
@@ -678,7 +687,7 @@ struct KallaxView: View {
                 // A shelf locked meanwhile takes no records, and a record marked
                 // "Ohne Regalplatz" or moved again meanwhile stays; nothing to undo then.
                 if entry.canUndo(in: context) {
-                    if entry.target != nil {
+                    if entry.target != nil && !entry.entries.isEmpty {
                         Button("Zeigen") { showMoved(entry) }
                             .appLinkButton()
                     }
@@ -709,6 +718,8 @@ struct KallaxView: View {
             .disabled(locked)
         Button("Sortierung prüfen") { selectShelf(shelf); requests.panel = .sortCheck(ShelfSortCheckRequest(shelf: shelf)) }
             .disabled(locked || shelf.copies.count < 2)
+        Button("Inhalt verschieben") { movingShelfID = shelf.id }
+            .disabled(locked)
         AppMenuDivider()
         if locked {
             Button("Namen ändern") { selectShelf(shelf); showsNameEditor = true }
@@ -1018,20 +1029,39 @@ struct KallaxView: View {
         }
     }
 
+    /// "Inhalt verschieben" closed: after a move or swap the toast says so
+    /// and offers to undo it. A record picked among those moved is let go.
+    private func contentsMoved(_ change: RecentShelfChange?) {
+        movingShelfID = nil
+        guard let change else { return }
+        if let focusCopy, change.involves(focusCopy.id) { self.focusCopy = nil }
+        withAnimation(AppStyle.standardAnimation) { recentChange = change }
+    }
+
     /// The compartment by its label now: the labels follow the move
     /// ("Ma – Mo" may read "A – M" once the record stands in it).
     private func changeMessage(_ entry: RecentShelfChange) -> String {
         guard let target = entry.target else { return String(localized: "Aus Fach entfernt") }
-        guard !target.isDeleted, target.modelContext != nil else { return String(localized: "Verschoben") }
+        if case .contents(swapped: true) = entry.kind { return String(localized: "Fachinhalte getauscht") }
+        let count = entry.entries.count
+        guard !target.isDeleted, target.modelContext != nil else {
+            return entry.copy == nil ? String(localized: "\(count) Platten verschoben") : String(localized: "Verschoben")
+        }
         let name = rangeLabels.prefix(for: target) + ShelfPlaceRack.name(of: target, labels: rangeLabels)
-        return String(localized: "Verschoben nach „\(name)“")
+        return entry.copy == nil ? String(localized: "\(count) Platten verschoben nach „\(name)“")
+                                 : String(localized: "Verschoben nach „\(name)“")
     }
 
     /// Opens the compartment the record was moved to, with the record
-    /// picked. The toast stays its time, so the move can still be undone.
+    /// picked – or the one a compartment's contents went to. The toast
+    /// stays its time, so the move can still be undone.
     private func showMoved(_ entry: RecentShelfChange) {
-        guard !entry.copy.isDeleted, entry.copy.modelContext != nil else { return }
-        showPlaced(entry.copy)
+        if let copy = entry.copy {
+            guard !copy.isDeleted, copy.modelContext != nil else { return }
+            showPlaced(copy)
+        } else if let target = entry.target, !target.isDeleted, target.modelContext != nil {
+            selectShelf(target)
+        }
     }
 
     private func undoChange() {
@@ -1039,7 +1069,7 @@ struct KallaxView: View {
         withAnimation(AppStyle.standardAnimation) { recentChange = nil }
         // Someone may have re-placed the copy meanwhile; don't yank it back.
         guard entry.canUndo(in: context) else { return }
-        do { try PositionService(context: context).undo(entry.entry) }
+        do { try PositionService(context: context).undo(entry.entries) }
         catch { self.error = error.reportedMessage() }
     }
 
@@ -1052,7 +1082,7 @@ struct KallaxView: View {
         // A deleted model must not stay referenced: reading it afterwards
         // (strip selection, undo toast, placement card) would crash.
         if focusCopy?.id == copy.id { focusCopy = nil }
-        if recentChange?.copy.id == copy.id { recentChange = nil }
+        if recentChange?.involves(copy.id) == true { recentChange = nil }
         if placement?.copy.id == copy.id { placement = nil }
         pendingPlacement = nil
         do { try PositionService(context: context).delete(copy) }

@@ -256,30 +256,3 @@ struct ShelfCopyQuickEditor: View {
         }
     }
 }
-
-/// The cabinet tabs above the quick editor's rack, like those on the shelf
-/// page; a menu when the names don't fit side by side. Compared by names
-/// and choice: built from plain values, so a slider step in the editor
-/// doesn't measure both variants again.
-private struct CabinetSwitch: View, Equatable {
-    struct Option: Equatable { let id: UUID; let name: String }
-    let cabinets: [Option]
-    let shown: UUID
-    let select: (UUID) -> Void
-
-    static func == (a: Self, b: Self) -> Bool { a.cabinets == b.cabinets && a.shown == b.shown }
-
-    var body: some View {
-        let selection = Binding(get: { shown }, set: { select($0) })
-        ViewThatFits(in: .horizontal) {
-            GlassSegmentedPicker(selection: selection, options: cabinets.map(\.id), small: true, separators: true) { id in
-                Text(cabinets.first { $0.id == id }?.name ?? "").lineLimit(1)
-            }
-            .fixedSize()
-            GlassMenuPicker(title: String(localized: "Regal"), selection: selection,
-                            current: cabinets.first { $0.id == shown }?.name ?? "") {
-                ForEach(cabinets, id: \.id) { Text($0.name).tag($0.id) }
-            }
-        }
-    }
-}

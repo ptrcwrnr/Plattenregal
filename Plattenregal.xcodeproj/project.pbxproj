@@ -111,6 +111,7 @@
 		883EC343C8D72F372F3B3CE8 /* Plattenregal/Views/Shelf/ShelfCopyItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA726E997F8BE903703737DA /* Plattenregal/Views/Shelf/ShelfCopyItem.swift */; };
 		BE5570F38503F1EF8F34548E /* Plattenregal/Views/Shelf/ShelfTableScrollBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42160CE890532EF9B872DF56 /* Plattenregal/Views/Shelf/ShelfTableScrollBridge.swift */; };
 		47C938722857A1F40B9444D8 /* Plattenregal/Views/Shelf/ShelfCopyQuickEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9844933F5F2E0C3C95962B9A /* Plattenregal/Views/Shelf/ShelfCopyQuickEditor.swift */; };
+		30F218099DAC4EF49A3808B1 /* Plattenregal/Views/Shelf/ShelfContentsMover.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DAD1B979AC34B9D8F63A164 /* Plattenregal/Views/Shelf/ShelfContentsMover.swift */; };
 		FAC78A9E620FCF9F9720B09C /* Plattenregal/Views/Shelf/TableRowClickToggle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 538760D94B849F610AEC36FF /* Plattenregal/Views/Shelf/TableRowClickToggle.swift */; };
 		1DA999A8485EE9DFC05D0000 /* Plattenregal/Views/Shelf/ShelfRequests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36B3FA338250B469D18B3FD6 /* Plattenregal/Views/Shelf/ShelfRequests.swift */; };
 		E57EB11D123931999ADF9452 /* Plattenregal/Views/Shelf/ShelfQuickSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9526C4314AF503B40F412FFD /* Plattenregal/Views/Shelf/ShelfQuickSearch.swift */; };
@@ -318,6 +319,7 @@
 		CA726E997F8BE903703737DA /* Plattenregal/Views/Shelf/ShelfCopyItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Plattenregal/Views/Shelf/ShelfCopyItem.swift; sourceTree = "<group>"; };
 		42160CE890532EF9B872DF56 /* Plattenregal/Views/Shelf/ShelfTableScrollBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Plattenregal/Views/Shelf/ShelfTableScrollBridge.swift; sourceTree = "<group>"; };
 		9844933F5F2E0C3C95962B9A /* Plattenregal/Views/Shelf/ShelfCopyQuickEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Plattenregal/Views/Shelf/ShelfCopyQuickEditor.swift; sourceTree = "<group>"; };
+		5DAD1B979AC34B9D8F63A164 /* Plattenregal/Views/Shelf/ShelfContentsMover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Plattenregal/Views/Shelf/ShelfContentsMover.swift; sourceTree = "<group>"; };
 		538760D94B849F610AEC36FF /* Plattenregal/Views/Shelf/TableRowClickToggle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Plattenregal/Views/Shelf/TableRowClickToggle.swift; sourceTree = "<group>"; };
 		36B3FA338250B469D18B3FD6 /* Plattenregal/Views/Shelf/ShelfRequests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Plattenregal/Views/Shelf/ShelfRequests.swift; sourceTree = "<group>"; };
 		9526C4314AF503B40F412FFD /* Plattenregal/Views/Shelf/ShelfQuickSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Plattenregal/Views/Shelf/ShelfQuickSearch.swift; sourceTree = "<group>"; };
@@ -607,6 +609,7 @@
 				9526C4314AF503B40F412FFD /* Plattenregal/Views/Shelf/ShelfQuickSearch.swift */,
 				538760D94B849F610AEC36FF /* Plattenregal/Views/Shelf/TableRowClickToggle.swift */,
 				9844933F5F2E0C3C95962B9A /* Plattenregal/Views/Shelf/ShelfCopyQuickEditor.swift */,
+				5DAD1B979AC34B9D8F63A164 /* Plattenregal/Views/Shelf/ShelfContentsMover.swift */,
 				42160CE890532EF9B872DF56 /* Plattenregal/Views/Shelf/ShelfTableScrollBridge.swift */,
 				CA726E997F8BE903703737DA /* Plattenregal/Views/Shelf/ShelfCopyItem.swift */,
 				5C91A83AD710A7B6251A7C46 /* Plattenregal/Views/Shelf/ShelfSortCheckView.swift */,
@@ -1039,6 +1042,7 @@
 				E57EB11D123931999ADF9452 /* Plattenregal/Views/Shelf/ShelfQuickSearch.swift in Sources */,
 				FAC78A9E620FCF9F9720B09C /* Plattenregal/Views/Shelf/TableRowClickToggle.swift in Sources */,
 				47C938722857A1F40B9444D8 /* Plattenregal/Views/Shelf/ShelfCopyQuickEditor.swift in Sources */,
+				30F218099DAC4EF49A3808B1 /* Plattenregal/Views/Shelf/ShelfContentsMover.swift in Sources */,
 				BE5570F38503F1EF8F34548E /* Plattenregal/Views/Shelf/ShelfTableScrollBridge.swift in Sources */,
 				883EC343C8D72F372F3B3CE8 /* Plattenregal/Views/Shelf/ShelfCopyItem.swift in Sources */,
 				F488999E37CD18AF2598E831 /* Plattenregal/Views/Shelf/ShelfSortCheckView.swift in Sources */,
