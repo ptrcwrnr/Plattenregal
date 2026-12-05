@@ -1,3 +1,11 @@
+# Verschieben in ein anderes Fach: Leistung, Durchlauf 2 · 05.12.2026
+
+- **Eigenes Fach einmal ermitteln:** `body` hat das Fach der Platte zweimal bestimmt, einmal direkt und einmal über das Zielfach, jeweils mit Existenzprüfung von Platte und Fach. Jetzt wird es einmal bestimmt und an `target(own:)` weitergegeben.
+- **Ausprobiert und verworfen:** Ein Zwischenspeicher für die Fachzählung, nach dem Muster der Menüleistensuche über die Änderungszähler (`libraryVersion`, `placementsVersion`, `shelvesVersion`) und das Fach. Er brachte keinen messbaren Unterschied: 3,30–3,44 s gegenüber 3,37 s, gleicher Messaufbau wie in Durchlauf 1. Ohne Nutzen ist er nur ein zusätzliches Risiko, deshalb nicht übernommen.
+- **Geprüft, ohne Handlungsbedarf:** Nach „Verschieben“ setzt der Editor beim Ausblenden seine Wahl zurück (`stayHere`, weil das Ziel dann das eigene Fach ist). Das kostet eine Zählung je Verschiebung und ändert nichts Sichtbares, denn `PositionService.move` setzt die Platte genau auf die gewählte Position. Eine Sonderbehandlung hätte einen eigenen Sync-Randfall mitgebracht.
+- **Gemessen:** Mit den normalen Demodaten liegen der vorige Commit und diese Fassung gleichauf, beide bei 3,49–3,58 s pro 8 s Ziehen im eigenen und im Zielfach. Die etwas höhere Grundlast gegenüber Durchlauf 1 kommt vom System, nicht vom Code.
+- **Geprüft:** Build ohne Fehler; alle 358 Tests bestanden. Live in der Demo: Zielmodus mit „Kommt in … Pos. 4 von 6“, „Abbrechen“ und „Verschieben“ wie vorher. Die echte App lief weiter und wurde nicht angefasst.
+
 # Verschieben in ein anderes Fach: Leistung, Durchlauf 1 · 05.12.2026
 
 - **Messaufbau:** Demo mit allen 45 Wohnzimmer-Platten in einem Fach (nur für die Messung, nicht committet), Regler in „Exemplar bearbeiten“ per Skript 8 s lang hin und her gezogen (120 Mausereignisse pro Sekunde), CPU-Zeit der App vorher/nachher, je 2–3 Läufe, Debug-Build.

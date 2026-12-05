@@ -39,11 +39,12 @@ struct ShelfCopyQuickEditor: View {
 
     /// The compartment picked, while it can still take the record: not
     /// deleted, locked or put away meanwhile, and not the record's own.
-    private var target: Shelf? {
+    private func target(own: Shelf?) -> Shelf? {
         guard let chosen, Self.exists(chosen), !chosen.isReserved, chosen.isInUse,
-              let own = ownShelf, chosen.id != own.id else { return nil }
+              let own, chosen.id != own.id else { return nil }
         return chosen
     }
+    private var target: Shelf? { target(own: ownShelf) }
 
     /// The last place the slider offers in `shelf`. The record itself never
     /// counts: in its own compartment it can go to any place there is, in
@@ -58,7 +59,7 @@ struct ShelfCopyQuickEditor: View {
 
     var body: some View {
         let own = ownShelf
-        let target = target
+        let target = target(own: own)
         // Counted once per run of `body` (it runs with every step of the
         // slider): the records standing in the compartment the slider is
         // for – its own counts the record, another one doesn't yet.
