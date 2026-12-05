@@ -1,6 +1,6 @@
 # Plattenregal
 
-Native macOS-App für eine private Vinylsammlung: Die Platten kommen aus der eigenen **Discogs-Collection**, Plattenregal weiß zusätzlich, **wo jede Platte im Regal steht**. Swift 6, SwiftUI, SwiftData und Swift Charts, ohne externe Abhängigkeiten. Deployment Target macOS 27.0. Aktueller Projektstand: **1.0.6 (102034)**, Release vorbereitet, DMG gebaut und geprüft (`dist/Plattenregal-1.0.6.dmg`, Hinweise zur Version in `dist/Hinweise-1.0.6.md`), noch nicht auf GitHub veröffentlicht. Neuestes Release ist v1.0.5 vom 4. Dezember 2026; die Webseite nennt 1.0.5. Dokumentation geprüft am **6. November 2026**.
+Native macOS-App für eine private Vinylsammlung: Die Platten kommen aus der eigenen **Discogs-Collection**, Plattenregal weiß zusätzlich, **wo jede Platte im Regal steht**. Swift 6, SwiftUI, SwiftData und Swift Charts, ohne externe Abhängigkeiten. Deployment Target macOS 27.0. Aktueller Projektstand: **1.0.6 (102034)**, veröffentlicht am 5. Dezember 2026 als GitHub-Release v1.0.6 mit DMG (`dist/Plattenregal-1.0.6.dmg`, Text aus `dist/Hinweise-1.0.6.md`); die Webseite nennt 1.0.6. Dokumentation geprüft am **6. November 2026**.
 
 ## Lizenz
 
