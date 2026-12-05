@@ -1060,7 +1060,14 @@ struct KallaxView: View {
             guard !copy.isDeleted, copy.modelContext != nil else { return }
             showPlaced(copy)
         } else if let target = entry.target, !target.isDeleted, target.modelContext != nil {
-            selectShelf(target)
+            // Swapped with an empty compartment: the records went the other way.
+            let source = entry.shelf
+            if case .contents(swapped: true) = entry.kind, target.recordCount() == 0,
+               !source.isDeleted, source.modelContext != nil {
+                selectShelf(source)
+            } else {
+                selectShelf(target)
+            }
         }
     }
 

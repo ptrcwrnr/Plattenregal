@@ -212,7 +212,7 @@ struct RecentShelfChange {
         // into the same `nil` as "nothing in the way".
         do {
             if entries.count == 1 { return try ShelfHistory.check(entries[0], in: context).blocker == nil }
-            return try ShelfHistory.check(entries, in: context) == nil
+            return try ShelfHistory.check(entries, in: context).blocker == nil
         } catch { return false }
     }
 

@@ -640,6 +640,16 @@
         }
       }
     },
+    "In beiden Fächern steht nichts, das getauscht werden könnte." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is nothing in either compartment to swap."
+          }
+        }
+      }
+    },
     "In der Demo gilt das Symbol nur, solange sie läuft." : {
       "localizations" : {
         "en" : {

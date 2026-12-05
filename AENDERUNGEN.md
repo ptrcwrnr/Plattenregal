@@ -1,3 +1,12 @@
+# Ganzes Fach verschieben oder tauschen: Prüfung, Durchlauf 1 · 05.12.2026
+
+- **Absturzschutz:** Das Popover las beim Zeichnen das Regal des angeklickten Fachs, ohne zu prüfen, ob es das Fach noch gibt. Bei einem Zurücksetzen oder einer wiederhergestellten Sicherung während des offenen Popovers wäre ein gelöschtes Modell gelesen worden. Jetzt nur noch nach der Prüfung.
+- **Eindeutige Rücknahme:** Der Verlauf hält als alte Position jetzt den Platz, wie das Fach ihn zeigt (1, 2, 3 …), statt der gespeicherten Nummer. Bei Lücken oder doppelten Nummern (älterer Bestand, Sync) war die Reihenfolge beim Zurücknehmen nicht festgelegt.
+- **Rücknahme mit einer Prüfung:** `PositionService.undo(_ entries:)` prüft alle Platten gemeinsam (`ShelfHistory.check(_ entries:)` liefert jetzt auch Platten und Fächer) statt jede einzeln. Bei 80 Platten sind das vier Abfragen statt 320.
+- **Hinweise:** Zwei leere Fächer im Modus „Tauschen“ sagen „In beiden Fächern steht nichts, das getauscht werden könnte.“ statt einen Tausch anzukündigen (der Knopf war schon aus). „Zeigen“ öffnet nach einem Tausch mit einem leeren Fach das Fach, in dem die Platten jetzt stehen.
+- **Kleinere Punkte:** Die Plattenzahlen werden einmal pro Zeichnen gezählt statt bis zu fünfmal, die Regalliste einmal gebaut. Die Vorauswahl zählt wie überall mit `recordCount()`.
+- **Geprüft:** Build ohne Fehler; alle 362 Tests bestanden, einer neu (Fach mit Lücke und doppelter Nummer: Verlauf mit Plätzen 1–3, Rücknahme in genau der gezeigten Reihenfolge, Gruppenprüfung liefert Platten und Fächer).
+
 # Ganzes Fach verschieben oder tauschen · 05.12.2026
 
 - **Neu:** Rechtsklick aufs Fach → „Inhalt verschieben“ öffnet am Fach ein Popover (`ShelfContentsMover`) mit dem kleinen Regal aus „Exemplar bearbeiten“, ohne Regler. Das angeklickte Fach ist als Quelle vorgewählt (ein leeres nicht). Ein Klick auf ein anderes Fach macht es zum Ziel, ein Klick auf ein gewähltes Fach wählt es wieder ab (die Quelle samt Ziel). Bei mehreren Regalen gibt es den Regal-Umschalter darüber. Gesperrte Fächer sind nicht wählbar.

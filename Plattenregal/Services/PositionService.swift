@@ -147,8 +147,10 @@ struct PositionService {
         try save {
             let date = Date.now
             renumber(staying)
+            // The place as the compartment shows it (its order), not the
+            // stored number: undoing sorts by it, and that must be unambiguous.
             for (index, copy) in moving.enumerated() {
-                let from = copy.positionInShelf, to = staying.count + index + 1
+                let from = index + 1, to = staying.count + index + 1
                 copy.shelf = target
                 copy.positionInShelf = to
                 entries.append(record(copy, from: source, position: from, to: target, position: to, date: date))
@@ -170,10 +172,10 @@ struct PositionService {
             let date = Date.now
             for (copies, from, to) in [(fromA, a, b), (fromB, b, a)] {
                 for (index, copy) in copies.enumerated() {
-                    let old = copy.positionInShelf
+                    // Same order in both: its place, as in `moveContents`.
                     copy.shelf = to
                     copy.positionInShelf = index + 1
-                    entries.append(record(copy, from: from, position: old, to: to, position: index + 1, date: date))
+                    entries.append(record(copy, from: from, position: index + 1, to: to, position: index + 1, date: date))
                 }
             }
         }
@@ -366,12 +368,13 @@ struct PositionService {
             if let entry = entries.first { try undo(entry) }
             return
         }
+        // One check for all (four fetches), not one per record.
+        let check = try ShelfHistory.check(entries, in: context)
+        if let blocker = check.blocker { throw LibraryError.undoNotPossible(blocker) }
         var back: [(entry: ShelfHistoryEntry, copy: RecordCopy, shelf: Shelf?)] = []
         for entry in entries {
-            let check = try ShelfHistory.check(entry, in: context)
-            if let blocker = check.blocker { throw LibraryError.undoNotPossible(blocker) }
-            guard let copy = check.copy else { throw LibraryError.undoNotPossible(.recordGone) }
-            back.append((entry, copy, check.fromShelf))
+            guard let copy = check.copies[entry.copyID] else { throw LibraryError.undoNotPossible(.recordGone) }
+            back.append((entry, copy, entry.fromShelfID.flatMap { check.shelves[$0] }))
         }
         try save {
             let copies = back.map(\.copy)
@@ -379,9 +382,9 @@ struct PositionService {
             // Out first, so the records coming back don't count where they
             // go: in a swap each compartment still holds the other's.
             takeOut(copies)
-            let groups = Dictionary(grouping: back.filter { $0.shelf != nil }, by: { $0.shelf!.id })
-            for group in groups.values {
-                let shelf = group[0].shelf!
+            let returning = back.compactMap { item in item.shelf.map { (entry: item.entry, copy: item.copy, shelf: $0) } }
+            for group in Dictionary(grouping: returning, by: { $0.shelf.id }).values {
+                let shelf = group[0].shelf
                 var destination = ordered(shelf).filter { !ids.contains($0.id) }
                 for item in group.sorted(by: { $0.entry.fromPosition < $1.entry.fromPosition }) {
                     let position = min(max(item.entry.fromPosition, 1), destination.count + 1)

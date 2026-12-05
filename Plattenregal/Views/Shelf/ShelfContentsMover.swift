@@ -31,7 +31,7 @@ struct ShelfContentsMover: View {
     init(shelf: Shelf, labels: ShelfLabels, done: @escaping (RecentShelfChange?) -> Void) {
         self.shelf = shelf; self.labels = labels; self.done = done
         // An empty one gives nothing to move: then the first click picks.
-        _from = State(initialValue: shelf.copies.isEmpty ? nil : shelf)
+        _from = State(initialValue: shelf.recordCount() == 0 ? nil : shelf)
     }
 
     private static func exists(_ model: some PersistentModel) -> Bool { !model.isDeleted && model.modelContext != nil }
@@ -57,7 +57,9 @@ struct ShelfContentsMover: View {
     var body: some View {
         let source = source
         let target = target(source: source)
-        let showsCabinet = cabinets.count > 1
+        let cabinets = cabinets
+        // Counted once per run of `body`: line, hint and button all need them.
+        let counts = Counts(source: source?.recordCount() ?? 0, target: target?.recordCount() ?? 0)
         VStack(alignment: .leading, spacing: AppStyle.rowSpacing) {
             // The mode heads the popover (the menu named it "Inhalt
             // verschieben" already); the hint below keeps it apart from the
@@ -68,11 +70,11 @@ struct ShelfContentsMover: View {
                 }
                 .fixedSize()
                 .accessibilityLabel("Inhalt verschieben")
-                Text(hint(source: source, target: target))
+                Text(hint(source: source, target: target, counts: counts))
                     .font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            rack(source: source, target: target, showsCabinet: showsCabinet)
+            rack(source: source, target: target, cabinets: cabinets, counts: counts)
             if let error {
                 Text(error).font(.caption).foregroundStyle(AppStyle.errorColor)
                     .fixedSize(horizontal: false, vertical: true)
@@ -82,7 +84,7 @@ struct ShelfContentsMover: View {
                 SecondaryButton(title: String(localized: "Abbrechen")) { done(nil) }
                 PrimaryButton(title: mode == .move ? String(localized: "Verschieben") : String(localized: "Tauschen"), action: apply)
                     .keyboardShortcut(.defaultAction)
-                    .disabled(!canApply(source: source, target: target))
+                    .disabled(!canApply(source: source, target: target, counts: counts))
             }
         }
         .padding(AppStyle.cardPadding)
@@ -99,9 +101,12 @@ struct ShelfContentsMover: View {
     /// The cabinet in small, with a switch above it when there is more than
     /// one: the source marked while it is the only pick, outlined once a
     /// target is marked.
-    @ViewBuilder private func rack(source: Shelf?, target: Shelf?, showsCabinet: Bool) -> some View {
-        let cabinets = cabinets
-        let own = [source?.cabinet, shelf.cabinet].compactMap { $0 }.first { Self.exists($0) && $0.isActive } ?? cabinets.first
+    @ViewBuilder private func rack(source: Shelf?, target: Shelf?, cabinets: [Cabinet], counts: Counts) -> some View {
+        let showsCabinet = cabinets.count > 1
+        // The right-clicked compartment may be gone (a reset or restore while
+        // the popover is open): reading a deleted model crashes.
+        let start = Self.exists(shelf) ? shelf.cabinet : nil
+        let own = [source?.cabinet, start].compactMap { $0 }.first { Self.exists($0) && $0.isActive } ?? cabinets.first
         if let own {
             let shown = cabinets.first { $0.id == (shownCabinetID ?? own.id) } ?? own
             VStack(alignment: .leading, spacing: AppStyle.itemSpacing) {
@@ -113,7 +118,7 @@ struct ShelfContentsMover: View {
                 ShelfPlaceRack(
                     caption: target == nil ? String(localized: "Inhalt aus")
                         : mode == .move ? String(localized: "Kommt in") : String(localized: "Tauscht mit"),
-                    location: (target ?? source).map { location(of: $0, showsCabinet: showsCabinet) } ?? String(localized: "Fach wählen"),
+                    location: location(source: source, target: target, counts: counts, showsCabinet: showsCabinet),
                     cabinet: shown,
                     labels: labels,
                     marked: (target ?? source)?.id,
@@ -126,33 +131,40 @@ struct ShelfContentsMover: View {
         }
     }
 
-    /// "Flur · Fach „D – M“ · 8 Platten" – or "· leer".
-    private func location(of shelf: Shelf, showsCabinet: Bool) -> String {
-        let count = shelf.recordCount()
+    /// The records standing in the two picks.
+    private struct Counts { let source: Int; let target: Int }
+
+    /// The rack's line: the target once there is one, else the source –
+    /// "Flur · Fach „D – M“ · 8 Platten" or "· leer".
+    private func location(source: Shelf?, target: Shelf?, counts: Counts, showsCabinet: Bool) -> String {
+        guard let shelf = target ?? source else { return String(localized: "Fach wählen") }
+        let count = target == nil ? counts.source : counts.target
         let place = ShelfPlaceRack.place(of: shelf, labels: labels, showsCabinet: showsCabinet)
         return "\(place) · \(count == 0 ? String(localized: "leer") : Self.records(count))"
     }
 
     /// What the next click does, or what the button will do.
-    private func hint(source: Shelf?, target: Shelf?) -> String {
-        guard let source else { return String(localized: "Klicke auf das Fach, aus dem der Inhalt kommt.") }
-        guard let target else { return String(localized: "Klicke auf das Fach, in das der Inhalt soll.") }
+    private func hint(source: Shelf?, target: Shelf?, counts: Counts) -> String {
+        guard source != nil else { return String(localized: "Klicke auf das Fach, aus dem der Inhalt kommt.") }
+        guard target != nil else { return String(localized: "Klicke auf das Fach, in das der Inhalt soll.") }
         switch mode {
-        case .move where source.recordCount() == 0:
+        case .move where counts.source == 0:
             return String(localized: "In diesem Fach steht nichts, das verschoben werden könnte.")
-        case .move where target.recordCount() == 0:
+        case .move where counts.target == 0:
             return String(localized: "Die Platten kommen in ihrer Reihenfolge in das leere Fach.")
         case .move:
             return String(localized: "Die Platten kommen in ihrer Reihenfolge hinter die, die dort stehen.")
+        case .swap where counts.source == 0 && counts.target == 0:
+            return String(localized: "In beiden Fächern steht nichts, das getauscht werden könnte.")
         case .swap:
             return String(localized: "Beide Fächer tauschen ihren Inhalt, jede Seite in ihrer Reihenfolge.")
         }
     }
 
     /// Moving needs records in the source; swapping in either compartment.
-    private func canApply(source: Shelf?, target: Shelf?) -> Bool {
-        guard let source, let target else { return false }
-        return source.recordCount() > 0 || (mode == .swap && target.recordCount() > 0)
+    private func canApply(source: Shelf?, target: Shelf?, counts: Counts) -> Bool {
+        guard source != nil, target != nil else { return false }
+        return counts.source > 0 || (mode == .swap && counts.target > 0)
     }
 
     /// "1 Platte", "12 Platten".
@@ -178,7 +190,9 @@ struct ShelfContentsMover: View {
     private func apply() {
         // Gone or locked while the popover was open: the button is off then,
         // but Return may come first.
-        guard let source, let target = target(source: source), canApply(source: source, target: target) else { return }
+        guard let source, let target = target(source: source),
+              canApply(source: source, target: target,
+                       counts: Counts(source: source.recordCount(), target: target.recordCount())) else { return }
         do {
             let service = PositionService(context: context)
             let swapped = mode == .swap

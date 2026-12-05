@@ -83,10 +83,19 @@ enum ShelfHistory {
         return Check(copy: copy, fromShelf: fromShelf, blocker: blocker)
     }
 
+    /// What `PositionService.undo(_ entries:)` needs: the records and the
+    /// compartments they go back to, by ID – or why not.
+    struct GroupCheck {
+        var copies: [UUID: RecordCopy]
+        var shelves: [UUID: Shelf]
+        var blocker: Blocker?
+    }
+
     /// Several entries undone together (a whole compartment moved or
-    /// swapped): why not, for the first one in the way; `nil`: all of them
-    /// can. Four fetches however many records – the toast asks while it shows.
-    static func check(_ entries: [ShelfHistoryEntry], in context: ModelContext) throws -> Blocker? {
+    /// swapped): `blocker` for the first one in the way, `nil` when all of
+    /// them can. Four fetches however many records – the toast asks while
+    /// it shows.
+    static func check(_ entries: [ShelfHistoryEntry], in context: ModelContext) throws -> GroupCheck {
         let copyIDs = Array(Set(entries.map(\.copyID)))
         let shelfIDs = Array(Set(entries.compactMap(\.fromShelfID)))
         let copies = try context.fetch(FetchDescriptor<RecordCopy>(predicate: #Predicate { copyIDs.contains($0.id) }))
@@ -100,12 +109,16 @@ enum ShelfHistory {
         let copyByID = Dictionary(copies.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         let shelfByID = Dictionary(shelves.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         let excludedIDs = Set(excluded.map(\.copyID))
+        var result = GroupCheck(copies: copyByID, shelves: shelfByID)
         for entry in entries {
             if let blocker = blocker(entry, isNewest: newestOpen[entry.copyID] == entry.id, copy: copyByID[entry.copyID],
                                      fromShelf: entry.fromShelfID.flatMap { shelfByID[$0] },
-                                     excluded: excludedIDs.contains(entry.copyID)) { return blocker }
+                                     excluded: excludedIDs.contains(entry.copyID)) {
+                result.blocker = blocker
+                break
+            }
         }
-        return nil
+        return result
     }
 
     /// The list at once: for each entry (by ID) why it can't be undone;

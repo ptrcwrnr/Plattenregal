@@ -450,6 +450,29 @@ extension AllTests {
             #expect(titles(rack.eket) == ["Stronger", "Kernkraft 400"] && positions(rack.eket) == [1, 2])
         }
 
+        /// Stored numbers with a gap and a tie (an old store, a sync): the
+        /// history keeps the places as the compartment shows them, so undoing
+        /// brings back exactly that order.
+        @Test func compartmentMovesKeepTheOrderShownWhateverTheStoredNumbers() throws {
+            let rack = try rack()
+            let moby = try rack.positions.insert(release: Release(artist: "Moby", title: "Play"), shelf: rack.kallax, position: 2)
+            let shown = PositionService.inShelfOrder(rack.kallax.copies).map(\.id)
+            for copy in rack.kallax.copies { copy.positionInShelf = copy.id == moby.id ? 7 : 4 }
+            try rack.context.save()
+            let before = PositionService.inShelfOrder(rack.kallax.copies).map(\.id)
+            #expect(Set(before) == Set(shown))
+            let entries = try rack.positions.swapContents(of: rack.kallax, with: rack.eket)
+            let fromKallax = entries.filter { $0.fromShelfID == rack.kallax.id }
+            #expect(fromKallax.map(\.fromPosition) == [1, 2, 3])
+            #expect(fromKallax.map(\.copyID) == before)
+            // The group check hands over what undoing needs, in four fetches.
+            let check = try ShelfHistory.check(entries, in: rack.context)
+            #expect(check.blocker == nil && check.copies.count == 5 && check.shelves.count == 2)
+            try rack.positions.undo(entries)
+            #expect(PositionService.inShelfOrder(rack.kallax.copies).map(\.id) == before)
+            #expect(positions(rack.kallax) == [1, 2, 3])
+        }
+
         @Test func compartmentMovesRefuseWhatCantWork() throws {
             let rack = try rack()
             let cabinets = CabinetService(context: rack.context)
