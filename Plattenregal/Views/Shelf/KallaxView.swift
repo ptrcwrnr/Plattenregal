@@ -1079,7 +1079,7 @@ struct KallaxView: View {
         withAnimation(AppStyle.standardAnimation) { recentChange = nil }
         // Someone may have re-placed the copy meanwhile; don't yank it back.
         guard entry.canUndo(in: context) else { return }
-        do { try PositionService(context: context).undo(entry.entries) }
+        do { try PositionService(context: context).undo(entry.entries, known: entry.known) }
         catch { self.error = error.reportedMessage() }
     }
 

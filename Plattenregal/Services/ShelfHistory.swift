@@ -85,6 +85,13 @@ enum ShelfHistory {
 
     /// What `PositionService.undo(_ entries:)` needs: the records and the
     /// compartments they go back to, by ID – or why not.
+    /// Records and compartments a caller already holds, for `check` and
+    /// `PositionService.undo(_:known:)` without fetching them.
+    struct Known {
+        let copies: [RecordCopy]
+        let shelves: [Shelf]
+    }
+
     struct GroupCheck {
         var copies: [UUID: RecordCopy]
         var shelves: [UUID: Shelf]

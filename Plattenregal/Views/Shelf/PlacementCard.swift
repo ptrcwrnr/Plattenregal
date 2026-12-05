@@ -189,6 +189,15 @@ struct RecentShelfChange {
         if case .record(let copy) = kind { copy } else { nil }
     }
 
+    /// A compartment's records stand in the two compartments the toast
+    /// holds while nothing changed since: read from there for checking and
+    /// undoing, not fetched (see `ShelfHistory.check(_:copies:shelves:in:)`).
+    /// `nil` for a single record, or when a compartment is gone.
+    var known: ShelfHistory.Known? {
+        guard copy == nil, let target, Self.exists(shelf), Self.exists(target) else { return nil }
+        return ShelfHistory.Known(copies: shelf.copies + target.copies, shelves: [shelf, target])
+    }
+
     /// Whether `id` is one of the records it moved (a deleted record must
     /// drop the toast: reading it afterwards would crash).
     func involves(_ id: UUID) -> Bool {
@@ -212,18 +221,14 @@ struct RecentShelfChange {
         // into the same `nil` as "nothing in the way".
         do {
             if entries.count == 1 { return try ShelfHistory.check(entries[0], in: context).blocker == nil }
-            // A compartment's records stand in the two compartments the toast
-            // holds while nothing changed since; read from there, not fetched
-            // (see `ShelfHistory.check(_:copies:shelves:in:)`).
-            guard let target, Self.exists(target) else { return false }
             // The page runs its body several times while the toast shows
             // (the move's labels, its animation); the answer only changes
             // with a saved change, and every one bumps one of these.
             let changes = LibraryChanges.shared
             let key = [changes.placementsVersion, changes.shelvesVersion, changes.libraryVersion]
-            if let known = memo.answer, memo.key == key { return known }
-            let answer = try ShelfHistory.check(entries, copies: shelf.copies + target.copies, shelves: [shelf, target],
-                                                in: context).blocker == nil
+            if let answer = memo.answer, memo.key == key { return answer }
+            guard let known else { return false }
+            let answer = try ShelfHistory.check(entries, copies: known.copies, shelves: known.shelves, in: context).blocker == nil
             memo.key = key; memo.answer = answer
             return answer
         } catch { return false }

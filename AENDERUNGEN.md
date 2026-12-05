@@ -1,3 +1,11 @@
+# Ganzes Fach verschieben oder tauschen: Leistung, Durchlauf 2 · 05.12.2026
+
+- **„Rückgängig“ ohne Nachladen:** Auch die Rücknahme selbst fragte Platten und Fächer neu ab. Jetzt reicht die Meldung, was sie hält (`RecentShelfChange.known`, `PositionService.undo(_:known:)`), und die Prüfung liest es von dort. Das bringt rund 7 ms weniger bei 334 Platten (129 statt 136 ms). Der Rest ist die Zuordnung je Platte und das Speichern; beides ist nötig (die Sammelzuordnung ist aus Durchlauf 1 verworfen).
+- **Merker zuerst:** Die Meldung schlägt ihre gemerkte Antwort nach, bevor sie die Plattenliste der beiden Fächer zusammenstellt.
+- **Durchgesehen ohne Befund:** Popover (zählt einmal je Zeichnen, die Regalliste wird einmal gebaut), Rechtsklick-Menü, Popover je Fach (der Inhalt entsteht erst beim Öffnen), Meldungstext (liest die Beschriftungen, die die Seite schon hat), Verlaufsansicht (liest nur gespeicherte Namen).
+- **Bewusst so gelassen:** Vor jeder Änderung ermittelt `PositionService.shelfNames` die Fachnamen mit einem eigenen Beschriftungsspeicher, getrennt von dem der Regalseite (rund 6 ms je Änderung). Ein gemeinsamer Speicher spart das, würde aber den Dienst an die Seite binden.
+- **Geprüft:** Build ohne Fehler; alle 364 Tests bestanden. Live in der Demo (die echte App lief weiter und wurde nicht angefasst): „Bj – Da“ mit „Ma – Mo“ getauscht, die Meldung „Fachinhalte getauscht“ bot „Zeigen“ und „Rückgängig“; „Rückgängig“ stellte beide Fächer wieder her.
+
 # Ganzes Fach verschieben oder tauschen: Leistung, Durchlauf 1 · 05.12.2026
 
 - **Meldung ohne Nachladen:** Die Rückgängig-Prüfung der Meldung fragte Platten und Fächer bei jedem Zeichnen neu ab, rund 18 ms bei 334 Platten (Debug, 2000 Platten im Bestand). Diese Abfrage ließ SwiftData außerdem die Fachinhalte neu laden, sodass die Regalseite danach für ihre Beschriftungen 10–11 ms statt 5,5 ms brauchte. Jetzt liest sie die Platten aus den beiden Fächern, die sie ohnehin hält (`ShelfHistory.check(_:copies:shelves:in:)`), und fragt nur noch den Verlauf ab. Die „Ohne Regalplatz“-Marken fragt sie nur ab, wenn Platten herausgenommen wurden. Die Antwort merkt sie sich bis zur nächsten gespeicherten Änderung (die Zähler in `LibraryChanges`). Ergebnis: erstes Zeichnen rund 14 ms, jedes weitere 0,5 ms, und die Seite danach wieder 5,4 ms.

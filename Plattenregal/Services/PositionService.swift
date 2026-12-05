@@ -387,13 +387,18 @@ struct PositionService {
     /// swapped: every record returns to its old compartment, in the order it
     /// stood there. All or nothing: only if each entry can be undone
     /// (`ShelfHistory.check`), in one transaction.
-    func undo(_ entries: [ShelfHistoryEntry]) throws {
+    ///
+    /// `known`: the records and compartments when the caller holds them (the
+    /// toast holds both compartments of a compartment move), so they aren't
+    /// fetched – see `ShelfHistory.check(_:copies:shelves:in:)`.
+    func undo(_ entries: [ShelfHistoryEntry], known: ShelfHistory.Known? = nil) throws {
         guard entries.count > 1 else {
             if let entry = entries.first { try undo(entry) }
             return
         }
-        // One check for all (four fetches), not one per record.
-        let check = try ShelfHistory.check(entries, in: context)
+        // One check for all (at most four fetches), not one per record.
+        let check = try known.map { try ShelfHistory.check(entries, copies: $0.copies, shelves: $0.shelves, in: context) }
+            ?? ShelfHistory.check(entries, in: context)
         if let blocker = check.blocker { throw LibraryError.undoNotPossible(blocker) }
         var back: [(entry: ShelfHistoryEntry, copy: RecordCopy, shelf: Shelf?)] = []
         for entry in entries {
