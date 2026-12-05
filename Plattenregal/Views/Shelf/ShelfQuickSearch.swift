@@ -923,6 +923,9 @@ struct ShelfPlaceRack: View {
                 }
                 .accessibilityLabel(String(localized: "Fach „\(Self.name(of: shelf, labels: labels))“"))
                 .accessibilityAddTraits(shelf.id == marked ? .isSelected : [])
+        } else if let shelf, choose != nil, shelf.isReserved {
+            // To pick from, a locked compartment says why it can't be picked.
+            cell(shelf).help(String(localized: "Fach gesperrt"))
         } else {
             cell(shelf)
         }

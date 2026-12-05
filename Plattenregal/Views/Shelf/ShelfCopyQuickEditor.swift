@@ -155,6 +155,13 @@ struct ShelfCopyQuickEditor: View {
         .frame(width: AppStyle.popoverWidth)
         .fixedSize(horizontal: false, vertical: true)
         .animation(AppStyle.quickAnimation, value: target?.id)
+        // The compartment picked stopped taking records (locked, deleted or
+        // put away by a restore or sync meanwhile): back to the record's own,
+        // or the slider would go on with a place in the other one – and its
+        // next step saved that place in the record's own compartment.
+        .onChange(of: target?.id) { _, id in
+            if id == nil && chosen != nil { stayHere() }
+        }
         .onAppear { if let own { position = min(max(copy.positionInShelf, 1), lastPosition(in: own)) } }
         // Closed in the middle of a drag: the place shown is kept. Otherwise
         // every step was saved already, and `position` may be older than

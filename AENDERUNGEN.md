@@ -1,3 +1,12 @@
+# Verschieben in ein anderes Fach: Prüfung, Durchlauf 2 · 05.12.2026
+
+- **Regler nach weggefallenem Zielfach:** Wurde ein gewähltes Zielfach ungültig (gesperrt, gelöscht, Regal deaktiviert), zeigte der Editor wieder das eigene Fach, behielt aber die Position aus dem Zielfach. Der nächste Reglerschritt hätte die Platte im eigenen Fach an diese Stelle gesetzt. Jetzt kehrt er dann ganz zum eigenen Fach und dessen Platz zurück (`onChange` auf das Ziel).
+- **„Zeigen“ lässt die Meldung stehen:** Nach „Zeigen“ bleibt die Meldung ihre 6 Sekunden, so lässt sich das Verschieben auch dort noch zurücknehmen (Knopf oder ⌘Z).
+- **Gesperrte Fächer** im kleinen Regal des Editors zeigen beim Überfahren „Fach gesperrt“ statt des Hinweises, man könne sie anklicken.
+- **Durchgesehen ohne Befund:** Speichern im eigenen Fach (unverändert sofort, beim Schließen mitten im Ziehen der gezeigte Platz), Schließen ohne „Verschieben“ (keine Änderung), Positionsgrenzen im Zielfach (eins mehr als dort steht, leeres Fach nur Platz 1), „Gesucht“ bleibt beim Verschieben wie bei jeder Verschiebung von Hand, Verlaufseintrag und Rücknahme in beide Richtungen, Zusammenspiel mit dem zurückgestellten Neuladen der Fachliste, Bedienungshilfen (jedes wählbare Fach ein Knopf mit Namen, das gewählte als ausgewählt).
+- **Live geprüft in der Demo** (Modern; die echte App lief weiter und wurde nicht angefasst): Verschieben ins andere Regal (Flur) und Bestätigen mit Return, „Zeigen“ wechselt ins Regal Flur und markiert die Platte, die Meldung bleibt; dieselbe Bedienung aus der Listenansicht (Doppelklick auf eine Zeile) bis in ein leeres Fach, das danach „J“ heißt, und die Meldung nennt diesen neuen Namen. Danach Raster wieder eingestellt.
+- **Geprüft:** Build ohne Fehler und ohne Warnungen in den geänderten Dateien, alle 357 Tests bestanden.
+
 # Verschieben in ein anderes Fach: Prüfung, Durchlauf 1 · 05.12.2026
 
 - **Absturzschutz im Editor:** „Exemplar bearbeiten“ las Platte, Fach und Regal ohne Prüfung. Wird bei offenem Popover zurückgesetzt oder eine Sicherung wiederhergestellt, sind sie gelöscht, und die Fachliste stellt ihr Neuladen zurück, bis das Popover zu ist. Jetzt geht jeder Zugriff über `ownShelf`, das nur ein vorhandenes Fach einer vorhandenen Platte liefert; Kopfzeile, Raster und Regler lesen nichts Gelöschtes mehr.

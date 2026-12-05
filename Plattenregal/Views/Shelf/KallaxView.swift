@@ -1027,9 +1027,9 @@ struct KallaxView: View {
         return String(localized: "Verschoben nach „\(name)“")
     }
 
-    /// Opens the compartment the record was moved to, with the record picked.
+    /// Opens the compartment the record was moved to, with the record
+    /// picked. The toast stays its time, so the move can still be undone.
     private func showMoved(_ entry: RecentShelfChange) {
-        withAnimation(AppStyle.standardAnimation) { recentChange = nil }
         guard !entry.copy.isDeleted, entry.copy.modelContext != nil else { return }
         showPlaced(entry.copy)
     }
