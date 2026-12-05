@@ -134,7 +134,7 @@ struct PositionService {
     }
     /// "Inhalt verschieben": every record of `source` goes behind those in
     /// `target`, in its order; `source` is empty then. One transaction, one
-    /// history entry per record, all with the same time. Returns the
+    /// history entry per record (`groupDate`). Returns the
     /// entries (none when there was nothing to move), for the toast's
     /// "Rückgängig" (`undo(_ entries:)`).
     @discardableResult func moveContents(of source: Shelf, to target: Shelf) throws -> [ShelfHistoryEntry] {
@@ -146,14 +146,17 @@ struct PositionService {
         var entries: [ShelfHistoryEntry] = []
         try save {
             let date = Date.now
+            var index = 0
             renumber(staying)
             // The place as the compartment shows it (its order), not the
             // stored number: undoing sorts by it, and that must be unambiguous.
-            for (index, copy) in moving.enumerated() {
-                let from = index + 1, to = staying.count + index + 1
+            for (place, copy) in moving.enumerated() {
+                let from = place + 1, to = staying.count + place + 1
                 copy.shelf = target
                 copy.positionInShelf = to
-                entries.append(record(copy, from: source, position: from, to: target, position: to, date: date))
+                entries.append(record(copy, from: source, position: from, to: target, position: to,
+                                      date: Self.groupDate(date, index)))
+                index += 1
             }
         }
         AppLog.info("Regal", "Inhalt von \(Self.name(source)) (\(moving.count) Platte(n)) hinten an \(Self.name(target)) angehängt")
@@ -170,18 +173,27 @@ struct PositionService {
         var entries: [ShelfHistoryEntry] = []
         try save {
             let date = Date.now
+            var index = 0
             for (copies, from, to) in [(fromA, a, b), (fromB, b, a)] {
-                for (index, copy) in copies.enumerated() {
+                for (place, copy) in copies.enumerated() {
                     // Same order in both: its place, as in `moveContents`.
                     copy.shelf = to
-                    copy.positionInShelf = index + 1
-                    entries.append(record(copy, from: from, position: index + 1, to: to, position: index + 1, date: date))
+                    copy.positionInShelf = place + 1
+                    entries.append(record(copy, from: from, position: place + 1, to: to, position: place + 1,
+                                          date: Self.groupDate(date, index)))
+                    index += 1
                 }
             }
         }
         AppLog.info("Regal", "Inhalt getauscht: \(Self.name(a)) (\(fromA.count)) ↔ \(Self.name(b)) (\(fromB.count))")
         return entries
     }
+    /// The time of a group's `index`th entry: a millisecond earlier each, so
+    /// the history (newest first, by time alone) lists them in the
+    /// compartment's order, always the same – with one time for all, their
+    /// order there was left to the store.
+    static func groupDate(_ date: Date, _ index: Int) -> Date { date.addingTimeInterval(-Double(index) / 1000) }
+
     /// Takes several copies out of their shelves in one transaction: either all
     /// of them leave and every affected shelf closes its gaps, or none does.
     func unplace(_ copies: [RecordCopy]) throws {

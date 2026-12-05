@@ -410,7 +410,10 @@ extension AllTests {
             #expect(titles(rack.eket) == ["Stronger", "Kernkraft 400", "Gold", "Anjunabeats Archive 02"])
             #expect(positions(rack.eket) == [1, 2, 3, 4])
             #expect(rack.kallax.copies.isEmpty)
-            #expect(entries.count == 2 && Set(entries.map(\.date)).count == 1)
+            // A millisecond apart each, in the compartment's order: the
+            // history lists them the same way every time.
+            #expect(entries.count == 2 && entries[0].date > entries[1].date)
+            #expect(try ShelfHistory.entries(in: rack.context).prefix(2).map(\.id) == entries.map(\.id))
             #expect(entries.map(\.toPosition) == [3, 4] && entries.map(\.fromPosition) == [1, 2])
             let change = RecentShelfChange(contentsOf: rack.kallax, swapped: false, entries: entries, target: rack.eket)
             #expect(change.copy == nil && change.canUndo(in: rack.context))

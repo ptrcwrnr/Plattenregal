@@ -174,7 +174,7 @@ struct KallaxView: View {
     private func forgetCopies() {
         requests.panel = nil
         focusCopy = nil; placement = nil; pendingPlacement = nil; recentChange = nil
-        pendingDelete = nil; confirmRemoveSold = false
+        pendingDelete = nil; confirmRemoveSold = false; movingShelfID = nil
     }
 
     private func setMissing(_ copy: RecordCopy, _ missing: Bool) {
@@ -436,7 +436,7 @@ struct KallaxView: View {
         // the locations: the sheet's list and target shelf may be stale or gone.
         .onObservedChange(of: { changes.shelvesVersion }) { _, _ in
             if case .assignment = requests.panel { AppLog.info("Regal", "„Platte hinzufügen“ geschlossen: Regale wurden in den Einstellungen geändert") }
-            requests.panel = nil; showsNameEditor = false
+            requests.panel = nil; showsNameEditor = false; movingShelfID = nil
         }
         // "Alles zurücksetzen" deleted every record: nothing here may keep
         // pointing at one – reading a deleted model crashes.
@@ -770,7 +770,10 @@ struct KallaxView: View {
                 cancelPlacement()
             }
         }
-        if highlight != shelf.id { showsNameEditor = false }
+        // Another compartment (another cabinet, by shortcut too): the
+        // compartment the popover hangs on may leave the screen, and a
+        // leftover ID would open it again once it is back.
+        if highlight != shelf.id { showsNameEditor = false; movingShelfID = nil }
         withAnimation(AppStyle.standardAnimation) { highlight = shelf.id }
         // Opening the compartment the card points to: a placed record is
         // picked out there, as if the card had opened it.
