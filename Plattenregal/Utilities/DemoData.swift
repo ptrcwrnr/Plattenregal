@@ -105,10 +105,13 @@ enum DemoData {
     private static func insertHistory(copies: [RecordCopy], living: [Shelf], hall: [Shelf], now: Date, in context: ModelContext) {
         func copy(_ artist: String) -> RecordCopy? { copies.first { $0.release?.artist == artist } }
         func hoursAgo(_ hours: Int) -> Date { now.addingTimeInterval(-Double(hours) * 3_600) }
+        // Named as the shelf page shows them, like entries the app writes.
+        let names = PositionService(context: context).shelfNames(for: living + hall)
+        func name(_ shelf: Shelf) -> String { names[shelf.id] ?? PositionService.name(shelf) }
         func entry(_ copy: RecordCopy, from: Shelf?, _ fromPosition: Int, to: Shelf?, _ toPosition: Int, at date: Date) -> ShelfHistoryEntry {
             let entry = ShelfHistoryEntry(copyID: copy.id, artist: copy.release?.displayArtist ?? "", title: copy.release?.displayTitle ?? "",
-                                          fromShelfID: from?.id, fromPosition: from == nil ? 0 : fromPosition, fromName: from.map(PositionService.name) ?? "",
-                                          toShelfID: to?.id, toPosition: to == nil ? 0 : toPosition, toName: to.map(PositionService.name) ?? "",
+                                          fromShelfID: from?.id, fromPosition: from == nil ? 0 : fromPosition, fromName: from.map(name) ?? "",
+                                          toShelfID: to?.id, toPosition: to == nil ? 0 : toPosition, toName: to.map(name) ?? "",
                                           date: date)
             context.insert(entry)
             return entry

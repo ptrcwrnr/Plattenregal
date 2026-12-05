@@ -35,7 +35,11 @@ struct ShelfLabels: Equatable {
     /// "Regal 2 · " or "".
     func prefix(for shelf: Shelf) -> String {
         guard let name = cabinetNames[shelf.id] else { return "" }
-        return shelf.isInUse ? "\(name) · " : String(localized: "\(name) (inaktiv) · ")
+        return Self.prefix(name, inUse: shelf.isInUse)
+    }
+    /// "Regal 2 · ", "Regal 2 (inaktiv) · ".
+    static func prefix(_ cabinetName: String, inUse: Bool) -> String {
+        inUse ? "\(cabinetName) · " : String(localized: "\(cabinetName) (inaktiv) · ")
     }
 }
 

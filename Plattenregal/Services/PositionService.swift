@@ -99,6 +99,9 @@ struct PositionService {
         let from = copy.shelf.map { "\(Self.name($0)), Position \(copy.positionInShelf)" } ?? "ohne Fach"
         var foundAgain = false
         var entry: ShelfHistoryEntry?
+        // Before anything changes, and only when an entry will be written.
+        let writes = copy.shelf?.id != shelf.id || copy.positionInShelf != position
+        let names = writes ? shelfNames(for: [copy.shelf, shelf]) : [:]
         try save {
             let oldShelf = copy.shelf, oldPosition = copy.positionInShelf
             var destination = ordered(shelf, excluding: copy.id)
@@ -110,7 +113,7 @@ struct PositionService {
             if found { foundAgain = try markMissing([copy.id], false) }
             // Put down where it stood: nothing happened.
             if oldShelf?.id != shelf.id || oldPosition != position {
-                entry = record(copy, from: oldShelf, position: oldPosition, to: shelf, position: position,
+                entry = record(copy, from: oldShelf, position: oldPosition, to: shelf, position: position, names: names,
                                clearedMissing: foundAgain, clearedExclusion: wasExcluded)
             }
         }
@@ -121,12 +124,13 @@ struct PositionService {
     @discardableResult func unplace(_ copy: RecordCopy) throws -> ShelfHistoryEntry? {
         let from = copy.shelf.map(Self.name) ?? "ohne Fach"
         var entry: ShelfHistoryEntry?
+        let names = shelfNames(for: [copy.shelf])
         try save {
             let oldShelf = copy.shelf, oldPosition = copy.positionInShelf
             copy.shelf = nil; copy.positionInShelf = 0
             if let oldShelf {
                 renumber(ordered(oldShelf, excluding: copy.id))
-                entry = record(copy, from: oldShelf, position: oldPosition, to: nil, position: 0)
+                entry = record(copy, from: oldShelf, position: oldPosition, to: nil, position: 0, names: names)
             }
         }
         AppLog.info("Regal", "\(Self.name(copy)) aus \(from) genommen")
@@ -144,6 +148,7 @@ struct PositionService {
         guard !moving.isEmpty else { return [] }
         let staying = ordered(target)
         var entries: [ShelfHistoryEntry] = []
+        let names = shelfNames(for: [source, target])
         try save {
             let date = Date.now
             var index = 0
@@ -154,7 +159,7 @@ struct PositionService {
                 let from = place + 1, to = staying.count + place + 1
                 copy.shelf = target
                 copy.positionInShelf = to
-                entries.append(record(copy, from: source, position: from, to: target, position: to,
+                entries.append(record(copy, from: source, position: from, to: target, position: to, names: names,
                                       date: Self.groupDate(date, index)))
                 index += 1
             }
@@ -171,6 +176,7 @@ struct PositionService {
         let fromA = ordered(a), fromB = ordered(b)
         guard !fromA.isEmpty || !fromB.isEmpty else { return [] }
         var entries: [ShelfHistoryEntry] = []
+        let names = shelfNames(for: [a, b])
         try save {
             let date = Date.now
             var index = 0
@@ -179,7 +185,7 @@ struct PositionService {
                     // Same order in both: its place, as in `moveContents`.
                     copy.shelf = to
                     copy.positionInShelf = place + 1
-                    entries.append(record(copy, from: from, position: place + 1, to: to, position: place + 1,
+                    entries.append(record(copy, from: from, position: place + 1, to: to, position: place + 1, names: names,
                                           date: Self.groupDate(date, index)))
                     index += 1
                 }
@@ -199,9 +205,10 @@ struct PositionService {
     func unplace(_ copies: [RecordCopy]) throws {
         // The confirmation may come after the last one left by other means.
         guard !copies.isEmpty else { return }
+        let names = shelfNames(for: copies.map(\.shelf))
         try save {
             for copy in copies {
-                if let shelf = copy.shelf { record(copy, from: shelf, position: copy.positionInShelf, to: nil, position: 0) }
+                if let shelf = copy.shelf { record(copy, from: shelf, position: copy.positionInShelf, to: nil, position: 0, names: names) }
             }
             takeOut(copies)
         }
@@ -327,13 +334,15 @@ struct PositionService {
     // MARK: History ("Verlauf")
 
     /// Notes a change of place in the history; runs inside a `save`.
+    /// `names`: `shelfNames(for:)`, taken before the change.
     @discardableResult private func record(_ copy: RecordCopy, from: Shelf?, position fromPosition: Int, to: Shelf?, position toPosition: Int,
-                                           clearedMissing: Bool = false, clearedExclusion: Bool = false,
+                                           names: [UUID: String], clearedMissing: Bool = false, clearedExclusion: Bool = false,
                                            date: Date = .now) -> ShelfHistoryEntry {
+        func name(_ shelf: Shelf) -> String { names[shelf.id] ?? Self.name(shelf) }
         let entry = ShelfHistoryEntry(
             copyID: copy.id, artist: copy.release?.displayArtist ?? "", title: copy.release?.displayTitle ?? "",
-            fromShelfID: from?.id, fromPosition: from == nil ? 0 : fromPosition, fromName: from.map(Self.name) ?? "",
-            toShelfID: to?.id, toPosition: to == nil ? 0 : toPosition, toName: to.map(Self.name) ?? "",
+            fromShelfID: from?.id, fromPosition: from == nil ? 0 : fromPosition, fromName: from.map(name) ?? "",
+            toShelfID: to?.id, toPosition: to == nil ? 0 : toPosition, toName: to.map(name) ?? "",
             clearedMissing: clearedMissing, clearedExclusion: clearedExclusion, date: date)
         context.insert(entry)
         return entry
@@ -414,6 +423,45 @@ struct PositionService {
         }
         AppLog.info("Regal", "Rückgängig: \(back.count) Platten wieder in ihren alten Fächern")
     }
+
+    /// The compartments as the shelf page names them right now – "Flur ·
+    /// A – Be", with the cabinet only when there is more than one – for the
+    /// history, which keeps the names of the time: a swap trades two labels,
+    /// a move may shift one, and later moves change them again. Taken before
+    /// the change. Only the cabinets involved are labelled (a label depends
+    /// on its cabinet's other compartments, never on another cabinet), and
+    /// their ends are kept per compartment while its records stay the same
+    /// (`ShelfLabelsCache`): only compartments that changed since are read
+    /// again (2000 records, Debug: 5–11 ms).
+    func shelfNames(for shelves: [Shelf?]) -> [UUID: String] {
+        let wanted = shelves.compactMap { $0 }.filter { !$0.isDeleted && $0.modelContext != nil }
+        guard !wanted.isEmpty else { return [:] }
+        // Through the cabinets' relationship, not a fetch: fetching hands
+        // back the compartments with their records to load again, and
+        // reading them for the cache's fingerprints then took 30 ms more.
+        var group: [Shelf] = []
+        var seen = Set<UUID>()
+        for shelf in wanted {
+            guard let cabinet = shelf.cabinet else {
+                // No cabinet yet (before the first is set up): that one alphabet.
+                group = (try? context.fetch(FetchDescriptor<Shelf>(predicate: #Predicate { $0.cabinet == nil }))) ?? wanted
+                seen = []
+                break
+            }
+            if seen.insert(cabinet.id).inserted { group += cabinet.shelves }
+        }
+        let labels = Self.labelsCache.labels(for: group, style: ShelfRangeLabels.currentStyle)
+        // The cabinet's name only when there are several, as on the shelf
+        // page; a count, no records loaded.
+        let several = ((try? context.fetchCount(FetchDescriptor<Cabinet>())) ?? 1) > 1
+        var names: [UUID: String] = [:]
+        for shelf in wanted {
+            let prefix = several ? shelf.cabinet.map { ShelfLabels.prefix($0.name, inUse: shelf.isInUse) } ?? "" : ""
+            names[shelf.id] = prefix + (labels[shelf.id] ?? shelf.title)
+        }
+        return names
+    }
+    private static let labelsCache = ShelfLabelsCache()
 
     /// For the protocol: which record, which compartment.
     static func name(_ copy: RecordCopy) -> String {

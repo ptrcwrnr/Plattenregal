@@ -11,7 +11,6 @@ struct ShelfHistoryRequest: Identifiable {
 /// back where it stood before (see `PositionService.undo`); the panel stays
 /// open, so several changes can be taken back one after the other.
 struct ShelfHistoryView: View {
-    let labels: ShelfLabels
     @Environment(\.modelContext) private var context
     @Query(sort: \ShelfHistoryEntry.date, order: .reverse) private var entries: [ShelfHistoryEntry]
     @State private var error: String?
@@ -64,7 +63,7 @@ struct ShelfHistoryView: View {
                                     .foregroundStyle(.secondary)
                                 ForEach(group.entries) { entry in
                                     ShelfHistoryRow(entry: entry, copy: copies[entry.copyID],
-                                                    what: what(entry, shelves: shelves), blocker: blockers[entry.id]) {
+                                                    what: what(entry), blocker: blockers[entry.id]) {
                                         undo(entry)
                                     }
                                     .padding(.bottom, AppStyle.itemSpacing)
@@ -92,9 +91,12 @@ struct ShelfHistoryView: View {
     }
 
     /// What happened, in two lines: where to, and the position.
-    private func what(_ entry: ShelfHistoryEntry, shelves: [UUID: Shelf]) -> (headline: String, detail: String) {
-        let from = name(entry.fromShelfID, fallback: entry.fromName, shelves: shelves)
-        let to = name(entry.toShelfID, fallback: entry.toName, shelves: shelves)
+    /// The compartments as they were named at the time of the change:
+    /// labels follow the records, so today's name may belong to other
+    /// records (after a swap, the other compartment's). Entries written
+    /// before 05.12.2026 hold "Regal · Fach 3".
+    private func what(_ entry: ShelfHistoryEntry) -> (headline: String, detail: String) {
+        let from = entry.fromName, to = entry.toName
         switch ShelfHistory.kind(of: entry) {
         case .sortedIn:
             return (String(localized: "Einsortiert in „\(to)“"), String(localized: "Position \(entry.toPosition)"))
@@ -105,13 +107,6 @@ struct ShelfHistoryView: View {
         case .moved:
             return (String(localized: "Von „\(from)“ nach „\(to)“"), String(localized: "Position \(entry.toPosition)"))
         }
-    }
-
-    /// The compartment as the shelf page names it now; the name at the time
-    /// once it is gone.
-    private func name(_ id: UUID?, fallback: String, shelves: [UUID: Shelf]) -> String {
-        guard let id, let shelf = shelves[id], !shelf.isDeleted, shelf.modelContext != nil else { return fallback }
-        return labels.prefix(for: shelf) + (labels[shelf.id] ?? shelf.numberText)
     }
 
     private struct Day { let day: Date; let entries: [ShelfHistoryEntry] }

@@ -277,7 +277,7 @@ struct KallaxView: View {
                 case .sortCheck(let request):
                     ShelfSortCheckView(shelf: request.shelf, rangeLabel: rangeLabels[request.shelf.id], close: { close(panel) })
                 case .history:
-                    ShelfHistoryView(labels: rangeLabels)
+                    ShelfHistoryView()
                 }
             }
             // Catches up on what changed while another page was in front.

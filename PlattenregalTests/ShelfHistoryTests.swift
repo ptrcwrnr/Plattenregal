@@ -213,11 +213,14 @@ extension AllTests {
         @Test func sortingInIsRecordedAndUndone() throws {
             let rack = try rack()
             let copy = try loose(rack, "Yakooza", "Drugs")
+            // Named as the shelf page showed EKET right before.
+            let eketName = try #require(rack.positions.shelfNames(for: [rack.eket])[rack.eket.id])
+            #expect(eketName.hasPrefix("EKET · "))
             try rack.positions.move(copy, to: rack.eket, position: 1, found: true)
             let entry = try #require(try ShelfHistory.entries(in: rack.context).first)
             #expect(ShelfHistory.kind(of: entry) == .sortedIn)
             #expect(entry.copyID == copy.id && entry.toShelfID == rack.eket.id && entry.toPosition == 1)
-            #expect(entry.artist == "Yakooza" && entry.title == "Drugs" && entry.toName == "EKET · Fach 1")
+            #expect(entry.artist == "Yakooza" && entry.title == "Drugs" && entry.toName == eketName)
             #expect(try ShelfHistory.check(entry, in: rack.context).blocker == nil)
 
             try rack.positions.undo(entry)
@@ -474,6 +477,31 @@ extension AllTests {
             try rack.positions.undo(entries)
             #expect(PositionService.inShelfOrder(rack.kallax.copies).map(\.id) == before)
             #expect(positions(rack.kallax) == [1, 2, 3])
+        }
+
+        /// The history keeps the names of the time: after a swap both
+        /// compartments carry each other's labels, so today's names would
+        /// read the wrong way round.
+        @Test func historyKeepsTheCompartmentNamesOfTheTime() throws {
+            let rack = try rack()
+            let before = rack.positions.shelfNames(for: [rack.kallax, rack.eket])
+            let entries = try rack.positions.swapContents(of: rack.kallax, with: rack.eket)
+            let after = rack.positions.shelfNames(for: [rack.kallax, rack.eket])
+            // Labels follow the records (and two cabinets: with their names).
+            let kallaxCabinet = try #require(rack.kallax.cabinet)
+            #expect(before[rack.kallax.id]?.hasPrefix("\(kallaxCabinet.name) · ") == true)
+            #expect(before[rack.kallax.id] != before[rack.eket.id])
+            if ShelfRangeLabels.currentStyle == .range {
+                #expect(after[rack.kallax.id] != before[rack.kallax.id])
+            }
+            let abba = try #require(entries.first { $0.artist == "Abba" })
+            #expect(abba.fromName == before[rack.kallax.id] && abba.toName == before[rack.eket.id])
+            let zombie = try #require(entries.first { $0.artist == "Zombie Nation" })
+            #expect(zombie.fromName == before[rack.eket.id] && zombie.toName == before[rack.kallax.id])
+            // A move within a compartment, and taking out, are named alike.
+            let first = try #require(PositionService.inShelfOrder(rack.kallax.copies).first)
+            let moved = try #require(try rack.positions.move(first, to: rack.kallax, position: 2))
+            #expect(moved.toName == after[rack.kallax.id])
         }
 
         @Test func compartmentMovesRefuseWhatCantWork() throws {
