@@ -345,7 +345,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Both compartments trade their contents, each side in its order."
+            "value" : "The two compartments trade contents, each keeping its order."
           }
         }
       }
@@ -475,7 +475,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The records go behind the ones standing there, in their order."
+            "value" : "The records keep their order and go after the ones already there."
           }
         }
       }
@@ -485,7 +485,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The records go into the empty compartment in their order."
+            "value" : "The records go into the empty compartment, keeping their order."
           }
         }
       }
@@ -755,7 +755,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fixes: locked and empty compartments clearer in the small rack, “Undo” only when it will work."
+            "value" : "Fixes: locked and empty compartments stand out in the small rack, “Undo” only appears when it can succeed."
           }
         }
       }
@@ -965,7 +965,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shelf: move a record to another compartment with a click, with “Undo”."
+            "value" : "Shelf: move a record to another compartment with a click – and undo it."
           }
         }
       }
@@ -1035,7 +1035,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "History: names the compartments as they were called at the time of the change."
+            "value" : "History: shows compartments by the names they had at the time of the change."
           }
         }
       }

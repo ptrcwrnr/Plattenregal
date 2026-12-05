@@ -1,3 +1,11 @@
+# 1.0.6 vor der Veröffentlichung: Englisch geglättet, DMG neu · 05.12.2026
+
+- **Englisch durchgesehen:** alle seit 1.0.5 neuen englischen Texte im String-Katalog, die Hinweise zur Version, das englische Handbuch und die Webseite. Die Fachbegriffe passen zu App und Handbuch („Edit Copy“, „Move contents“, „Swap“, „History“, „Empty“). Geglättet: die drei englischen Zeilen von „Was ist neu“ (etwa „…with a click – and undo it“ statt „…with a click, with “Undo””) und die drei Erklärungen im Popover „Inhalt verschieben“ („keeping their order“ statt „in their order“). In den Hinweisen fünf Sätze flüssiger, „token are kept“ statt „token stay“ (auch auf der Webseite).
+- **Einheitlich amerikanisch:** „neighbours“ war die einzige britische Schreibweise, je einmal im englischen Handbuch (Seite 7, Bildunterschrift) und auf der Webseite; jetzt „neighbors“. Beide Handbuch-PDFs neu erzeugt (weiter je zehn Seiten).
+- **Webseite** (`Webseite/index.html`): „Version 1.0.6 · 15 MB“ an beiden Download-Knöpfen und „Plattenregal 1.0.6“ im Fuß, deutsch und englisch. Die Größe bleibt 15 MB (15,0 MB).
+- **DMG** `dist/Plattenregal-1.0.6.dmg` neu (Release nach `clean`), 15 005 052 Bytes, SHA-256 `38e1d6cc…029bb0e4`, in den Hinweisen eingetragen. Sie ersetzt die DMG, die du getestet hast; geändert sind nur Texte (englische Zeilen und Handbuch).
+- **Geprüft:** alle 364 Tests bestanden. DMG: `hdiutil verify` gültig; App 1.0.6 (102034), ab macOS 27.0, nur arm64, `codesign --verify --deep --strict` ohne Befund, Widget und Dock-Plugin dabei, Handbücher identisch mit dem Repository, keine Vorschau-Schalter, die sechs geänderten englischen Zeilen im Bundle. Die Hinweise sind wie bei 1.0.5 aufgebaut (vier Punkte unter „Neu in“, darunter eine Leerzeile), sodass das Update-Fenster genau die vier liest.
+
 # Version 1.0.6 und Release vorbereitet · 05.12.2026
 
 - **Version** 1.0.6 (Build 102034, vorher 1.0.5 / 102033) in allen sechs Build-Einstellungen. Auf GitHub ist 1.0.5 das neueste Release.
