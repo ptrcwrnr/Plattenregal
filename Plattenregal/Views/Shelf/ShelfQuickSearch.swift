@@ -810,9 +810,8 @@ struct ShelfQuickSearchView: View {
     }
 }
 
-/// The cabinet of the highlighted match in small: its compartments with
-/// their labels, the one it stands in (or belongs in) marked like the
-/// selected compartment on the shelf page. Above it, in words, where.
+/// The cabinet of the highlighted match in small (see `ShelfPlaceRack`):
+/// the compartment it stands in (or belongs in) marked, above it in words where.
 struct QuickSearchRack: View {
     let place: QuickSearchPlace
     let labels: ShelfLabels
@@ -822,31 +821,76 @@ struct QuickSearchRack: View {
     let recordCount: Int
 
     var body: some View {
+        ShelfPlaceRack(
+            caption: place.placed ? String(localized: "Steht in") : String(localized: "Gehört in"),
+            // Out of how many: a record that only belongs there would be one more.
+            location: ShelfPlaceRack.location(of: place.shelf, position: place.position, joining: !place.placed,
+                                              count: recordCount, labels: labels, showsCabinet: showsCabinet),
+            cabinet: place.cabinet,
+            labels: labels,
+            marked: place.shelf.id
+        )
+    }
+}
+
+// MARK: - The rack in small
+
+/// A cabinet in small: its compartments with their labels, the marked one
+/// like the selected compartment on the shelf page, and above it in words
+/// where. The menu bar search shows with it where a record stands
+/// (`QuickSearchRack`); the quick editor lets one pick the compartment a
+/// record moves to (`choose`), its own compartment outlined (`origin`).
+struct ShelfPlaceRack: View {
+    /// "Steht in", "Gehört in", "Kommt in".
+    let caption: String
+    /// `location(of:…)`.
+    let location: String
+    let cabinet: Cabinet
+    let labels: ShelfLabels
+    let marked: UUID?
+    /// Outlined: where the record stands while another compartment is marked.
+    var origin: UUID? = nil
+    /// Makes the compartments that take records buttons; locked ones and
+    /// places without a compartment stay as they are.
+    var choose: ((Shelf) -> Void)? = nil
+
+    @State private var hovered: UUID?
+
+    var body: some View {
         VStack(alignment: .leading, spacing: AppStyle.itemSpacing) {
             HStack(alignment: .firstTextBaseline, spacing: AppStyle.itemSpacing) {
-                Text(place.placed ? String(localized: "Steht in") : String(localized: "Gehört in"))
+                Text(caption)
                     .font(AppStyle.captionLabel).foregroundStyle(SearchPanelInk.muted)
                 Text(location).font(AppStyle.captionMark).foregroundStyle(SearchPanelInk.ink)
                     .lineLimit(1).truncationMode(.middle)
+                    .contentTransition(.numericText())
                 Spacer(minLength: 0)
             }
             grid
         }
     }
 
-    private var shelfName: String {
-        place.shelf.isReserved ? place.shelf.title : labels[place.shelf.id] ?? place.shelf.numberText
+    /// The compartment as everywhere outside the shelf page: its label, a
+    /// locked one by its name ("Deko").
+    static func name(of shelf: Shelf, labels: ShelfLabels) -> String {
+        shelf.isReserved ? shelf.title : labels[shelf.id] ?? shelf.numberText
     }
 
-    private var location: String {
-        // Out of how many: a record that only belongs there would be one more.
-        let position = place.shelf.positionText(place.position, joining: !place.placed, count: recordCount)
-        let shelf = String(localized: "Fach „\(shelfName)“ · \(position)")
-        return showsCabinet ? "\(place.cabinet.name) · \(shelf)" : shelf
+    /// "Fach „A – Be“ · Pos. 3 von 12", with the cabinet's name in front when
+    /// there is more than one. `joining`: the record isn't in it yet. A
+    /// compartment without a label (no records yet) by its number, without
+    /// quotes – not "Fach „Fach 2“".
+    static func location(of shelf: Shelf, position: Int, joining: Bool, count: Int,
+                         labels: ShelfLabels, showsCabinet: Bool) -> String {
+        let place = shelf.positionText(position, joining: joining, count: count)
+        let text = !shelf.isReserved && labels[shelf.id] == nil
+            ? "\(shelf.numberText) · \(place)"
+            : String(localized: "Fach „\(name(of: shelf, labels: labels))“ · \(place)")
+        guard showsCabinet, let cabinet = shelf.cabinet else { return text }
+        return "\(cabinet.name) · \(text)"
     }
 
     private var grid: some View {
-        let cabinet = place.cabinet
         // A compartment deleted meanwhile (a reset not reported yet) must
         // not be read: SwiftData traps on deleted objects. Addressed by its
         // place in the cabinet, like the shelf page (`ShelfFurniture`) and
@@ -857,33 +901,62 @@ struct QuickSearchRack: View {
             ForEach(0..<rows, id: \.self) { row in
                 GridRow {
                     ForEach(1...columns, id: \.self) { column in
-                        cell(shelves[row * columns + column])
+                        compartment(shelves[row * columns + column])
                     }
                 }
             }
         }
         .padding(AppStyle.tightSpacing)
         .background(SearchPanelRack.body, in: RoundedRectangle(cornerRadius: AppStyle.rowRadius))
-        .accessibilityElement(children: .ignore)
+        // Shown only: one element that says where. To pick from: each
+        // compartment is a button of its own.
+        .accessibilityElement(children: choose == nil ? .ignore : .contain)
         .accessibilityLabel(location)
     }
 
+    @ViewBuilder private func compartment(_ shelf: Shelf?) -> some View {
+        if let shelf, let choose, !shelf.isReserved {
+            Button { choose(shelf) } label: { cell(shelf) }
+                .buttonStyle(.plain)
+                .onHover { inside in
+                    if inside { hovered = shelf.id } else if hovered == shelf.id { hovered = nil }
+                }
+                .accessibilityLabel(String(localized: "Fach „\(Self.name(of: shelf, labels: labels))“"))
+                .accessibilityAddTraits(shelf.id == marked ? .isSelected : [])
+        } else {
+            cell(shelf)
+        }
+    }
+
     private func cell(_ shelf: Shelf?) -> some View {
-        let marked = shelf?.id == place.shelf.id
+        let isMarked = shelf != nil && shelf?.id == marked
+        let isOrigin = shelf != nil && shelf?.id == origin && !isMarked
         // A place without a compartment is hollow like a locked one, as in
         // the widget's rack – not a compartment that just has no records.
         let locked = shelf?.isReserved ?? true
         let shape = RoundedRectangle(cornerRadius: AppStyle.menuRowRadius)
-        // A locked compartment by its name ("Deko"), as on the shelf page.
-        return Text(shelf.map { $0.isReserved ? $0.name : labels[$0.id] ?? "" } ?? "")
+        // A locked compartment by its name ("Deko"), one without records
+        // as "Leer" – both as on the shelf page.
+        return Text(shelf.map { $0.isReserved ? $0.name : labels[$0.id] ?? String(localized: "Leer") } ?? "")
             .font(AppStyle.miniLabel)
-            .foregroundStyle(marked ? SearchPanelInk.ink : SearchPanelInk.muted)
+            .foregroundStyle(isMarked ? SearchPanelInk.ink : SearchPanelInk.muted)
             .lineLimit(1).minimumScaleFactor(0.7)
             .padding(.horizontal, AppStyle.hairSpacing)
             .frame(maxWidth: .infinity, minHeight: AppStyle.smallControlHeight)
-            // A locked compartment stays an empty well in the body's tone.
-            .background(marked ? AppStyle.selectedBackground : locked ? SearchPanelRack.body : SearchPanelRack.cell, in: shape)
-            .overlay(shape.strokeBorder(marked ? AppStyle.selectedBorder : .clear, lineWidth: AppStyle.selectionLineWidth))
+            // A locked compartment stays hollow: only its edge on the body,
+            // like in the widget's rack – a fill in the body's tone came out
+            // as dark as the free compartments.
+            .background(isMarked ? AppStyle.selectedBackground : locked ? Color.clear : SearchPanelRack.cell, in: shape)
+            .overlay { if locked && !isMarked { shape.strokeBorder(SearchPanelRack.lockedEdge, lineWidth: AppStyle.hairlineWidth) } }
+            .overlay {
+                // Under the pointer it brightens, like a row in a list.
+                if !isMarked && !locked && shelf?.id == hovered { shape.fill(AppStyle.hoverBackground) }
+            }
+            .overlay {
+                shape.strokeBorder(isMarked || isOrigin ? AppStyle.selectedBorder : .clear,
+                                   lineWidth: isMarked ? AppStyle.selectionLineWidth : AppStyle.borderWidth)
+            }
+            .contentShape(shape)
     }
 }
 
@@ -892,4 +965,6 @@ struct QuickSearchRack: View {
 private enum SearchPanelRack {
     static var body: Color { AppStyle.isAtelier ? AtelierPalette.ink.opacity(0.06) : Color.primary.opacity(0.06) }
     static var cell: Color { AppStyle.isAtelier ? AtelierPalette.surface : Color.primary.opacity(0.05) }
+    /// The edge of a hollow (locked) compartment, as in the widget's rack.
+    static var lockedEdge: Color { AppStyle.isAtelier ? AtelierPalette.ink.opacity(0.2) : Color.primary.opacity(0.2) }
 }

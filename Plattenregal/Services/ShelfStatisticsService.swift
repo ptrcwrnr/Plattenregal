@@ -27,7 +27,7 @@ enum ShelfLabelStyle: String, CaseIterable, Identifiable {
 
 /// Labels for a set of shelves, plus where needed the cabinet's name for
 /// telling cabinets apart in location texts.
-struct ShelfLabels {
+struct ShelfLabels: Equatable {
     fileprivate(set) var labels: [UUID: String] = [:]
     /// Only filled when there is more than one cabinet.
     fileprivate(set) var cabinetNames: [UUID: String] = [:]

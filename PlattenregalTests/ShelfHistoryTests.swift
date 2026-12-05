@@ -290,6 +290,50 @@ extension AllTests {
             #expect(various.shelf?.id == rack.kallax.id && various.positionInShelf == 2)
         }
 
+        // MARK: Moving into another compartment (quick editor)
+
+        @Test func movingIntoAnotherCompartmentIsRecordedAndUndone() throws {
+            let rack = try rack()
+            let abba = try #require(PositionService.inShelfOrder(rack.kallax.copies).first)
+            // The editor starts at its alphabetical place there: before "Yakooza".
+            #expect(ShelfCopyQuickEditor.startPosition(for: abba, in: rack.eket) == 1)
+            let entry = try #require(try rack.positions.move(abba, to: rack.eket, position: 2))
+            #expect(ShelfHistory.kind(of: entry) == .moved)
+            #expect(entry.fromShelfID == rack.kallax.id && entry.fromPosition == 1)
+            #expect(entry.toShelfID == rack.eket.id && entry.toPosition == 2)
+            // Both compartments close up: no gap behind, room made in front.
+            #expect(PositionService.inShelfOrder(rack.kallax.copies).map(\.positionInShelf) == [1])
+            #expect(PositionService.inShelfOrder(rack.eket.copies).map { $0.release?.artist ?? "" } == ["Yakooza", "Abba", "Zombie Nation"])
+            #expect(PositionService.inShelfOrder(rack.eket.copies).map(\.positionInShelf) == [1, 2, 3])
+
+            try rack.positions.undo(entry)
+            #expect(abba.shelf?.id == rack.kallax.id && abba.positionInShelf == 1)
+            #expect(PositionService.inShelfOrder(rack.kallax.copies).map(\.positionInShelf) == [1, 2])
+            #expect(PositionService.inShelfOrder(rack.eket.copies).map(\.positionInShelf) == [1, 2])
+        }
+
+        @Test func puttingARecordDownWhereItStoodWritesNoEntry() throws {
+            let rack = try rack()
+            let abba = try #require(PositionService.inShelfOrder(rack.kallax.copies).first)
+            #expect(try rack.positions.move(abba, to: rack.kallax, position: 1) == nil)
+            #expect(try ShelfHistory.entries(in: rack.context).isEmpty)
+        }
+
+        @Test func startPositionStaysInsideTheCompartment() throws {
+            let rack = try rack()
+            let zombie = try #require(PositionService.inShelfOrder(rack.eket.copies).last)
+            // Behind everything in KALLAX: after its last record, one more place.
+            #expect(ShelfCopyQuickEditor.startPosition(for: zombie, in: rack.kallax) == 3)
+            // A compartment without records: the first place.
+            let cabinets = CabinetService(context: rack.context)
+            let empty = try cabinets.add(name: "Leer", columns: 1, rows: 1).orderedShelves[0]
+            #expect(ShelfCopyQuickEditor.startPosition(for: zombie, in: empty) == 1)
+            // A locked compartment takes no records.
+            try rack.positions.configure(empty, name: "Deko", isReserved: true)
+            #expect(throws: LibraryError.self) { try rack.positions.move(zombie, to: empty, position: 1) }
+            #expect(zombie.shelf?.id == rack.eket.id)
+        }
+
         @Test func lockedOrKeptOutRecordsStayWhereTheyAre() throws {
             let rack = try rack()
             let abba = try #require(PositionService.inShelfOrder(rack.kallax.copies).first)

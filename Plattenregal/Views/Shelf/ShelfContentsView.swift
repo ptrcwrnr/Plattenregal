@@ -12,6 +12,8 @@ struct ShelfContentsView: View, Equatable {
     let session: ShelfContentsSession
     let owner: String?
     let missing: Set<UUID>
+    /// The compartments' labels, for the small rack in the quick editor.
+    let labels: ShelfLabels
     let focusCopy: RecordCopy?
     let focusRevision: Int
     let select: (RecordCopy?) -> Void
@@ -20,6 +22,9 @@ struct ShelfContentsView: View, Equatable {
     /// Shows the card with the records this one stands between.
     let find: (RecordCopy) -> Void
     let unplace: (RecordCopy) -> Void
+    /// Moved into another compartment from the quick editor: the record,
+    /// where it stood, and the history entry (for the toast).
+    let moved: (RecordCopy, Shelf, ShelfHistoryEntry) -> Void
     let delete: (RecordCopy) -> Void
     let setMissing: (RecordCopy, Bool) -> Void
 
@@ -29,7 +34,7 @@ struct ShelfContentsView: View, Equatable {
     /// They only call into the page's state, so the data decides. Changes
     /// to the records themselves arrive through Observation anyway.
     static func == (a: Self, b: Self) -> Bool {
-        a.shelf === b.shelf && a.session === b.session && a.owner == b.owner && a.missing == b.missing
+        a.shelf === b.shelf && a.session === b.session && a.owner == b.owner && a.missing == b.missing && a.labels == b.labels
             && a.focusCopy === b.focusCopy && a.focusRevision == b.focusRevision
     }
     /// Raster oder Liste, gewählt im Umschalter über den Inhalten (`KallaxView`).
@@ -214,7 +219,12 @@ struct ShelfContentsView: View, Equatable {
     }
 
     private func quickEditor(_ copy: RecordCopy) -> some View {
-        ShelfCopyQuickEditor(copy: copy)
+        ShelfCopyQuickEditor(copy: copy, labels: labels) { copy, from, entry in
+            // The record left this compartment: the popover goes with it, and
+            // the update it waited for (see `reload`) comes in.
+            quickEditID = nil
+            moved(copy, from, entry)
+        }
     }
 
     private func actionMenu(_ copy: RecordCopy) -> some View {

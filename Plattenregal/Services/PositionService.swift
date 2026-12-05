@@ -91,11 +91,14 @@ struct PositionService {
     /// `found`: the record was just taken in hand and put there (sorting in),
     /// so a "Gesucht" mark goes in the same transaction. Plain
     /// moves (quick editor) keep the mark. Every move goes into the history
-    /// ("Verlauf", see `ShelfHistory`), in the same transaction.
-    func move(_ copy: RecordCopy, to shelf: Shelf, position: Int, found: Bool = false) throws {
+    /// ("Verlauf", see `ShelfHistory`), in the same transaction; it is
+    /// returned for the "Verschoben" toast – none when the record was put
+    /// down where it stood.
+    @discardableResult func move(_ copy: RecordCopy, to shelf: Shelf, position: Int, found: Bool = false) throws -> ShelfHistoryEntry? {
         try validate(shelf: shelf, position: position, excluding: copy.id)
         let from = copy.shelf.map { "\(Self.name($0)), Position \(copy.positionInShelf)" } ?? "ohne Fach"
         var foundAgain = false
+        var entry: ShelfHistoryEntry?
         try save {
             let oldShelf = copy.shelf, oldPosition = copy.positionInShelf
             var destination = ordered(shelf, excluding: copy.id)
@@ -107,11 +110,12 @@ struct PositionService {
             if found { foundAgain = try markMissing([copy.id], false) }
             // Put down where it stood: nothing happened.
             if oldShelf?.id != shelf.id || oldPosition != position {
-                record(copy, from: oldShelf, position: oldPosition, to: shelf, position: position,
-                       clearedMissing: foundAgain, clearedExclusion: wasExcluded)
+                entry = record(copy, from: oldShelf, position: oldPosition, to: shelf, position: position,
+                               clearedMissing: foundAgain, clearedExclusion: wasExcluded)
             }
         }
         AppLog.info("Regal", "\(Self.name(copy)): \(from) → \(Self.name(shelf)), Position \(position)\(foundAgain ? " · nicht mehr auf der Suchliste" : "")")
+        return entry
     }
     /// The history entry it wrote, for the "Aus Fach entfernt" toast.
     @discardableResult func unplace(_ copy: RecordCopy) throws -> ShelfHistoryEntry? {

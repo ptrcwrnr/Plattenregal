@@ -155,10 +155,17 @@ struct PlacementCard: View {
     }
 }
 
-struct UnplacedCopy {
+/// A record just taken out of its compartment or moved into another, kept
+/// briefly so the change can be undone from the toast (or with ⌘Z).
+struct RecentShelfChange {
     let id = UUID()
     let copy: RecordCopy
+    /// Where it stood: the compartment undoing puts it back into.
     let shelf: Shelf
     /// Undone through the history, so the entry is marked and no new one is written.
     let entry: ShelfHistoryEntry
+    /// "Aus Fach entfernt", "Verschoben nach „B“".
+    let message: String
+    /// Moved into another compartment (not taken out): the toast offers to show it there.
+    let moved: Bool
 }

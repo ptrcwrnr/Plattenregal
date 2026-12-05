@@ -45,9 +45,9 @@ struct KallaxView: View {
     /// Cabinet tab whose name popover is open ("Regal umbenennen").
     @State private var renamingCabinet: UUID?
     @State private var lockPreview = ShelfLockPreview()
-    // Last copy taken out of a shelf via the trash button, kept briefly so the
-    // removal can be undone (toast button or ⌘Z) instead of confirmed up front.
-    @State private var recentUnplace: UnplacedCopy?
+    // Last copy taken out of a shelf or moved into another one, kept briefly
+    // so the change can be undone (toast button or ⌘Z) instead of confirmed up front.
+    @State private var recentChange: RecentShelfChange?
     @State private var pendingDelete: RecordCopy?
     @State private var confirmRemoveSold = false
     /// Count for the question, taken when it is asked – `soldInShelves` walks
@@ -171,7 +171,7 @@ struct KallaxView: View {
 
     private func forgetCopies() {
         requests.panel = nil
-        focusCopy = nil; placement = nil; pendingPlacement = nil; recentUnplace = nil
+        focusCopy = nil; placement = nil; pendingPlacement = nil; recentChange = nil
         pendingDelete = nil; confirmRemoveSold = false
     }
 
@@ -618,6 +618,7 @@ struct KallaxView: View {
                         session: contentsSession,
                         owner: owner,
                         missing: missingIDs,
+                        labels: rangeLabels,
                         focusCopy: focusCopy,
                         focusRevision: focusRevision,
                         select: { copy in
@@ -626,6 +627,7 @@ struct KallaxView: View {
                         placed: showPlaced,
                         find: { startPlacement($0) },
                         unplace: unplace,
+                        moved: moved,
                         delete: { pendingDelete = $0 },
                         setMissing: setMissing
                     )
@@ -669,13 +671,18 @@ struct KallaxView: View {
     }
 
     @ViewBuilder private var undoToast: some View {
-        if let entry = recentUnplace {
+        if let entry = recentChange {
             HStack(spacing: AppStyle.rowSpacing) {
-                Text("Aus Fach entfernt")
+                Text(entry.message)
+                    .lineLimit(1).truncationMode(.middle)
                 // A shelf locked meanwhile takes no records, and a record marked
                 // "Ohne Regalplatz" meanwhile stays out; nothing to undo then.
                 if canUndo(entry) {
-                    Button("Rückgängig", action: undoUnplace)
+                    if entry.moved {
+                        Button("Zeigen") { showMoved(entry) }
+                            .appLinkButton()
+                    }
+                    Button("Rückgängig", action: undoChange)
                         .appLinkButton()
                         .keyboardShortcut(searchFocused ? nil : KeyboardShortcut("z", modifiers: .command))
                 }
@@ -688,8 +695,8 @@ struct KallaxView: View {
             .transition(AppStyle.funnelTransition(from: .bottom))
             .task(id: entry.id) {
                 try? await Task.sleep(for: .seconds(6))
-                if recentUnplace?.id == entry.id {
-                    withAnimation(AppStyle.standardAnimation) { recentUnplace = nil }
+                if recentChange?.id == entry.id {
+                    withAnimation(AppStyle.standardAnimation) { recentChange = nil }
                 }
             }
         }
@@ -995,23 +1002,48 @@ struct KallaxView: View {
         if focusCopy?.id == copy.id { focusCopy = nil }
         do {
             guard let entry = try PositionService(context: context).unplace(copy) else { return }
-            withAnimation(AppStyle.standardAnimation) { recentUnplace = UnplacedCopy(copy: copy, shelf: shelf, entry: entry) }
+            withAnimation(AppStyle.standardAnimation) {
+                recentChange = RecentShelfChange(copy: copy, shelf: shelf, entry: entry,
+                                                 message: String(localized: "Aus Fach entfernt"), moved: false)
+            }
         } catch { self.error = error.reportedMessage() }
     }
 
-    private func canUndo(_ entry: UnplacedCopy) -> Bool {
-        // The compartment may be gone meanwhile (cabinet made smaller, backup
-        // restored, reset); reading a deleted model would crash.
-        !entry.copy.isDeleted && entry.copy.modelContext != nil
-            && !entry.shelf.isDeleted && entry.shelf.modelContext != nil
-            && entry.copy.shelf == nil && !entry.shelf.isReserved
-            && !exclusions.contains { $0.copyID == entry.copy.id }
-            && !entry.entry.isDeleted && entry.entry.modelContext != nil && entry.entry.undoneAt == nil
+    /// Moved into another compartment from the quick editor: it left the
+    /// open one, so the page lets go of it; the toast says where it went.
+    private func moved(_ copy: RecordCopy, from shelf: Shelf, entry: ShelfHistoryEntry) {
+        if focusCopy?.id == copy.id { focusCopy = nil }
+        guard let target = copy.shelf else { return }
+        let name = rangeLabels.prefix(for: target) + ShelfPlaceRack.name(of: target, labels: rangeLabels)
+        withAnimation(AppStyle.standardAnimation) {
+            recentChange = RecentShelfChange(copy: copy, shelf: shelf, entry: entry,
+                                             message: String(localized: "Verschoben nach „\(name)“"), moved: true)
+        }
     }
 
-    private func undoUnplace() {
-        guard let entry = recentUnplace else { return }
-        withAnimation(AppStyle.standardAnimation) { recentUnplace = nil }
+    /// Opens the compartment the record was moved to, with the record picked.
+    private func showMoved(_ entry: RecentShelfChange) {
+        withAnimation(AppStyle.standardAnimation) { recentChange = nil }
+        showPlaced(entry.copy)
+    }
+
+    private func canUndo(_ entry: RecentShelfChange) -> Bool {
+        // The compartment may be gone meanwhile (cabinet made smaller, backup
+        // restored, reset); reading a deleted model would crash. The entry is
+        // read only once it is known to be there.
+        guard !entry.copy.isDeleted, entry.copy.modelContext != nil,
+              !entry.shelf.isDeleted, entry.shelf.modelContext != nil,
+              !entry.entry.isDeleted, entry.entry.modelContext != nil, entry.entry.undoneAt == nil else { return false }
+        // Still where the change put it: out of the shelves, or in the
+        // compartment it was moved to.
+        let target = entry.entry.toShelfID
+        return entry.copy.shelf?.id == target && !entry.shelf.isReserved
+            && (target != nil || !exclusions.contains { $0.copyID == entry.copy.id })
+    }
+
+    private func undoChange() {
+        guard let entry = recentChange else { return }
+        withAnimation(AppStyle.standardAnimation) { recentChange = nil }
         // Someone may have re-placed the copy meanwhile; don't yank it back.
         guard canUndo(entry) else { return }
         do { try PositionService(context: context).undo(entry.entry) }
@@ -1027,7 +1059,7 @@ struct KallaxView: View {
         // A deleted model must not stay referenced: reading it afterwards
         // (strip selection, undo toast, placement card) would crash.
         if focusCopy?.id == copy.id { focusCopy = nil }
-        if recentUnplace?.copy.id == copy.id { recentUnplace = nil }
+        if recentChange?.copy.id == copy.id { recentChange = nil }
         if placement?.copy.id == copy.id { placement = nil }
         pendingPlacement = nil
         do { try PositionService(context: context).delete(copy) }

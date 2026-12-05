@@ -500,6 +500,26 @@
         }
       }
     },
+    "Klicke auf ein Fach, um die Platte dorthin zu verschieben." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click a compartment to move the record there."
+          }
+        }
+      }
+    },
+    "Kommt in" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goes into"
+          }
+        }
+      }
+    },
     "Korrekturen: viele kleine Verbesserungen bei Suche, Einsortieren und Hintergrundbetrieb." : {
       "localizations" : {
         "en" : {
@@ -720,6 +740,26 @@
         }
       }
     },
+    "Verschieben" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move"
+          }
+        }
+      }
+    },
+    "Verschoben nach „%@“" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moved to “%@”"
+          }
+        }
+      }
+    },
     "Violett" : {
       "localizations" : {
         "en" : {
@@ -746,6 +786,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Creating"
+          }
+        }
+      }
+    },
+    "Zeigen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show"
           }
         }
       }
