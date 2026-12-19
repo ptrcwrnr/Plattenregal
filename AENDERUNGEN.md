@@ -2,7 +2,8 @@
 
 - **GitHub:** `main` gepusht (drei Commits), Tag `v1.0.7` auf `5df8b0b`, Release [v1.0.7](https://github.com/ptrcwrnr/Plattenregal/releases/tag/v1.0.7) „Plattenregal 1.0.7“, Text aus `dist/Hinweise-1.0.7.md`, Anhänge `Plattenregal-1.0.7.dmg` und `Plattenregal.dmg` (je 15 008 125 Bytes, dieselbe Datei).
 - **Geprüft:** 1.0.7 ist „Latest“, weder Entwurf noch Vorabversion; Tag und `origin/main` zeigen auf `5df8b0b`; der Release-Text ist identisch mit der Datei. Der feste Link `…/releases/latest/download/Plattenregal.dmg` liefert die DMG mit der geprüften SHA-256 (`84efbb89…`).
-- **Noch offen:** Das veröffentlichte Webseiten-Artifact nennt noch 1.0.6 (der Download-Link dort liefert schon 1.0.7). Widget, Dock-Plugin und Schlüsselbund sind mit der gehärteten Laufzeit nicht live geprüft.
+- **Webseite** (veröffentlichtes Artifact, Version 21, gleiche Adresse, weiter öffentlich): dieselben sieben Textstellen wie in `Webseite/index.html`, Bilder unverändert. Sie lädt ohne Anmeldung und zeigt „Version 1.0.7 · 15 MB“; die englische Fassung wurde dort nicht umgeschaltet.
+- **Noch offen:** Widget, Dock-Plugin und Schlüsselbund sind mit der gehärteten Laufzeit nicht live geprüft.
 
 # Prüfung in vier Durchläufen vor 1.0.7 · 19.12.2026
 
