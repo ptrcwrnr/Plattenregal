@@ -148,8 +148,7 @@ struct ReleaseHeaderView: View {
 struct RecordPopover: View {
     @Environment(\.modelContext) private var context
     let release: Release?
-    /// Shown as a small arrow in the corner (the wantlist, whose covers have
-    /// no other way to Discogs than the menu).
+    /// Opened by the small arrow in the corner; `nil` = no arrow (the demo).
     var discogsURL: URL?
     @Environment(\.openURL) private var openURL
 
@@ -157,7 +156,7 @@ struct RecordPopover: View {
     /// appear as soon as the background download has stored them.
     @Query private var videoLists: [ReleaseVideoList]
 
-    init(copy: RecordCopy) { self.init(release: copy.release) }
+    init(copy: RecordCopy) { self.init(release: copy.release, discogsURL: copy.release?.sourceURL) }
     init(release: Release?, discogsURL: URL? = nil) {
         self.release = release
         self.discogsURL = discogsURL

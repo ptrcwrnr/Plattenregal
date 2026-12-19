@@ -1,3 +1,10 @@
+# Discogs-Knopf in der Collection, Version 1.0.7 · 19.12.2026
+
+- **Plattenkarte in der Collection:** Das Popover (Klick aufs Cover, in der Liste Doppelklick) hat oben rechts denselben runden Pfeil-Knopf „Auf Discogs öffnen“ wie in der Wantlist. Bisher führten dort nur die Tracks nach YouTube, zu Discogs kam man nur per Rechtsklick. `RecordPopover(copy:)` reicht dafür `Release.sourceURL` weiter; in der Demo fehlt der Knopf wie in der Wantlist.
+- **Version** 1.0.7 (Build 102035, vorher 1.0.6 / 102034) in allen sechs Build-Einstellungen, Eintrag in „Was ist neu“ (deutsch und englisch), beide Handbuch-PDFs mit 1.0.7 neu erzeugt.
+- **Geprüft:** alle 364 Tests bestanden. In der Demo angesehen (Cover-Raster, Modern, hell), mit dort vorübergehend freigeschaltetem Knopf. Der Klick selbst und die Listenansicht wurden nicht live ausprobiert.
+- **Noch nicht getan:** keine DMG, keine Hinweise zur Version, nicht gepusht, kein Release; die Webseite nennt weiter 1.0.6.
+
 # Plattenregal 1.0.6 veröffentlicht, Webseite auf 1.0.6 · 05.12.2026
 
 - **GitHub:** `main` gepusht (12 Commits, vorher durchgesehen: nichts aus `dist/` oder `Marketing/`, als Binärdateien nur die Handbuch-PDFs, keine Zugangsdaten), Tag `v1.0.6` auf `bdb7be0`, Release [v1.0.6](https://github.com/ptrcwrnr/Plattenregal/releases/tag/v1.0.6) „Plattenregal 1.0.6“, Text aus `dist/Hinweise-1.0.6.md`, Anhänge `Plattenregal-1.0.6.dmg` und `Plattenregal.dmg` (je 15 005 052 Bytes, dieselbe Datei).

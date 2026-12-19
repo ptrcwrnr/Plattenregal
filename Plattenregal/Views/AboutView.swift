@@ -89,6 +89,9 @@ enum Changelog {
     /// „Korrekturen“ last; no „jetzt“, no „vorher“, nothing technical.
     static var entries: [Entry] {
         [
+            Entry(version: "1.0.7", date: day(2026, 12, 19), changes: [
+                String(localized: "Plattenkarte: Knopf zu Discogs auch in der Collection."),
+            ]),
             Entry(version: "1.0.6", date: day(2026, 12, 5), changes: [
                 String(localized: "Regal: eine Platte per Klick in ein anderes Fach verschieben, mit „Rückgängig“."),
                 String(localized: "Regal: den Inhalt eines Fachs verschieben oder zwei Fächer tauschen."),

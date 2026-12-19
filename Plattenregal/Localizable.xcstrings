@@ -910,6 +910,16 @@
         }
       }
     },
+    "Plattenkarte: Knopf zu Discogs auch in der Collection." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record card: button to Discogs in the collection, too."
+          }
+        }
+      }
+    },
     "Plattenkarte: Tracklisten ohne Zwischenüberschriften." : {
       "localizations" : {
         "en" : {
