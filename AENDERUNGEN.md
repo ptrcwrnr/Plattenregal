@@ -1,3 +1,9 @@
+# Plattenregal 1.0.7 veröffentlicht · 19.12.2026
+
+- **GitHub:** `main` gepusht (drei Commits), Tag `v1.0.7` auf `5df8b0b`, Release [v1.0.7](https://github.com/ptrcwrnr/Plattenregal/releases/tag/v1.0.7) „Plattenregal 1.0.7“, Text aus `dist/Hinweise-1.0.7.md`, Anhänge `Plattenregal-1.0.7.dmg` und `Plattenregal.dmg` (je 15 008 125 Bytes, dieselbe Datei).
+- **Geprüft:** 1.0.7 ist „Latest“, weder Entwurf noch Vorabversion; Tag und `origin/main` zeigen auf `5df8b0b`; der Release-Text ist identisch mit der Datei. Der feste Link `…/releases/latest/download/Plattenregal.dmg` liefert die DMG mit der geprüften SHA-256 (`84efbb89…`).
+- **Noch offen:** Das veröffentlichte Webseiten-Artifact nennt noch 1.0.6 (der Download-Link dort liefert schon 1.0.7). Widget, Dock-Plugin und Schlüsselbund sind mit der gehärteten Laufzeit nicht live geprüft.
+
 # Prüfung in vier Durchläufen vor 1.0.7 · 19.12.2026
 
 - **Umfang:** der App-Code bis auf Farbpalette und Vorschaudaten gelesen, dazu Widget und Dock-Plugin: Logik und Daten, Discogs/Netzwerk/Sicherheit, Leistung und doppelte Arbeit, Gegenprüfung. Zwei Fehler und eine Schwachstelle der Signatur belegt und behoben; sonst nichts geändert, weil nichts Weiteres eine Änderung rechtfertigte.
@@ -8,7 +14,6 @@
 - **DMG** `dist/Plattenregal-1.0.7.dmg` (Release nach `clean`), 15 008 125 Bytes, SHA-256 `84efbb89…4ddabb32`, in `dist/Hinweise-1.0.7.md` eingetragen. Geprüft: `hdiutil verify` gültig; App 1.0.7 (102035), ab macOS 27.0, nur arm64, `codesign --verify --deep --strict` ohne Befund, App, Widget und Dock-Plugin mit gehärteter Laufzeit und ohne `get-task-allow`, Handbücher identisch mit dem Repository, keine Vorschau-Schalter, neue englische Zeile im Bundle. Die Auslese-Logik des Update-Fensters liest aus den Hinweisen genau den einen Punkt, deutsch und englisch.
 - **Angesehen:** die App aus der DMG als Demo gestartet, Collection wird normal gezeichnet. Nicht live geprüft: Widget, Dock-Plugin und Schlüsselbund unter der gehärteten Laufzeit.
 - **Webseite** (`Webseite/index.html`): alle Textstellen auf 1.0.7, Größe weiter 15 MB. Das veröffentlichte Artifact folgt erst nach dem Release.
-- **Noch nicht getan:** nicht gepusht, kein Tag, kein Release.
 
 # Discogs-Knopf in der Collection, Version 1.0.7 · 19.12.2026
 
