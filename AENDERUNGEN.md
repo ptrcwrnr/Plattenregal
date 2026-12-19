@@ -1,9 +1,20 @@
+# Prüfung in vier Durchläufen vor 1.0.7 · 19.12.2026
+
+- **Umfang:** der App-Code bis auf Farbpalette und Vorschaudaten gelesen, dazu Widget und Dock-Plugin: Logik und Daten, Discogs/Netzwerk/Sicherheit, Leistung und doppelte Arbeit, Gegenprüfung. Zwei Fehler und eine Schwachstelle der Signatur belegt und behoben; sonst nichts geändert, weil nichts Weiteres eine Änderung rechtfertigte.
+- **Nachladen von Trackliste und Videos** (`DiscogsSyncService`): Wurde ein Release gelöscht und das gespeichert, während Discogs noch antwortete, blieb ein verwaister `ReleaseVideoList`-Eintrag zurück. Geprüft wurde nur `isDeleted`, das nach dem Speichern wieder `false` ist. Jetzt gilt an allen fünf Stellen `exists(_:id:in:)`: nicht gelöscht, noch in einem Kontext und noch im Speicher (so fällt auch das Löschen in einem anderen Kontext auf, wie beim Abgleich). Neuer Test mit vier Fällen; vor der Änderung schlugen alle vier fehl.
+- **Update-Prüfung** (`UpdateService.waitingMinutes`): Die Wartezeit wurde erst nach der Umwandlung in `Int` auf 60 Minuten begrenzt; ein riesiger Wert in der Kopfzeile (`1e300`) hätte die App beendet. Jetzt wird vorher begrenzt, zwei neue Prüfungen im vorhandenen Test.
+- **Signatur des Release-Builds:** Wie schon 1.0.6 trug die App (und das Widget) `get-task-allow`, die Berechtigung fürs Debuggen, und lief ohne gehärtete Laufzeit. Andere Programme desselben Benutzers konnten sich damit anhängen. Release setzt jetzt auf Projektebene `CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO` und `ENABLE_HARDENED_RUNTIME = YES`; Debug bleibt, wie es war. Wer den Release-Build mit Instruments messen will, muss das erste vorübergehend zurückstellen.
+- **Tests:** alle 365 bestanden.
+- **DMG** `dist/Plattenregal-1.0.7.dmg` (Release nach `clean`), 15 008 125 Bytes, SHA-256 `84efbb89…4ddabb32`, in `dist/Hinweise-1.0.7.md` eingetragen. Geprüft: `hdiutil verify` gültig; App 1.0.7 (102035), ab macOS 27.0, nur arm64, `codesign --verify --deep --strict` ohne Befund, App, Widget und Dock-Plugin mit gehärteter Laufzeit und ohne `get-task-allow`, Handbücher identisch mit dem Repository, keine Vorschau-Schalter, neue englische Zeile im Bundle. Die Auslese-Logik des Update-Fensters liest aus den Hinweisen genau den einen Punkt, deutsch und englisch.
+- **Angesehen:** die App aus der DMG als Demo gestartet, Collection wird normal gezeichnet. Nicht live geprüft: Widget, Dock-Plugin und Schlüsselbund unter der gehärteten Laufzeit.
+- **Webseite** (`Webseite/index.html`): alle Textstellen auf 1.0.7, Größe weiter 15 MB. Das veröffentlichte Artifact folgt erst nach dem Release.
+- **Noch nicht getan:** nicht gepusht, kein Tag, kein Release.
+
 # Discogs-Knopf in der Collection, Version 1.0.7 · 19.12.2026
 
 - **Plattenkarte in der Collection:** Das Popover (Klick aufs Cover, in der Liste Doppelklick) hat oben rechts denselben runden Pfeil-Knopf „Auf Discogs öffnen“ wie in der Wantlist. Bisher führten dort nur die Tracks nach YouTube, zu Discogs kam man nur per Rechtsklick. `RecordPopover(copy:)` reicht dafür `Release.sourceURL` weiter; in der Demo fehlt der Knopf wie in der Wantlist.
 - **Version** 1.0.7 (Build 102035, vorher 1.0.6 / 102034) in allen sechs Build-Einstellungen, Eintrag in „Was ist neu“ (deutsch und englisch), beide Handbuch-PDFs mit 1.0.7 neu erzeugt.
 - **Geprüft:** alle 364 Tests bestanden. In der Demo angesehen (Cover-Raster, Modern, hell), mit dort vorübergehend freigeschaltetem Knopf. Der Klick selbst und die Listenansicht wurden nicht live ausprobiert.
-- **Noch nicht getan:** keine DMG, keine Hinweise zur Version, nicht gepusht, kein Release; die Webseite nennt weiter 1.0.6.
 
 # Plattenregal 1.0.6 veröffentlicht, Webseite auf 1.0.6 · 05.12.2026
 
