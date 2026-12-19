@@ -294,7 +294,8 @@ nonisolated struct UpdateService: Sendable {
             seconds = pause
         } else { return nil }
         guard seconds.isFinite else { return nil }
-        return min(max(1, Int((seconds / 60).rounded(.up))), 60)
+        // Limited before the conversion: a number too large for an `Int` would end the app.
+        return Int(min(max(1, (seconds / 60).rounded(.up)), 60))
     }
 }
 

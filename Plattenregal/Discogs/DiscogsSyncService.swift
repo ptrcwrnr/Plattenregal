@@ -241,11 +241,19 @@ import Observation
         await running.value
     }
 
+    /// Asked after every wait for Discogs: the release may be gone by then.
+    /// Once saved, a deleted one only shows in its missing context; deleted in
+    /// another context (by a sync), only in the store.
+    private static func exists(_ release: Release, id: Int, in context: ModelContext) -> Bool {
+        guard !release.isDeleted, release.modelContext != nil else { return false }
+        return (try? context.fetchCount(FetchDescriptor<Release>(predicate: #Predicate { $0.discogsID == id }))) != 0
+    }
+
     /// Loads and stores the tracklist of a single release right away (popover).
     func loadTracklist(for release: Release, context: ModelContext) async throws {
         let id = release.discogsID
         let dto = try await api.release(id: id)
-        guard !release.isDeleted else { return }
+        guard Self.exists(release, id: id, in: context) else { return }
         // Not through `PositionService.save`: no place in the shelf changes,
         // so no layout backup and no new shelf labels.
         do {
@@ -265,7 +273,7 @@ import Observation
     func loadVideos(for release: Release, context: ModelContext) async {
         let id = release.discogsID
         func markAsked() {
-            guard !release.isDeleted else { return }
+            guard Self.exists(release, id: id, in: context) else { return }
             do { try ReleaseVideoList.store([], for: id, in: context); try context.save() }
             catch { context.rollback() }
         }
@@ -318,7 +326,7 @@ import Observation
             let id = release.discogsID
             do {
                 let dto = try await api.release(id: id)
-                if !release.isDeleted {
+                if Self.exists(release, id: id, in: context) {
                     dto.applyDetails(to: release)
                     try? ReleaseVideoList.store(dto.releaseVideos, for: id, in: context)
                     loaded += 1
@@ -329,10 +337,10 @@ import Observation
                 // Removed on Discogs: stamped like a release without tracklist,
                 // so it isn't asked again at every launch (and the status line
                 // doesn't flash up each time), only with the regular refresh.
-                if !release.isDeleted { release.detailsFetchedAt = .now; try? ReleaseVideoList.store([], for: id, in: context) }
+                if Self.exists(release, id: id, in: context) { release.detailsFetchedAt = .now; try? ReleaseVideoList.store([], for: id, in: context) }
             } catch DiscogsError.http(let code) where (400...499).contains(code) {
                 // Same: specific to this release.
-                if !release.isDeleted { release.detailsFetchedAt = .now; try? ReleaseVideoList.store([], for: id, in: context) }
+                if Self.exists(release, id: id, in: context) { release.detailsFetchedAt = .now; try? ReleaseVideoList.store([], for: id, in: context) }
             } catch let error as DiscogsError where error.isRefusal {
                 // Possibly this release only – or the token or a Discogs outage,
                 // which would hit every release: skip without stamping, and

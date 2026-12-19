@@ -174,6 +174,31 @@ extension AllTests.DiscogsSyncTests {
         #expect(lists[404] == [])
         #expect(lists[403] == nil)
     }
+    /// The release is deleted – and that is saved – while Discogs is being
+    /// asked for it: nothing is written to it, and no video list stays behind.
+    /// `elsewhere`: deleted in another context, as a sync does it.
+    @Test(arguments: [200, 404], [false, true]) @MainActor
+    func releaseDeletedDuringTheRequestLeavesNothingBehind(id: Int, elsewhere: Bool) async throws {
+        let c = try LibraryStorage.makeContainer(inMemory: true)
+        try merge(c, wants: [want(id)])
+        let context = c.mainContext
+        let release = try #require(try context.fetch(FetchDescriptor<Release>()).first)
+        DeletingDuringRequestProtocol.duringRequest.withLock { $0 = {
+            do {
+                let context = elsewhere ? ModelContext(c) : c.mainContext
+                for want in try context.fetch(FetchDescriptor<WantlistEntry>()) { context.delete(want) }
+                for release in try context.fetch(FetchDescriptor<Release>()) { context.delete(release) }
+                try context.save()
+            } catch { Issue.record(error) }
+        } }
+        defer { DeletingDuringRequestProtocol.duringRequest.withLock { $0 = nil } }
+        let sync = DiscogsSyncService(api: .stubbed(DeletingDuringRequestProtocol.self))
+        await sync.loadVideos(for: release, context: context)
+        let after = ModelContext(c)
+        #expect(try after.fetchCount(FetchDescriptor<Release>()) == 0)
+        #expect(try after.fetchCount(FetchDescriptor<ReleaseVideoList>()) == 0)
+        #expect(!context.hasChanges)
+    }
     /// At launch the download runs unseen: no status line while it loads and
     /// no "abgeschlossen" afterwards. Only a sync the user starts shows it.
     @Test @MainActor func tracklistsResumedAtLaunchStayInvisible() async throws {

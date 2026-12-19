@@ -97,3 +97,22 @@ nonisolated final class RefusingReleasesProtocol: URLProtocol, @unchecked Sendab
     }
     override func stopLoading() {}
 }
+
+/// Runs a step on the main actor while a release is asked for and answers
+/// only afterwards – for what is deleted during the request. The status is
+/// the number asked for, as in `TracklistStatusProtocol`.
+nonisolated final class DeletingDuringRequestProtocol: URLProtocol, @unchecked Sendable {
+    static let duringRequest = Mutex<(@MainActor @Sendable () -> Void)?>(nil)
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func startLoading() {
+        guard let url = request.url else { return }
+        if let step = Self.duringRequest.withLock({ $0 }) { DispatchQueue.main.sync { MainActor.assumeIsolated { step() } } }
+        let status = Int(url.lastPathComponent) ?? 500
+        let body = status == 200 ? #"{"id":200,"title":"Album","tracklist":[{"position":"A1","title":"Intro","duration":"1:00"}],"videos":[{"uri":"https://www.youtube.com/watch?v=intro","title":"Artist - Intro"}]}"# : "{}"
+        let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)!
+        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: Data(body.utf8)); client?.urlProtocolDidFinishLoading(self)
+    }
+    override func stopLoading() {}
+}

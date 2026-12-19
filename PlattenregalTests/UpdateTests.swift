@@ -111,6 +111,8 @@ extension AllTests {
             #expect(error(403, ["X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "\(Int(now.timeIntervalSince1970) + 7 * 60 + 5)"]) == .rateLimited(minutes: 8))
             #expect(error(403, ["X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "\(Int(now.timeIntervalSince1970) - 30)"]) == .rateLimited(minutes: 1))
             #expect(error(403, ["X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "99999999999"]) == .rateLimited(minutes: 60))
+            #expect(error(403, ["X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "1e300"]) == .rateLimited(minutes: 60))
+            #expect(error(429, ["Retry-After": "-1e300"]) == .rateLimited(minutes: 1))
             #expect(error(403, ["X-RateLimit-Remaining": "0"]) == .rateLimited(minutes: nil))
             #expect(error(429, ["Retry-After": "120"]) == .rateLimited(minutes: 2))
             #expect(error(429) == .rateLimited(minutes: nil))
