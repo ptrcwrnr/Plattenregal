@@ -1,3 +1,9 @@
+# Plattenregal 1.0.8 veröffentlicht · 22.12.2026
+
+- **GitHub:** `main` gepusht (zehn Commits), Tag `v1.0.8` auf `5d89ee8`, Release [v1.0.8](https://github.com/ptrcwrnr/Plattenregal/releases/tag/v1.0.8) „Plattenregal 1.0.8“, Text aus `dist/Hinweise-1.0.8.md`, Anhänge `Plattenregal-1.0.8.dmg` und `Plattenregal.dmg` (je 15 032 278 Bytes, dieselbe Datei).
+- **Geprüft:** 1.0.8 ist „Latest“, weder Entwurf noch Vorabversion; Tag und `origin/main` zeigten auf `5d89ee8`; der Release-Text entspricht der Datei. Der feste Link `…/releases/latest/download/Plattenregal.dmg` liefert die DMG mit der geprüften SHA-256 (`b52b91c8…`).
+- **Noch offen:** Die veröffentlichte Webseite nennt weiter 1.0.7, `Webseite/index.html` ist vorbereitet. Ihr Download-Link lädt bereits 1.0.8.
+
 # Wischen zwischen den Rubriken, Prüfung in vier Durchläufen, Version 1.0.8 · 22.12.2026
 
 - **Wischen:** Zwei Finger auf dem Trackpad schieben die Rubriken nach links und rechts (`PageSwipe`, `PageSwipeRecognizer`, `PageStackView`). Die Seite folgt den Fingern, vor der ersten und nach der letzten gibt sie nur zäh nach; losgelassen gleitet sie weiter oder zurück. Ob eine Geste wischt oder scrollt, entscheidet ihre erste Bewegung. Offene Popover, Dialoge und Listen, die selbst noch seitlich scrollen können, behalten die Geste.
@@ -11,7 +17,7 @@
 - **Version** 1.0.8 (Build 102036), „Was ist neu“ und Handbücher deutsch und englisch, README, `Webseite/index.html` (nur im Repository).
 - **DMG** `dist/Plattenregal-1.0.8.dmg` (Release nach `clean`), 15 032 278 Bytes, SHA-256 `b52b91c8…3df1523d95`, in `dist/Hinweise-1.0.8.md` eingetragen. Geprüft: `hdiutil verify` gültig, 1.0.8 (102036), ab macOS 27.0, nur arm64, Signatur ohne Befund, gehärtete Laufzeit und kein `get-task-allow`, Handbücher identisch, keine Vorschau-Schalter, neue englische Zeilen im Bundle.
 - **Tests:** alle 375 bestanden, zehn davon neu. Wischen und Regalsuche in der Demo angesehen, das Wischen mit nachgestellten Gesten.
-- **Nicht geprüft:** echtes Trackpad, das Schließen der Plattenkarte live. Nicht notarisiert, nicht veröffentlicht.
+- **Nicht geprüft:** echtes Trackpad, das Schließen der Plattenkarte live. Nicht notarisiert.
 
 # Plattenregal 1.0.7 veröffentlicht · 19.12.2026
 
