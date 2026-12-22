@@ -66,9 +66,6 @@ struct KallaxView: View {
     /// The committed (debounced) query; `search.text` is what is being typed.
     @State private var searchQuery = ""
     @State private var searchResults = ShelfSearchResults()
-    @State private var searchIndex = SearchIndex<UUID>()
-    /// Set when records change; the index is rebuilt on the next search only.
-    @State private var searchIndexStale = true
     @State private var changes = LibraryChanges.shared
     @State private var focusCopy: RecordCopy?
     /// Repeating an external request for the same copy must reveal it again.
@@ -190,44 +187,16 @@ struct KallaxView: View {
         catch { self.error = error.reportedMessage() }
     }
 
-    /// Runs only when the (debounced) query or the data changes, never in
-    /// `body`: plain substring checks against the prebuilt index instead of
-    /// Unicode-comparing every record's text, tracks included.
+    /// Runs only when the (debounced) query or the data changes, never in `body`.
     private func applySearch() {
         searchPending = false
-        let words = SearchIndex<UUID>.words(searchQuery)
-        guard !words.isEmpty else { searchResults = ShelfSearchResults(); return }
-        if searchIndexStale {
-            searchIndex = SearchIndex(allCopies, id: \.id, text: SortingService.searchText)
-            searchIndexStale = false
-        }
-        let excluded = Set(exclusions.map(\.copyID))
-        let owner = owner
-        var placed: [RecordCopy] = [], unplaced: [RecordCopy] = []
-        for copy in allCopies where searchIndex.matches(copy.id, words) {
-            // Records in an inactive cabinet are put away: neither shown nor offered for placing.
-            if let shelf = copy.shelf { if shelf.isInUse { placed.append(copy) } }
-            // "Ohne Regalplatz" and records outside the current collection
-            // aren't meant to be placed (same rule as "Platte hinzufügen").
-            else if ShelfAssignmentPresentation.isCandidate(copy, owner: owner, excluding: excluded) { unplaced.append(copy) }
-        }
-        // Ties (two copies of one album) by ID, so rows don't swap while typing.
-        func sorted(_ copies: [RecordCopy], _ limit: Int) -> [RecordCopy] {
-            Array(SortingService.sorted(copies).prefix(limit))
-        }
-        searchResults = ShelfSearchResults(
-            placed: sorted(placed, ShelfSearchResults.placedLimit),
-            unplaced: sorted(unplaced, ShelfSearchResults.unplacedLimit),
-            hidden: max(0, placed.count - ShelfSearchResults.placedLimit) + max(0, unplaced.count - ShelfSearchResults.unplacedLimit),
-            litShelfIDs: Set(placed.compactMap { $0.shelf?.id })
-        )
+        searchResults = ShelfSearchResults.search(searchQuery, in: records)
     }
 
     /// A running search follows new tracklists or another account now if
     /// the page is shown, else once it is. Not for changed records: the hits
     /// may hold one that was deleted, and the hidden page still draws them.
     private func applySearchWhenShown() {
-        searchIndexStale = true
         guard !searchQuery.isEmpty else { return }
         if activity.isActive { applySearch() } else { searchPending = true }
     }
@@ -360,7 +329,6 @@ struct KallaxView: View {
             // compartment or record that is gone (the hidden page still draws).
             ensureShelfSelected()
             refreshPlacement()
-            searchIndexStale = true
             if !searchQuery.isEmpty { applySearch() }
         }
         // Clearing is immediate; typing waits for a short pause, so the page

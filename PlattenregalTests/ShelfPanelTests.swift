@@ -133,6 +133,35 @@ extension AllTests {
             #expect(model.text.isEmpty && model.matches.isEmpty && model.results.hidden == 0)
         }
 
+        /// What the shelf page and the menu bar both show: placed matches in
+        /// their order, cut at the limit, the ones without a shelf apart, and
+        /// the compartments to keep lit – also for matches beyond the limit.
+        @Test func bothSearchesFindPlacedAndUnplacedRecords() throws {
+            let (container, _, shelf) = try search(["Arrival", "Gold", "Voulez-Vous"])
+            defer { _ = container }
+            let context = container.mainContext
+            let positions = PositionService(context: context)
+            let waiting = try positions.insert(release: Release(artist: "Abba", title: "Waterloo"), shelf: shelf, position: 4)
+            let keptOut = try positions.insert(release: Release(artist: "Abba", title: "Super Trouper"), shelf: shelf, position: 5)
+            try positions.unplace([waiting, keptOut])
+            try positions.setExcluded([keptOut], true)
+            let records = LibraryRecords.of(context)
+
+            let found = ShelfSearchResults.search("abba", in: records, placedLimit: 2, unplacedLimit: 2)
+            #expect(found.placed.map { $0.release?.title } == ["Arrival", "Gold"])
+            #expect(found.unplaced.map(\.id) == [waiting.id])
+            #expect(found.hidden == 1)
+            #expect(found.litShelfIDs == [shelf.id])
+
+            // Sorted in meanwhile: the shared index stays, the place is read afresh.
+            try positions.move(waiting, to: shelf, position: 4)
+            #expect(ShelfSearchResults.search("waterloo", in: records).placed.map(\.id) == [waiting.id])
+
+            #expect(ShelfSearchResults.search("moby", in: records).litShelfIDs == [])
+            // Not searching: nothing is dimmed.
+            #expect(ShelfSearchResults.search("  ", in: records).litShelfIDs == nil)
+        }
+
         /// The search shares the collection page's index: a tracklist loaded
         /// later is found once it is reported, without opening anything else.
         @Test func aTracklistLoadedLaterIsFound() throws {

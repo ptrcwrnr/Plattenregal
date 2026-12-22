@@ -217,4 +217,31 @@ struct ShelfSearchResults {
     /// Matches left out by the limits above.
     var hidden = 0
     var litShelfIDs: Set<UUID>? = nil
+
+    /// The records matching `query`, for the shelf page and the search in
+    /// the menu bar: plain substring checks against the index both share
+    /// with the collection page (`LibrarySearchIndexes`). Places aren't part
+    /// of it, so sorting a record in doesn't build it anew. Empty without a
+    /// query.
+    static func search(_ query: String, in records: LibraryRecords,
+                       placedLimit: Int = placedLimit, unplacedLimit: Int = unplacedLimit) -> ShelfSearchResults {
+        let words = SearchIndex<UUID>.words(query)
+        guard !words.isEmpty else { return ShelfSearchResults() }
+        let index = LibrarySearchIndexes.shared.collection(records.copies)
+        let excluded = Set(records.exclusions.map(\.copyID))
+        let owner = DiscogsAccount.current(in: records.accounts)?.username
+        var placed: [RecordCopy] = [], unplaced: [RecordCopy] = []
+        for copy in records.copies where !copy.isDeleted && copy.modelContext != nil && index.matches(copy.id, words) {
+            // Records in an inactive cabinet are put away: neither shown nor offered for placing.
+            if let shelf = copy.shelf { if shelf.isInUse { placed.append(copy) } }
+            // "Ohne Regalplatz" and records outside the current collection
+            // aren't meant to be placed (same rule as "Platte hinzufügen").
+            else if ShelfAssignmentPresentation.isCandidate(copy, owner: owner, excluding: excluded) { unplaced.append(copy) }
+        }
+        let shownPlaced = SortingService.first(placedLimit, of: placed)
+        let shownUnplaced = SortingService.first(unplacedLimit, of: unplaced)
+        return ShelfSearchResults(placed: shownPlaced, unplaced: shownUnplaced,
+                                  hidden: placed.count - shownPlaced.count + unplaced.count - shownUnplaced.count,
+                                  litShelfIDs: Set(placed.compactMap { $0.shelf?.id }))
+    }
 }

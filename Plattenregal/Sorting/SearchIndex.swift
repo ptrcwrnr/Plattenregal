@@ -37,10 +37,10 @@ struct SearchIndex<ID: Hashable> {
 }
 
 /// The search texts of all records and wantlist entries, folded once. The
-/// collection index is shared by the collection page and the statistics'
-/// drill-down. Built on the first search after a change, not with every
-/// change – the tracklist download reports every few seconds, mostly while
-/// nobody searches.
+/// collection index is shared by the collection page, the statistics'
+/// drill-down and both searches of the shelf (`ShelfSearchResults.search`).
+/// Built on the first search after a change, not with every change – the
+/// tracklist download reports every few seconds, mostly while nobody searches.
 ///
 /// Every record is in it, whichever account and whether still in the
 /// collection: the pages only look up the ones they show, so an index never

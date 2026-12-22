@@ -45,8 +45,8 @@ enum SortingService {
         .map(\.copy)
     }
     /// The first `count` records of `sorted(_:)`, without sorting them all:
-    /// one pass that keeps the few smallest. For the search in the menu bar,
-    /// which shows six of what can be thousands of matches on every keystroke.
+    /// one pass that keeps the few smallest. For the shelf's searches,
+    /// which show a few of what can be thousands of matches on every keystroke.
     /// Keys come from `ShelfSortKeys`, so a release is read once per state
     /// of the library, not per keystroke.
     static func first(_ count: Int, of copies: [RecordCopy]) -> [RecordCopy] {

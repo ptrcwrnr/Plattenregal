@@ -117,29 +117,7 @@ import SwiftUI
     }
 
     private func search() {
-        let words = SearchIndex<UUID>.words(text)
-        guard !words.isEmpty else { results = ShelfSearchResults(); highlighted = nil; pinned = nil; return }
-        let records = records
-        let copies = records.copies
-        // The collection page's index: the same records and texts, built
-        // once for both (and kept up to date there by the same changes).
-        let index = LibrarySearchIndexes.shared.collection(copies)
-        let excluded = Set(records.exclusions.map(\.copyID))
-        let owner = DiscogsAccount.current(in: records.accounts)?.username
-        var placed: [RecordCopy] = [], unplaced: [RecordCopy] = []
-        for copy in copies where Self.exists(copy) && index.matches(copy.id, words) {
-            // Same rules as the shelf page: put-away cabinets stay out, and
-            // only records that may be sorted in are offered for it.
-            if let shelf = copy.shelf { if shelf.isInUse { placed.append(copy) } }
-            else if ShelfAssignmentPresentation.isCandidate(copy, owner: owner, excluding: excluded) { unplaced.append(copy) }
-        }
-        let shownPlaced = SortingService.first(Self.placedLimit, of: placed)
-        let shownUnplaced = SortingService.first(Self.unplacedLimit, of: unplaced)
-        results = ShelfSearchResults(
-            placed: shownPlaced,
-            unplaced: shownUnplaced,
-            hidden: placed.count - shownPlaced.count + unplaced.count - shownUnplaced.count
-        )
+        results = ShelfSearchResults.search(text, in: records, placedLimit: Self.placedLimit, unplacedLimit: Self.unplacedLimit)
         let style = ShelfRangeLabels.currentStyle
         // The order for one artist's records is part of every sort key, so
         // of the labels' ends too (as in `place(of:)`).
