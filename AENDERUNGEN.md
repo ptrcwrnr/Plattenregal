@@ -2,7 +2,7 @@
 
 - **GitHub:** `main` gepusht (zehn Commits), Tag `v1.0.8` auf `5d89ee8`, Release [v1.0.8](https://github.com/ptrcwrnr/Plattenregal/releases/tag/v1.0.8) „Plattenregal 1.0.8“, Text aus `dist/Hinweise-1.0.8.md`, Anhänge `Plattenregal-1.0.8.dmg` und `Plattenregal.dmg` (je 15 032 278 Bytes, dieselbe Datei).
 - **Geprüft:** 1.0.8 ist „Latest“, weder Entwurf noch Vorabversion; Tag und `origin/main` zeigten auf `5d89ee8`; der Release-Text entspricht der Datei. Der feste Link `…/releases/latest/download/Plattenregal.dmg` liefert die DMG mit der geprüften SHA-256 (`b52b91c8…`).
-- **Noch offen:** Die veröffentlichte Webseite nennt weiter 1.0.7, `Webseite/index.html` ist vorbereitet. Ihr Download-Link lädt bereits 1.0.8.
+- **Webseite:** Die veröffentlichte Seite nennt 1.0.8 und das Wischen mit zwei Fingern, deutsch und englisch (sieben Textstellen, wie in `Webseite/index.html`). Im Browser ohne Anmeldung geprüft.
 
 # Wischen zwischen den Rubriken, Prüfung in vier Durchläufen, Version 1.0.8 · 22.12.2026
 
