@@ -101,7 +101,6 @@ struct KallaxView: View {
     /// The same for a running search and new tracklists (see `applySearchWhenShown`).
     @State private var searchPending = false
     @State private var settingsTab: AppSettingsView.Tab?
-    /// The side the next cabinet slides in from (see `show(_:)`).
     @AppStorage(ShelfLabelStyle.key) private var labelStyle = ShelfLabelStyle.range
     /// Raster oder Liste der Fachinhalte (the same setting `ShelfContentsView` reads).
     @AppStorage(ShelfContentsView.layoutKey) private var contentsLayout = OverviewLayout.grid

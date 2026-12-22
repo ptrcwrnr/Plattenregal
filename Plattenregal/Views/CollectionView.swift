@@ -174,6 +174,14 @@ struct CollectionView: View {
         // A place filtered away isn't held on to.
         if let id = scroll.id, !filtered.contains(where: { $0.id == id }) { scroll.id = nil }
         normalizeGridScrollPosition(in: grouped)
+        // A record gone (sync, search) closes its popover and menu, as in the
+        // wantlist; else they would open again by themselves once it comes
+        // back, and the list's popover would stay open empty.
+        func isGone(_ id: UUID?, from ids: some Sequence<UUID>) -> Bool { id.map { !ids.contains($0) } ?? false }
+        if isGone(quickLook, from: grouped.lazy.map(\.primary.id)) { quickLook = nil }
+        if isGone(contextMenu?.id, from: grouped.lazy.map(\.primary.id)) { contextMenu = nil }
+        if isGone(tableQuickLook?.id, from: filtered.lazy.map(\.id)) { tableQuickLook = nil }
+        if isGone(tableMenu?.id, from: filtered.lazy.map(\.id)) { tableMenu = nil }
     }
 
     private func normalizeGridScrollPosition(in groups: [CollectionCoverGroup]) {

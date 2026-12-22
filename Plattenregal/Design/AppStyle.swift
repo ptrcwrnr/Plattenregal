@@ -462,8 +462,8 @@ enum AppStyle {
 
     // MARK: Motion
     // One curve for the whole app: `.smooth`, a critically damped spring — no
-    // visible overshoot, and it retargets cleanly when interrupted (e.g. the
-    // a page switched again mid-animation). Only the duration varies.
+    // visible overshoot, and it retargets cleanly when interrupted (e.g. a
+    // page switched again mid-animation). Only the duration varies.
     // With "Reduce motion" on, nothing travels: movement is dropped and only
     // fades remain.
 

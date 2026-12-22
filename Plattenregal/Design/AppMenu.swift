@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The app's own context menu: a popover with hover rows instead of the
-/// native macOS menu, without separators. Plain `Button`s inside `content`
+/// native macOS menu. Plain `Button`s inside `content`
 /// are styled as menu rows; choosing one closes the menu first, then runs the
 /// action (so a sheet it opens isn't fighting the closing popover).
 struct AppMenu<Content: View>: View {

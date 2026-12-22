@@ -113,11 +113,6 @@ nonisolated enum DemoMode {
     static let mainFrameKey = "NSWindow Frame main"
     static let demoFrameKey = "NSWindow Frame demo"
 
-    /// The demo opens with the size and place of the real main window, so
-    /// it looks like the app does every day. It still saves its frame under
-    /// its own key: resizing during the demo leaves the real window alone.
-    /// Without a real window yet (first start right into the demo) the demo
-    /// keeps what it had.
     /// The window's own rectangle from a saved frame ("x y width height"
     /// followed by the screen's); nil for anything unusable.
     static func windowRect(fromSavedFrame saved: String) -> NSRect? {
@@ -126,6 +121,11 @@ nonisolated enum DemoMode {
         return NSRect(x: numbers[0], y: numbers[1], width: numbers[2], height: numbers[3])
     }
 
+    /// The demo opens with the size and place of the real main window, so
+    /// it looks like the app does every day. It still saves its frame under
+    /// its own key: resizing during the demo leaves the real window alone.
+    /// Without a real window yet (first start right into the demo) the demo
+    /// keeps what it had.
     static func adoptMainWindowFrame(in defaults: UserDefaults) {
         guard let frame = defaults.string(forKey: mainFrameKey), !frame.isEmpty else { return }
         defaults.set(frame, forKey: demoFrameKey)
