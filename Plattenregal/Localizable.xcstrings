@@ -760,6 +760,16 @@
         }
       }
     },
+    "Korrekturen: offene Plattenkarte schließt, wenn die Platte aus der Collection verschwindet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixes: an open record card closes when its record leaves the collection."
+          }
+        }
+      }
+    },
     "Korrekturen: viele kleine Verbesserungen bei Suche, Einsortieren und Hintergrundbetrieb." : {
       "localizations" : {
         "en" : {
@@ -11252,6 +11262,16 @@
         }
       }
     },
+    "Leistung: Suche auf der Regalseite nach dem Einsortieren schneller." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Performance: faster search on the shelf page after sorting in."
+          }
+        }
+      }
+    },
     "Netzwerk: keine eingehenden Verbindungen mehr, Apple TV vorerst ausgeblendet." : {
       "localizations" : {
         "en" : {
@@ -11278,6 +11298,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Window: the red button quits Plattenregal like ⌘Q or sends it to the background."
+          }
+        }
+      }
+    },
+    "Fenster: Rubriken mit zwei Fingern nach links und rechts wischen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Window: swipe left and right between sections with two fingers."
           }
         }
       }
