@@ -1,13 +1,14 @@
 # Wischen zwischen den Rubriken, Prüfung in vier Durchläufen, Version 1.0.8 · 22.12.2026
 
 - **Wischen:** Zwei Finger auf dem Trackpad schieben die Rubriken nach links und rechts (`PageSwipe`, `PageSwipeRecognizer`, `PageStackView`). Die Seite folgt den Fingern, vor der ersten und nach der letzten gibt sie nur zäh nach; losgelassen gleitet sie weiter oder zurück. Ob eine Geste wischt oder scrollt, entscheidet ihre erste Bewegung. Offene Popover, Dialoge und Listen, die selbst noch seitlich scrollen können, behalten die Geste.
+- **Kein Scrollbalken unterwegs:** macOS zeigt den Balken schon, wenn zwei Finger das Trackpad berühren; er wanderte dann im Spalt zwischen den Seiten mit. Solange sich Seiten bewegen, ist er ausgeblendet (`PageStackView.hideScrollers`) und kommt 0,6 s nach dem Stillstand zurück. In der Demo vorher und nachher angesehen.
 - **Klick und ⌘1–⌘4** lassen die Seiten jetzt ebenfalls seitlich gleiten statt überzublenden, damit beides zusammenpasst. „Bewegung reduzieren“ blendet weiter nur über.
 - **Collection:** Verschwindet eine Platte aus der Liste (Abgleich, Suche), schließen sich ihre offene Plattenkarte und ihr Menü, wie schon in der Wantlist.
 - **Regalsuche:** Die Regalseite baute nach jeder Änderung an den Plätzen alle Suchtexte neu auf und hielt sie ein zweites Mal im Speicher. Regalseite und Menüleiste nutzen jetzt eine gemeinsame Suche (`ShelfSearchResults.search`) und den Index der Collection.
 - **Sicherheit** durchgesehen (Token, Netzwerk, Update-Prüfung, Sicherungsdateien, Cover-Cache, Berechtigungen): kein Befund, nichts geändert.
 - **Vereinfacht:** doppelte Prüfungen, ein überflüssiger Zähler und eigene Umgebungsschlüssel (jetzt `@Entry`) entfernt, verrutschte Kommentare berichtigt.
 - **Version** 1.0.8 (Build 102036), „Was ist neu“ und Handbücher deutsch und englisch, README, `Webseite/index.html` (nur im Repository).
-- **DMG** `dist/Plattenregal-1.0.8.dmg` (Release nach `clean`), 15 025 098 Bytes, SHA-256 `10504abd…050c7bd0ab`, in `dist/Hinweise-1.0.8.md` eingetragen. Geprüft: `hdiutil verify` gültig, 1.0.8 (102036), ab macOS 27.0, nur arm64, Signatur ohne Befund, gehärtete Laufzeit und kein `get-task-allow`, Handbücher identisch, keine Vorschau-Schalter, neue englische Zeilen im Bundle.
+- **DMG** `dist/Plattenregal-1.0.8.dmg` (Release nach `clean`), 15 031 008 Bytes, SHA-256 `85d10cf9…1cbe050b05`, in `dist/Hinweise-1.0.8.md` eingetragen. Geprüft: `hdiutil verify` gültig, 1.0.8 (102036), ab macOS 27.0, nur arm64, Signatur ohne Befund, gehärtete Laufzeit und kein `get-task-allow`, Handbücher identisch, keine Vorschau-Schalter, neue englische Zeilen im Bundle.
 - **Tests:** alle 375 bestanden, zehn davon neu. Wischen und Regalsuche in der Demo angesehen, das Wischen mit nachgestellten Gesten.
 - **Nicht geprüft:** echtes Trackpad, das Schließen der Plattenkarte live. Nicht notarisiert, nicht veröffentlicht.
 
