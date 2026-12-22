@@ -115,12 +115,6 @@ struct GlassTextField: View {
     func request() { count += 1 }
 }
 
-private struct SearchRequestsKey: EnvironmentKey {
-    static let defaultValue: SearchRequests? = nil
-}
 extension EnvironmentValues {
-    var searchRequests: SearchRequests? {
-        get { self[SearchRequestsKey.self] }
-        set { self[SearchRequestsKey.self] = newValue }
-    }
+    @Entry var searchRequests: SearchRequests? = nil
 }

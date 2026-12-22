@@ -40,7 +40,7 @@ struct ShelfAssignmentView: View {
 
     private var addColumn: some View {
         // Records marked "Gesucht" wait in the settings, not here.
-        let items = missingEnabled ? session.visible.filter { !session.missing.contains($0.id) } : session.visible
+        let items = missingEnabled ? session.candidates.filter { !session.missing.contains($0.id) } : session.candidates
         // Nothing left to add: the card (with the order choice) has nothing
         // to say, the panel holds only the message, centred in it. It returns
         // when a record is released from the search list meanwhile.

@@ -143,10 +143,7 @@ struct ShelfContentsView: View, Equatable {
     private func scrollPosition(for presentation: OverviewLayout) -> Binding<UUID?> {
         let shelfID = shelf.id
         return Binding(
-            get: {
-                let id = presentation == .grid ? session.gridScrollPositions[shelfID] : session.listScrollPositions[shelfID]
-                return id
-            },
+            get: { presentation == .grid ? session.gridScrollPositions[shelfID] : session.listScrollPositions[shelfID] },
             set: { id in
                 // A removed scroll view can emit nil while switching layouts.
                 // Keep its last anchor; reload explicitly removes stale IDs.

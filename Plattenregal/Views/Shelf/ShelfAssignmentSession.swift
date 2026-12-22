@@ -138,8 +138,6 @@ final class ShelfAssignmentSession: Identifiable {
     }
     @ObservationIgnored private var placeCache: [UUID: AlphabeticalPlacement.Spot?] = [:]
 
-    var visible: [RecordCopy] { candidates }
-
     /// Taken once: the list is a snapshot and must not reorder while records
     /// are added or put on the "Gesucht" list. Records that fit this shelf
     /// alphabetically come first, then the rest – each by artist (rack-wide
@@ -175,13 +173,12 @@ final class ShelfAssignmentSession: Identifiable {
     /// The list is a snapshot: a record or the shelf may be gone meanwhile
     /// (reset or restore in the settings window). Reading those would crash.
     private func isGone(_ copy: RecordCopy) -> Bool {
-        guard let shelf else { return copy.isDeleted || copy.modelContext == nil }
-        return copy.isDeleted || copy.modelContext == nil || shelf.isDeleted || shelf.modelContext == nil
+        if copy.isDeleted || copy.modelContext == nil { return true }
+        return shelf.map { $0.isDeleted || $0.modelContext == nil } ?? false
     }
 
     func add(_ copy: RecordCopy, in context: ModelContext) {
-        guard !isGone(copy) else { candidates.removeAll { $0.id == copy.id }; return }
-        guard copy.shelf == nil else { candidates.removeAll { $0.id == copy.id }; return }
+        guard !isGone(copy), copy.shelf == nil else { candidates.removeAll { $0.id == copy.id }; return }
         // The list is a snapshot; a sync meanwhile may have taken the record
         // out of the collection.
         guard copy.isInCurrentCollection(owner: owner) else {

@@ -76,12 +76,11 @@ struct PageSwipeGate {
     mutating func feed(phase: NSEvent.Phase, momentum: NSEvent.Phase, x: CGFloat, y: CGFloat,
                        at time: TimeInterval, allowed: (CGFloat) -> Bool) -> Step {
         if !momentum.isEmpty {
-            if case .swipe = gesture { return .swallow }
-            return .pass
+            return gesture == .swipe ? .swallow : .pass
         }
         if phase.contains(.began) { gesture = .undecided }
         if phase.contains(.ended) || phase.contains(.cancelled) {
-            guard case .swipe = gesture else { gesture = .none; return .pass }
+            guard gesture == .swipe else { gesture = .none; return .pass }
             // Still `.swipe`, for the momentum that follows. Fingers that
             // rested before they were lifted don't push.
             let rested = phase.contains(.cancelled) || time - lastMove > AppStyle.swipeRest

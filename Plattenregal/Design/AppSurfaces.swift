@@ -268,16 +268,10 @@ private struct ScrollsUnderToolbar: ViewModifier {
     }
 }
 
-private struct ToolbarClearanceKey: EnvironmentKey {
-    static let defaultValue: CGFloat = 0
-}
 extension EnvironmentValues {
     /// How far the toolbar reaches over a page that scrolls on under it
     /// (`scrollsUnderToolbar`, Modern); 0 where the page starts below the bar.
-    var toolbarClearance: CGFloat {
-        get { self[ToolbarClearanceKey.self] }
-        set { self[ToolbarClearanceKey.self] = newValue }
-    }
+    @Entry var toolbarClearance: CGFloat = 0
 }
 
 /// The page's content fading out towards the top and bottom edge, no blur

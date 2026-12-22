@@ -151,7 +151,6 @@ struct PositionService {
         let names = shelfNames(for: [source, target])
         try save {
             let date = Date.now
-            var index = 0
             renumber(staying)
             // The place as the compartment shows it (its order), not the
             // stored number: undoing sorts by it, and that must be unambiguous.
@@ -160,8 +159,7 @@ struct PositionService {
                 copy.shelf = target
                 copy.positionInShelf = to
                 entries.append(record(copy, from: source, position: from, to: target, position: to, names: names,
-                                      date: Self.groupDate(date, index)))
-                index += 1
+                                      date: Self.groupDate(date, place)))
             }
         }
         AppLog.info("Regal", "Inhalt von \(Self.name(source)) (\(moving.count) Platte(n)) hinten an \(Self.name(target)) angehängt")

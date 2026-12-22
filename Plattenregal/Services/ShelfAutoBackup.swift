@@ -138,7 +138,10 @@ import SwiftData
         pending?.cancel(); pending = nil; pendingContainer = nil
         // Switched off while waiting.
         guard isEnabled else { return }
-        recordOutcome { try backUpNow(ShelfBackupService(context: container.mainContext), skipEmpty: true) }
+        do {
+            try backUpNow(ShelfBackupService(context: container.mainContext), skipEmpty: true)
+            recordOutcome(nil)
+        } catch { recordOutcome(error) }
     }
 
     /// A few seconds after the last change: the file is compared and written
@@ -157,11 +160,8 @@ import SwiftData
         let write = Task {
             do {
                 try await backUpInBackground(container)
-                lastFailure = nil
-            } catch {
-                lastFailure = .now
-                AppLog.error("Sicherung", "Automatische Sicherung fehlgeschlagen: \(error)")
-            }
+                recordOutcome(nil)
+            } catch { recordOutcome(error) }
         }
         writing = write
         await write.value
@@ -171,14 +171,9 @@ import SwiftData
         if !Task.isCancelled { pending = nil; pendingContainer = nil }
     }
 
-    private func recordOutcome(_ body: () throws -> Void) {
-        do {
-            try body()
-            lastFailure = nil
-        } catch {
-            lastFailure = .now
-            AppLog.error("Sicherung", "Automatische Sicherung fehlgeschlagen: \(error)")
-        }
+    private func recordOutcome(_ failure: (any Error)?) {
+        lastFailure = failure == nil ? nil : .now
+        if let failure { AppLog.error("Sicherung", "Automatische Sicherung fehlgeschlagen: \(failure)") }
     }
 
     /// Quitting within the delay would lose the last change.

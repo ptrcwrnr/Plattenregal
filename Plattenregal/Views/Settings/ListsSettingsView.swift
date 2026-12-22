@@ -219,7 +219,7 @@ private struct ListSettingsRow: View {
     }
 }
 
-/// The records marked "Gesucht" that the app lists (settings tab "Listen")
+/// The records marked "Gesucht" that the app lists (settings tab "Listen").
 enum MissingCopies {
     /// Those still standing in a shelf in use (shelf order), then those
     /// waiting to be sorted in (by artist).
