@@ -348,6 +348,7 @@ final class PageStackView<Page: Hashable>: NSView {
         glideGeneration += 1
         glideEnd = 0
         for page in hosts.keys { rest(page) }
+        returnScrollers()
     }
 
     /// One page at rest: in its place if it is the one shown, else gone.
@@ -358,6 +359,38 @@ final class PageStackView<Page: Hashable>: NSView {
         host.layer?.removeAnimation(forKey: Self.fadeKey)
         host.alphaValue = page == shown ? 1 : 0
         host.isHidden = page != shown
+    }
+
+    /// Scroll bars taken off the pages while they move (see `hideScrollers`).
+    private var hiddenScrollers: [Page: [NSScroller]] = [:]
+
+    /// A page on the move shows no scroll bar: macOS brings it up as soon as
+    /// two fingers touch the trackpad, before anyone knows whether they will
+    /// swipe, and it then travelled along in the gap between the pages. Only
+    /// the bars that come and go by themselves; `returnScrollers` gives them back.
+    private func hideScrollers(of page: Page) {
+        guard hiddenScrollers[page] == nil, let host = hosts[page] else { return }
+        var found: [NSScroller] = []
+        func search(_ view: NSView) {
+            if let scroll = view as? NSScrollView {
+                found += [scroll.verticalScroller, scroll.horizontalScroller].compactMap { $0 }.filter { $0.scrollerStyle == .overlay }
+            } else {
+                view.subviews.forEach(search)
+            }
+        }
+        search(host)
+        for scroller in found { scroller.alphaValue = 0 }
+        hiddenScrollers[page] = found
+    }
+
+    /// Once the pages have rested a moment: until then macOS still shows the
+    /// bar of the last touch, and it would flash up. Not if they move again.
+    private func returnScrollers() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + AppStyle.swipeScrollerReturn) { [weak self, glideGeneration] in
+            guard let self, glideGeneration == self.glideGeneration else { return }
+            for scroller in self.hiddenScrollers.values.joined() { scroller.alphaValue = 1 }
+            self.hiddenScrollers = [:]
+        }
     }
 
     /// Where a page is on screen right now, also in the middle of a glide.
@@ -374,6 +407,7 @@ final class PageStackView<Page: Hashable>: NSView {
         guard let host = host(for: page) else { return }
         if host.frame != bounds { host.frame = bounds }
         host.isHidden = false
+        hideScrollers(of: page)
     }
 
     /// All pages on screen travel on together until `target` fills the
@@ -386,6 +420,7 @@ final class PageStackView<Page: Hashable>: NSView {
             starts[target] = Placement(offset: (starts[before]?.offset ?? 0) + PageSwipe.side(of: target, from: before, in: order), opacity: 0)
             reveal(target)
         }
+        starts.keys.forEach(hideScrollers)
         let travel = -(starts[target]?.offset ?? 0)
         if AppStyle.reduceMotion {
             startGlide(lasting: AppStyle.pageFadeInDelay + AppStyle.pageFadeIn)
@@ -457,7 +492,10 @@ final class PageStackView<Page: Hashable>: NSView {
         // Pages still gliding are taken along: they catch up with the
         // fingers quickly instead of jumping there.
         let gliding = CACurrentMediaTime() < glideEnd
-        for page in placements.keys { placements[page] = current(page) }
+        for page in placements.keys {
+            placements[page] = current(page)
+            hideScrollers(of: page)
+        }
         glideGeneration += 1
         glideEnd = 0
         catchUpEnd = gliding ? CACurrentMediaTime() + AppStyle.swipeCatchUp : 0

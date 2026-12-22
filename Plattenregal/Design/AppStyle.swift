@@ -132,6 +132,8 @@ enum AppStyle {
     static let swipeResistance: CGFloat = 0.25
     /// A swipe that begins while pages still glide catches up this quickly.
     static let swipeCatchUp: TimeInterval = 0.12
+    /// Seconds at rest before the pages get their scroll bars back.
+    static let swipeScrollerReturn: TimeInterval = 0.6
     /// The selection pill of a switch (`GlassSegmentedPicker`) travelling
     /// to a new option like a drop: the edge in front runs ahead on this
     /// taut spring, overshooting a little …

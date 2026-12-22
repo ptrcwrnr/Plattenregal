@@ -203,6 +203,10 @@ enum PageSwipePreview {
                 if step == "hold" { post(0, 0, phase: 4) }
                 continue
             }
+            // Fingers put down, as a trackpad reports it first: a scroll view
+            // under the pointer shows its scroll bar then.
+            post(0, 0, phase: 128)
+            try? await Task.sleep(for: .milliseconds(100))
             post(0, 0, phase: 1)
             for _ in 0..<count {
                 post(numbers[0], numbers.count > 2 ? numbers[1] : 0, phase: 2)
