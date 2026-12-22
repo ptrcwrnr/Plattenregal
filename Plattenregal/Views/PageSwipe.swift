@@ -49,8 +49,10 @@ struct PageSwipe<Page: Hashable> {
 }
 
 /// Tells a sideways swipe with two fingers from scrolling and measures it.
-/// Decided once per gesture, after its first few points: from then on a
-/// swipe never scrolls, and scrolling never turns a page.
+/// Decided once per gesture, by its first movement: from then on a swipe
+/// never scrolls, and scrolling never turns a page. Not after a few points
+/// more: a list that has seen the first of them takes the rest of the gesture
+/// for itself (AppKit's responsive scrolling), and no monitor hears of it.
 struct PageSwipeGate {
     enum Step: Equatable {
         /// Not a swipe (or not yet): the event goes on to whatever scrolls.
@@ -64,7 +66,7 @@ struct PageSwipeGate {
         case end(speed: CGFloat)
     }
 
-    private enum Gesture { case none, undecided(x: CGFloat, y: CGFloat), swipe }
+    private enum Gesture { case none, undecided, swipe }
     private var gesture = Gesture.none
     private var speed: CGFloat = 0
     private var lastMove: TimeInterval = 0
@@ -77,7 +79,7 @@ struct PageSwipeGate {
             if case .swipe = gesture { return .swallow }
             return .pass
         }
-        if phase.contains(.began) { gesture = .undecided(x: 0, y: 0) }
+        if phase.contains(.began) { gesture = .undecided }
         if phase.contains(.ended) || phase.contains(.cancelled) {
             guard case .swipe = gesture else { gesture = .none; return .pass }
             // Still `.swipe`, for the momentum that follows. Fingers that
@@ -90,18 +92,13 @@ struct PageSwipeGate {
         switch gesture {
         case .none:
             return .pass
-        case .undecided(var sumX, var sumY):
-            sumX += x
-            sumY += y
-            guard max(abs(sumX), abs(sumY)) >= AppStyle.swipeDecisionDistance else {
-                gesture = .undecided(x: sumX, y: sumY)
-                return .pass
-            }
-            guard abs(sumX) > abs(sumY), allowed(sumX) else { gesture = .none; return .pass }
+        case .undecided:
+            guard x != 0 || y != 0 else { return .pass }
+            guard abs(x) > abs(y), allowed(x) else { gesture = .none; return .pass }
             gesture = .swipe
             speed = 0
             lastMove = time
-            return .begin(sumX)
+            return .begin(x)
         case .swipe:
             let elapsed = time - lastMove
             if elapsed > 0 { speed = (speed + x / elapsed) / 2 }

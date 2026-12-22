@@ -50,9 +50,9 @@ extension AllTests {
         }
 
         @Test func aSidewaysGestureTurnsPagesUntilItsMomentumEnds() {
-            let result = steps([(.began, [], -2, 0), (.changed, [], -3, 1), (.changed, [], -10, 8), (.ended, [], 0, 0),
+            let result = steps([(.began, [], 0, 0), (.changed, [], -3, 1), (.changed, [], -10, 8), (.ended, [], 0, 0),
                                 ([], .began, -9, 0), ([], .ended, 0, 0)])
-            #expect(result == [.pass, .begin(-5), .move(-10), .end(speed: -500), .swallow, .swallow])
+            #expect(result == [.pass, .begin(-3), .move(-10), .end(speed: -500), .swallow, .swallow])
         }
 
         @Test func scrollingStaysScrollingHoweverFarItSwerves() {

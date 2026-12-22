@@ -492,12 +492,12 @@ final class PageStackView<Page: Hashable>: NSView {
     /// Where the fingers have a page. Towards the side it fades; with "Bewegung
     /// reduzieren" it only fades, one page gone before the other shows.
     private func placement(of page: Page, in swipe: PageSwipe<Page>) -> Placement {
-        let side = PageSwipe.side(of: page, from: swipe.shown, in: order)
-        // Still leaving from an earlier switch.
-        guard page == swipe.shown || page == swipe.neighbour else { return Placement(offset: side, opacity: 0) }
-        let offset = side + swipe.amount
-        return AppStyle.reduceMotion ? Placement(offset: 0, opacity: max(0, 1 - 2 * abs(offset)))
-            : Placement(offset: offset, opacity: max(0, 1 - abs(offset)))
+        let offset = PageSwipe.side(of: page, from: swipe.shown, in: order) + swipe.amount
+        // A page still leaving from an earlier switch goes along, so it never
+        // slides over the others.
+        let stays = page == swipe.shown || page == swipe.neighbour
+        if AppStyle.reduceMotion { return Placement(offset: 0, opacity: stays ? max(0, 1 - 2 * abs(offset)) : 0) }
+        return Placement(offset: offset, opacity: stays ? max(0, 1 - abs(offset)) : 0)
     }
 
     /// Fingers lifted: on to the next page, or back. Chosen only now – a

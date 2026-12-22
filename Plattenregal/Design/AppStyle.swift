@@ -122,9 +122,6 @@ enum AppStyle {
     /// The pages lie side by side (`PageStackView`): after a click or a swipe
     /// with two fingers they glide on to the next one, without overshoot.
     static let pageGlideDuration: TimeInterval = 0.4
-    /// Points two fingers move before it is decided whether they turn the
-    /// page or scroll.
-    static let swipeDecisionDistance: CGFloat = 4
     /// The share of a page from which a swipe turns it, …
     static let swipeThreshold: CGFloat = 0.35
     /// … with the fingers' speed counted on for this long, …
