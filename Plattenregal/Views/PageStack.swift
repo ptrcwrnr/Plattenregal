@@ -514,10 +514,17 @@ final class PageStackView<Page: Hashable>: NSView {
         let timing = CABasicAnimation()
         timing.duration = max(0, catchUpEnd - CACurrentMediaTime())
         let catchesUp = timing.duration > 0
-        for page in Array(placements.keys) {
-            let end = placement(of: page, in: swipe)
+        let starts = placements.keys.reduce(into: [Page: Placement]()) { $0[$1] = current($1) }
+        for page in starts.keys {
+            var end = placement(of: page, in: swipe)
             if catchesUp {
-                move(page, from: current(page) ?? end, to: end, as: timing)
+                let start = starts[page] ?? end
+                // A page still leaving from an earlier switch keeps its
+                // distance, so it never slides over the others.
+                if page != swipe.shown, page != swipe.neighbour, let shown = starts[swipe.shown], !AppStyle.reduceMotion {
+                    end.offset = start.offset - shown.offset + swipe.amount
+                }
+                move(page, from: start, to: end, as: timing)
             } else if page == swipe.shown || page == swipe.neighbour {
                 move(page, from: end, to: end, as: timing)
             } else {
@@ -531,8 +538,6 @@ final class PageStackView<Page: Hashable>: NSView {
     /// reduzieren" it only fades, one page gone before the other shows.
     private func placement(of page: Page, in swipe: PageSwipe<Page>) -> Placement {
         let offset = PageSwipe.side(of: page, from: swipe.shown, in: order) + swipe.amount
-        // A page still leaving from an earlier switch goes along, so it never
-        // slides over the others.
         let stays = page == swipe.shown || page == swipe.neighbour
         if AppStyle.reduceMotion { return Placement(offset: 0, opacity: stays ? max(0, 1 - 2 * abs(offset)) : 0) }
         return Placement(offset: offset, opacity: stays ? max(0, 1 - abs(offset)) : 0)
@@ -546,11 +551,15 @@ final class PageStackView<Page: Hashable>: NSView {
         self.swipe = nil
         let speed = speed / bounds.width
         let target = swipe.landing(speed: speed)
+        if target != swipe.shown { turn(to: target) }
+        glide(to: target, from: swipe.shown, speed: speed)
         if target != swipe.shown {
-            turn(to: target)
+            // On its way first: what follows the choice (toolbar, round
+            // button, the page's own work) takes a few frames, and the pages
+            // stood still for as long right after the fingers let go.
+            CATransaction.flush()
             choose(target)
         }
-        glide(to: target, from: swipe.shown, speed: speed)
     }
 }
 
