@@ -6,14 +6,17 @@ import AppKit
 /// its data, sorting, scroll position and search while another one is shown.
 ///
 /// Each page lives in its own hosting view that stays in the window the whole
-/// time; switching only fades and nudges the layers (see `PageHostingView`,
+/// time; switching only moves and fades the layers (see `PageHostingView`,
 /// `PageStackView.show`). A SwiftUI
 /// `ZStack` with `.opacity(0)` did the same visually, but SwiftUI takes fully
 /// transparent content out of the window: every switch tore down and rebuilt
 /// the AppKit views behind tables and scroll views (100–200 ms on the main
 /// thread) and the fade then redrew whole pages in every frame. Here the switch
-/// is a pure Core Animation fade of what is already drawn.
+/// is pure Core Animation of what is already drawn.
 ///
+/// - The pages lie side by side in the order of the switch. Two fingers on
+///   the trackpad push them left and right (`PageSwipe`); a click or shortcut
+///   lets them glide there by themselves.
 /// - The selection is a `PageSelection` object, not a value: switching then
 ///   updates only the views that read it (the switch control, the pages'
 ///   visibility) instead of the view owning the pages – which would push its
@@ -40,12 +43,14 @@ import AppKit
 struct PageStack<Page: Hashable, Content: View>: View {
     let pages: [Page]
     let selection: PageSelection<Page>
+    /// Whether two fingers may turn the page right now; asked per swipe.
+    let swipes: () -> Bool
     @ViewBuilder let content: (Page) -> Content
 
     var body: some View {
         // `content` is only used once per page, so two stacks with the same
         // pages and selection are the same – whoever rebuilt this view.
-        PageStackRepresentable(pages: pages, selection: selection, content: content).equatable()
+        PageStackRepresentable(pages: pages, selection: selection, swipes: swipes, content: content).equatable()
     }
 }
 
@@ -82,6 +87,7 @@ extension EnvironmentValues {
 private struct PageStackRepresentable<Page: Hashable, Content: View>: NSViewRepresentable, Equatable {
     let pages: [Page]
     let selection: PageSelection<Page>
+    let swipes: () -> Bool
     let content: (Page) -> Content
 
     static func == (a: Self, b: Self) -> Bool { a.pages == b.pages && a.selection === b.selection }
@@ -98,6 +104,8 @@ private struct PageStackRepresentable<Page: Hashable, Content: View>: NSViewRepr
             }
             view.add(page) { PageHost(visibility: visibility, searchRequests: searchRequests, content: content(page)) }
         }
+        view.recognizer.allowed = swipes
+        view.choose = { [selection] in selection.current = $0 }
         Self.follow(selection, in: view)
         view.buildRemainingPages()
         return view
@@ -273,94 +281,238 @@ final class PageStackView<Page: Hashable>: NSView {
         DispatchQueue.main.async { [weak self] in self?.catchUpNextPage(generation) }
     }
 
-    /// Timing and travel are the app's for switching a whole area
-    /// (`AppStyle.pageFadeOut` …): the old page is gone before the new one shows up.
-    private static var fadeOut: CFTimeInterval { AppStyle.pageFadeOut }
-    private static var fadeInDelay: CFTimeInterval { AppStyle.pageFadeInDelay }
-    private static var fadeIn: CFTimeInterval { AppStyle.pageFadeIn }
+    // MARK: Moving the pages
+
+    /// Where a page's layer is: in page widths from its place (positive to
+    /// the right), and how visible.
+    private struct Placement {
+        var offset: CGFloat
+        var opacity: CGFloat
+        static var shown: Placement { Placement(offset: 0, opacity: 1) }
+    }
+    /// The pages on screen and where they are, or are on the way to. At rest
+    /// only the page shown.
+    private var placements: [Page: Placement] = [:]
+    /// While the pages glide by themselves: when they arrive.
+    private var glideEnd: CFTimeInterval = 0
+    /// Counts glides, so an outdated one can't end a newer one.
+    private var glideGeneration = 0
+    /// The fingers' swipe under way.
+    private var swipe: PageSwipe<Page>?
+    /// Until then a swipe that began during a glide catches up with the fingers.
+    private var catchUpEnd: CFTimeInterval = 0
+    /// Told the page a swipe has turned to.
+    fileprivate var choose: (Page) -> Void = { _ in }
+    fileprivate let recognizer = PageSwipeRecognizer()
+
+    private static var offsetKey: String { "pageOffset" }
     private static var fadeKey: String { "pageFade" }
-    private static var shiftKey: String { "pageShift" }
 
-    /// Every switch fades through: the old page fades out quickly on the
-    /// spot, then the new one fades in while settling down a little from
-    /// above – whichever way it was
-    /// triggered (switch control, ⌘1…4, "Im Regal anzeigen"). The two pages are never visible on top of each other: a
-    /// crossfade showed both grids half transparent and, shifted against each
-    /// other, covers of one page in the gaps of the other. In between there is
-    /// only the window background with the ambient glow. With "Bewegung
-    /// reduzieren" the settling is dropped, the fade stays. The first page just
-    /// appears.
-    ///
-    /// Everything runs as explicit Core Animation on the hosting views'
-    /// layers: the pages are not redrawn, the final values are set right away,
-    /// and the model values AppKit manages (position, transform) are never
-    /// touched – the shift exists only in the animation. The stack is not
-    /// clipped: pages draw their background up under the toolbar, past its
-    /// top edge.
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        recognizer.begin = { [weak self] in self?.beginSwipe() }
+        recognizer.move = { [weak self] in self?.moveSwipe(by: $0) }
+        recognizer.end = { [weak self] in self?.endSwipe(speed: $0) }
+        recognizer.follow(self)
+    }
+
+    /// The page chosen – by the switch, ⌘1…4, "Im Regal anzeigen" or a swipe
+    /// – glides in from the side it has in the switch, pushing the one before
+    /// out. The first page just appears.
     fileprivate func show(_ page: Page) {
-        guard page != shown, let incoming = host(for: page) else { return }
-        let outgoing = shown.flatMap { hosts[$0] }
-        shown = page
-        // Switched to before it caught up with a new window size.
-        if incoming.frame != bounds { incoming.frame = bounds }
+        guard page != shown, host(for: page) != nil else { return }
+        swipe = nil
+        let before = shown
+        turn(to: page)
+        if let before { glide(to: page, from: before) } else { settle() }
+    }
 
-        // Typing must not go on in a page that is fading out.
-        if let outgoing, let responder = window?.firstResponder as? NSView, responder.isDescendant(of: outgoing) {
+    /// `page` is the one shown from now on: it alone gets clicks and keys.
+    private func turn(to page: Page) {
+        // Typing must not go on in a page that is leaving.
+        if let before = shown.flatMap({ hosts[$0] }), let responder = window?.firstResponder as? NSView, responder.isDescendant(of: before) {
             window?.makeFirstResponder(nil)
         }
-        for (key, host) in hosts {
-            host.isShown = key == page
-            // Pages still mid-switch from an earlier one end now.
-            host.layer?.removeAnimation(forKey: Self.fadeKey)
-            host.layer?.removeAnimation(forKey: Self.shiftKey)
-            host.alphaValue = key == page ? 1 : 0
-            if key == page { host.isHidden = false }
+        shown = page
+        for (key, host) in hosts { host.isShown = key == page }
+    }
+
+    /// Nothing moves any more: only the page shown is there.
+    ///
+    /// Hidden, not just transparent, so that AppKit hands the others no
+    /// pointer at all. SwiftUI shows help texts (`.help`) through tracking
+    /// areas it adds whenever it likes, owned by its own tooltip manager –
+    /// past `hitTest` and the overrides of `PageHostingView` –, so a page with
+    /// zero opacity showed its help texts over the page shown.
+    private func settle() {
+        glideGeneration += 1
+        glideEnd = 0
+        for page in hosts.keys { rest(page) }
+    }
+
+    /// One page at rest: in its place if it is the one shown, else gone.
+    private func rest(_ page: Page) {
+        placements[page] = page == shown ? .shown : nil
+        guard let host = hosts[page] else { return }
+        host.layer?.removeAnimation(forKey: Self.offsetKey)
+        host.layer?.removeAnimation(forKey: Self.fadeKey)
+        host.alphaValue = page == shown ? 1 : 0
+        host.isHidden = page != shown
+    }
+
+    /// Where a page is on screen right now, also in the middle of a glide.
+    private func current(_ page: Page) -> Placement? {
+        guard let placement = placements[page] else { return nil }
+        guard CACurrentMediaTime() < glideEnd, let layer = hosts[page]?.layer?.presentation(), bounds.width > 0,
+              let x = layer.value(forKeyPath: "transform.translation.x") as? CGFloat else { return placement }
+        return Placement(offset: x / bounds.width, opacity: CGFloat(layer.opacity))
+    }
+
+    /// A page coming in, ready beside the others. It may still have an
+    /// earlier window size.
+    private func reveal(_ page: Page) {
+        guard let host = host(for: page) else { return }
+        if host.frame != bounds { host.frame = bounds }
+        host.isHidden = false
+    }
+
+    /// All pages on screen travel on together until `target` fills the
+    /// window, from wherever they are and at the fingers' `speed` (page
+    /// widths per second).
+    private func glide(to target: Page, from before: Page, speed: CGFloat = 0) {
+        var starts: [Page: Placement] = [:]
+        for page in placements.keys { starts[page] = current(page) }
+        if starts[target] == nil {
+            starts[target] = Placement(offset: (starts[before]?.offset ?? 0) + PageSwipe.side(of: target, from: before, in: order), opacity: 0)
+            reveal(target)
         }
-        // Hidden once faded out: AppKit then hands it no pointer at all.
-        // SwiftUI shows help texts (`.help`) through tracking areas it adds
-        // whenever it likes, owned by its own tooltip manager – past `hitTest`
-        // and the overrides of `PageHostingView` –, so a page with zero
-        // opacity showed its help texts over the page shown.
-        if let outgoing {
-            DispatchQueue.main.asyncAfter(deadline: .now() + Self.fadeOut) { [weak outgoing] in
-                guard let outgoing, !outgoing.isShown else { return }
-                outgoing.isHidden = true
+        let travel = -(starts[target]?.offset ?? 0)
+        if AppStyle.reduceMotion {
+            startGlide(lasting: AppStyle.pageFadeInDelay + AppStyle.pageFadeIn)
+            for (page, start) in starts { fade(page, from: start, in: page == target) }
+        } else {
+            // Critically damped, and never faster than it can stop: no overshoot.
+            let spring = CASpringAnimation(perceptualDuration: AppStyle.pageGlideDuration, bounce: 0)
+            spring.initialVelocity = travel == 0 ? 0 : min(max(speed / travel, 0), 2 * .pi / AppStyle.pageGlideDuration)
+            spring.duration = spring.settlingDuration
+            startGlide(lasting: spring.duration)
+            for (page, start) in starts {
+                move(page, from: start, to: Placement(offset: start.offset + travel, opacity: page == target ? 1 : 0), as: spring)
             }
         }
-        guard let outgoing, let incomingLayer = incoming.layer, let outgoingLayer = outgoing.layer else { return }
-        // The pages' layers count downwards (seen in the window): a negative
-        // offset starts the page above its place.
-        let distance = AppStyle.reduceMotion ? 0 : -AppStyle.pageSettleDistance
+        CATransaction.commit()
+    }
 
-        let fadeOut = CABasicAnimation(keyPath: "opacity")
-        fadeOut.fromValue = 1
-        fadeOut.toValue = 0
-        fadeOut.duration = Self.fadeOut
-        fadeOut.timingFunction = CAMediaTimingFunction(name: .easeIn)
-        outgoingLayer.add(fadeOut, forKey: Self.fadeKey)
-
-        // Until it starts, the delayed animation holds its start value
-        // (`.backwards`), so the new page stays invisible meanwhile.
-        let start = incomingLayer.convertTime(CACurrentMediaTime(), from: nil) + Self.fadeInDelay
-        let fadeIn = CABasicAnimation(keyPath: "opacity")
-        fadeIn.fromValue = 0
-        fadeIn.toValue = 1
-        fadeIn.beginTime = start
-        fadeIn.duration = Self.fadeIn
-        fadeIn.timingFunction = CAMediaTimingFunction(name: .easeOut)
-        fadeIn.fillMode = .backwards
-        incomingLayer.add(fadeIn, forKey: Self.fadeKey)
-        if distance != 0 {
-            // Critically damped like `AppStyle.layoutAnimation`: no overshoot.
-            let push = CASpringAnimation(perceptualDuration: 0.3, bounce: 0)
-            push.keyPath = "transform.translation.y"
-            push.fromValue = distance
-            push.toValue = 0
-            push.beginTime = start
-            push.duration = push.settlingDuration
-            push.fillMode = .backwards
-            incomingLayer.add(push, forKey: Self.shiftKey)
+    /// Opens the transaction of a glide, which settles once it has ended.
+    private func startGlide(lasting duration: TimeInterval) {
+        glideGeneration += 1
+        glideEnd = CACurrentMediaTime() + duration
+        CATransaction.begin()
+        CATransaction.setCompletionBlock { [weak self, glideGeneration] in
+            guard let self, glideGeneration == self.glideGeneration else { return }
+            self.settle()
         }
+    }
+
+    /// Moves and fades a page's layer with one animation's timing. Everything
+    /// runs as explicit Core Animation: the pages are not redrawn, and the
+    /// model values AppKit manages (position, transform) are never touched.
+    /// The stack is not clipped: pages draw their background up under the
+    /// toolbar, past its top edge.
+    private func move(_ page: Page, from start: Placement, to end: Placement, as timing: CABasicAnimation) {
+        placements[page] = end
+        guard let layer = hosts[page]?.layer else { return }
+        for (key, path, from, to) in [(Self.offsetKey, "transform.translation.x", start.offset * bounds.width, end.offset * bounds.width),
+                                      (Self.fadeKey, "opacity", start.opacity, end.opacity)] {
+            guard let animation = timing.copy() as? CABasicAnimation else { continue }
+            animation.keyPath = path
+            animation.fromValue = from
+            animation.toValue = to
+            // Holds its start while it waits, and its end until the next
+            // step or `rest`.
+            animation.fillMode = .both
+            animation.isRemovedOnCompletion = false
+            layer.add(animation, forKey: key)
+        }
+    }
+
+    /// "Bewegung reduzieren": nothing travels. The page before fades out
+    /// quickly, then the new one fades in (`AppStyle.pageFadeOut` …); half
+    /// visible on top of each other, covers of one showed in the gaps of the
+    /// other.
+    private func fade(_ page: Page, from start: Placement, in appears: Bool) {
+        let timing = CABasicAnimation()
+        timing.duration = appears ? AppStyle.pageFadeIn : AppStyle.pageFadeOut
+        timing.timingFunction = CAMediaTimingFunction(name: appears ? .easeOut : .easeIn)
+        if appears {
+            timing.beginTime = CACurrentMediaTime() + AppStyle.pageFadeInDelay
+        }
+        move(page, from: Placement(offset: 0, opacity: start.opacity), to: Placement(offset: 0, opacity: appears ? 1 : 0), as: timing)
+    }
+
+    // MARK: Swiping
+
+    private func beginSwipe() {
+        guard let shown else { return }
+        // Pages still gliding are taken along: they catch up with the
+        // fingers quickly instead of jumping there.
+        let gliding = CACurrentMediaTime() < glideEnd
+        for page in placements.keys { placements[page] = current(page) }
+        glideGeneration += 1
+        glideEnd = 0
+        catchUpEnd = gliding ? CACurrentMediaTime() + AppStyle.swipeCatchUp : 0
+        swipe = PageSwipe(order: order, shown: shown)
+    }
+
+    private func moveSwipe(by points: CGFloat) {
+        guard swipe != nil, bounds.width > 0 else { return }
+        swipe?.move(by: points / bounds.width)
+        guard let swipe else { return }
+        if let neighbour = swipe.neighbour, placements[neighbour] == nil {
+            let side = PageSwipe.side(of: neighbour, from: swipe.shown, in: order)
+            placements[neighbour] = Placement(offset: side + (current(swipe.shown)?.offset ?? 0), opacity: 0)
+            reveal(neighbour)
+        }
+        let timing = CABasicAnimation()
+        timing.duration = max(0, catchUpEnd - CACurrentMediaTime())
+        let catchesUp = timing.duration > 0
+        for page in Array(placements.keys) {
+            let end = placement(of: page, in: swipe)
+            if catchesUp {
+                move(page, from: current(page) ?? end, to: end, as: timing)
+            } else if page == swipe.shown || page == swipe.neighbour {
+                move(page, from: end, to: end, as: timing)
+            } else {
+                rest(page)
+            }
+        }
+        glideEnd = catchesUp ? catchUpEnd : 0
+    }
+
+    /// Where the fingers have a page. Towards the side it fades; with "Bewegung
+    /// reduzieren" it only fades, one page gone before the other shows.
+    private func placement(of page: Page, in swipe: PageSwipe<Page>) -> Placement {
+        let side = PageSwipe.side(of: page, from: swipe.shown, in: order)
+        // Still leaving from an earlier switch.
+        guard page == swipe.shown || page == swipe.neighbour else { return Placement(offset: side, opacity: 0) }
+        let offset = side + swipe.amount
+        return AppStyle.reduceMotion ? Placement(offset: 0, opacity: max(0, 1 - 2 * abs(offset)))
+            : Placement(offset: offset, opacity: max(0, 1 - abs(offset)))
+    }
+
+    /// Fingers lifted: on to the next page, or back. Chosen only now – a
+    /// choice while they still move would switch the toolbar and the round
+    /// button back and forth with every change of mind.
+    private func endSwipe(speed: CGFloat) {
+        guard let swipe, bounds.width > 0 else { return }
+        self.swipe = nil
+        let speed = speed / bounds.width
+        let target = swipe.landing(speed: speed)
+        if target != swipe.shown {
+            turn(to: target)
+            choose(target)
+        }
+        glide(to: target, from: swipe.shown, speed: speed)
     }
 }
 

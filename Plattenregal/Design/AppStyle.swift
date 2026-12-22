@@ -109,17 +109,32 @@ enum AppStyle {
     static let floatingDotSize: CGFloat = 3.5
     static let floatingDotSpacing: CGFloat = 6
     // MARK: Switching a whole area
-    // A page (`PageStackView.show`) with the toolbar above it, a settings
-    // tab, another cabinet: everything that changes fades out quickly on the
-    // spot, then the new state fades in – one beat for the page, the search
-    // field and its placeholder. Never both half visible on top of each
-    // other. Areas settle down from `pageSettleDistance` above while fading
-    // in. With "Bewegung reduzieren" only the fade. The pill of a switch
-    // travels instead (`pillLeadAnimation`).
+    // A settings tab, another cabinet, the search in the toolbar above a
+    // page: everything that changes fades out quickly on the spot, then the
+    // new state fades in. Never both half visible on top of each other. Areas
+    // settle down from `pageSettleDistance` above while fading in. With
+    // "Bewegung reduzieren" only the fade. The pill of a switch travels
+    // instead (`pillLeadAnimation`), and so do the pages (below).
     static let pageFadeOut: TimeInterval = 0.1
     static let pageFadeInDelay: TimeInterval = 0.07
     static let pageFadeIn: TimeInterval = 0.22
     static let pageSettleDistance: CGFloat = itemSpacing
+    /// The pages lie side by side (`PageStackView`): after a click or a swipe
+    /// with two fingers they glide on to the next one, without overshoot.
+    static let pageGlideDuration: TimeInterval = 0.4
+    /// Points two fingers move before it is decided whether they turn the
+    /// page or scroll.
+    static let swipeDecisionDistance: CGFloat = 4
+    /// The share of a page from which a swipe turns it, …
+    static let swipeThreshold: CGFloat = 0.35
+    /// … with the fingers' speed counted on for this long, …
+    static let swipeGlide: TimeInterval = 0.2
+    /// … unless they rested this long before they were lifted.
+    static let swipeRest: TimeInterval = 0.1
+    /// How much of the way a page follows where none comes after it.
+    static let swipeResistance: CGFloat = 0.25
+    /// A swipe that begins while pages still glide catches up this quickly.
+    static let swipeCatchUp: TimeInterval = 0.12
     /// The selection pill of a switch (`GlassSegmentedPicker`) travelling
     /// to a new option like a drop: the edge in front runs ahead on this
     /// taut spring, overshooting a little …

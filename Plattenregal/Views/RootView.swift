@@ -185,6 +185,7 @@ struct RootView: View {
                 try? await Task.sleep(for: .seconds(3))
                 destination.current = page
             }
+            .task { await PageSwipePreview.playIfRequested() }
             // Recording full screen: --preview-fullscreen enters it after
             // launch (a window restored in full screen stays there). macOS
             // ignores the request while another app is in front, so it
@@ -225,7 +226,8 @@ struct RootView: View {
     /// data, sorting and scroll position, and switching is instant instead of
     /// rebuilding (and re-sorting the whole collection) on every visit.
     private var pages: some View {
-        PageStack(pages: Destination.allCases, selection: destination) {
+        // The welcome lies over all pages: no swiping beneath it.
+        PageStack(pages: Destination.allCases, selection: destination, swipes: { AppWelcome.shared.request == nil }) {
             pageContent($0)
                 // Room at the end of the pages, so the last covers, rows and
                 // cards scroll clear of the round button.
