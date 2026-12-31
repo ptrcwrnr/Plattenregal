@@ -1,3 +1,9 @@
+# Plattenregal 1.0.9 veröffentlicht · 31.12.2026
+
+- **GitHub:** `main` gepusht (zwei Commits), Tag `v1.0.9` auf `787b5f4`, Release [v1.0.9](https://github.com/ptrcwrnr/Plattenregal/releases/tag/v1.0.9) „Plattenregal 1.0.9“, Text aus `dist/Hinweise-1.0.9.md`, Anhänge `Plattenregal-1.0.9.dmg` und `Plattenregal.dmg` (je 15 132 363 Bytes, dieselbe Datei).
+- **Geprüft:** 1.0.9 ist „Latest“, weder Entwurf noch Vorabversion; Tag und `origin/main` zeigten auf `787b5f4`; der Release-Text entspricht der Datei. Der feste Link `…/releases/latest/download/Plattenregal.dmg` liefert die DMG mit der geprüften SHA-256 (`c4da5c79…`).
+- **Webseite:** nicht neu veröffentlicht, sie nennt noch 1.0.8. Ihre Download-Knöpfe laden über den festen Link schon 1.0.9.
+
 # Zwei App-Symbole „Regal“, Version 1.0.9 vorbereitet · 31.12.2026
 
 - **Neue Symbole:** „Regal Schwarz“ und „Regal Weiß“ unter Einstellungen → Experimentell → App-Symbol: Plattenrücken im Regal, davor eine Glaslinse mit gerechneter Lichtbrechung, im Stil der Symbole von Media, Sync, View und Move. Sie bilden die vierte Reihe „Glas“ (`AppIconTheme.glass`); deren freie Plätze bleiben leer, damit die Raster der Reihen übereinstimmen. Das Standard-Symbol bleibt.
@@ -6,7 +12,7 @@
 - **DMG** `dist/Plattenregal-1.0.9.dmg` (Release nach `clean`), 15 132 363 Bytes, SHA-256 `c4da5c79…c4c63a63`, in `dist/Hinweise-1.0.9.md` eingetragen. Geprüft: `hdiutil verify` gültig, App, Widget und Dock-Plugin 1.0.9 (102037), ab macOS 27.0, nur arm64, Signatur ohne Befund, gehärtete Laufzeit und kein `get-task-allow`, Handbücher identisch, keine Vorschau-Schalter, neue Symbole und englische Zeilen im Bundle.
 - **Tests:** alle 375 bestanden. Auswahl in der Demo hell und dunkel, deutsch und englisch angesehen (die Namen unter der vierten Reihe lagen außerhalb des Bilds).
 - **Installiert** in „Programme“ aus dieser DMG (dateigleich, Signatur ohne Befund), 1.0.8 liegt im Papierkorb. Die App lief dabei noch mit 1.0.8 und zeigt den neuen Stand erst nach einem Neustart.
-- **Nicht geprüft:** die neuen Symbole im echten Dock. Nicht notarisiert. Noch nicht gepusht und nicht veröffentlicht.
+- **Nicht geprüft:** die neuen Symbole im echten Dock. Nicht notarisiert.
 
 # Plattenregal 1.0.8 veröffentlicht · 22.12.2026
 
