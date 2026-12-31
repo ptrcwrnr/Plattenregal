@@ -37,7 +37,7 @@ struct ExperimentalSettingsView: View {
                     VStack(alignment: .leading, spacing: AppStyle.rowSpacing) {
                         Divider()
                         // A gallery: one row per theme, no names, no lines – the
-                        // themes tell apart by their look. The six icons of a
+                        // themes tell apart by their look. The six places of a
                         // row spread over the card's width.
                         VStack(alignment: .leading, spacing: AppStyle.itemSpacing) {
                             ForEach(AppIconTheme.allCases) { theme in
@@ -47,6 +47,10 @@ struct ExperimentalSettingsView: View {
                                         AppIconOption(choice: choice, selected: preferences.appIcon == choice) {
                                             withAnimation(AppStyle.quickAnimation) { preferences.appIcon = choice }
                                         }
+                                    }
+                                    ForEach(0..<theme.freePlaces, id: \.self) { _ in
+                                        Spacer(minLength: AppStyle.tightSpacing)
+                                        Color.clear.frame(width: AppStyle.appIconOptionWidth, height: 0)
                                     }
                                 }
                                 // The theme's name only for VoiceOver.

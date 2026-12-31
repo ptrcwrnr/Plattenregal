@@ -89,6 +89,9 @@ enum Changelog {
     /// „Korrekturen“ last; no „jetzt“, no „vorher“, nothing technical.
     static var entries: [Entry] {
         [
+            Entry(version: "1.0.9", date: day(2026, 12, 31), changes: [
+                String(localized: "Einstellungen: zwei neue App-Symbole „Regal“ in Schwarz und Weiß unter „Experimentell“."),
+            ]),
             Entry(version: "1.0.8", date: day(2026, 12, 22), changes: [
                 String(localized: "Fenster: Rubriken mit zwei Fingern nach links und rechts wischen."),
                 String(localized: "Leistung: Suche auf der Regalseite nach dem Einsortieren schneller."),

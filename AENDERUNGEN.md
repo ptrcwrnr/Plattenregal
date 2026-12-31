@@ -1,3 +1,12 @@
+# Zwei App-Symbole „Regal“, Version 1.0.9 vorbereitet · 31.12.2026
+
+- **Neue Symbole:** „Regal Schwarz“ und „Regal Weiß“ unter Einstellungen → Experimentell → App-Symbol: Plattenrücken im Regal, davor eine Glaslinse mit gerechneter Lichtbrechung, im Stil der Symbole von Media, Sync, View und Move. Sie bilden die vierte Reihe „Glas“ (`AppIconTheme.glass`); deren freie Plätze bleiben leer, damit die Raster der Reihen übereinstimmen. Das Standard-Symbol bleibt.
+- **Zeichenskript:** `Scripts/shelf-icons.swift` zeichnet beide Bilder. „Regal Weiß“ hat einen feinen grauen Rand, sonst verschwamm es auf hellem Grund.
+- **Version** 1.0.9 (Build 102037), „Was ist neu“ deutsch und englisch, Handbücher mit neuer Versionsnummer, README, `Webseite/index.html` (nur im Repository).
+- **DMG** `dist/Plattenregal-1.0.9.dmg` (Release nach `clean`), 15 132 363 Bytes, SHA-256 `c4da5c79…c4c63a63`, in `dist/Hinweise-1.0.9.md` eingetragen. Geprüft: `hdiutil verify` gültig, App, Widget und Dock-Plugin 1.0.9 (102037), ab macOS 27.0, nur arm64, Signatur ohne Befund, gehärtete Laufzeit und kein `get-task-allow`, Handbücher identisch, keine Vorschau-Schalter, neue Symbole und englische Zeilen im Bundle.
+- **Tests:** alle 375 bestanden. Auswahl in der Demo hell und dunkel, deutsch und englisch angesehen (die Namen unter der vierten Reihe lagen außerhalb des Bilds).
+- **Nicht geprüft:** die neuen Symbole im echten Dock. Nicht notarisiert. Noch nicht gepusht und nicht veröffentlicht.
+
 # Plattenregal 1.0.8 veröffentlicht · 22.12.2026
 
 - **GitHub:** `main` gepusht (zehn Commits), Tag `v1.0.8` auf `5d89ee8`, Release [v1.0.8](https://github.com/ptrcwrnr/Plattenregal/releases/tag/v1.0.8) „Plattenregal 1.0.8“, Text aus `dist/Hinweise-1.0.8.md`, Anhänge `Plattenregal-1.0.8.dmg` und `Plattenregal.dmg` (je 15 032 278 Bytes, dieselbe Datei).

@@ -98,10 +98,14 @@ extension AllTests {
             AppIconChoice.standard.apply()
         }
 
-        /// Six icons per theme, the standard first; each one but the standard
+        /// Six icons per theme (two in glass), the standard first; each one but the standard
         /// has its image in the app.
         @Test func everyAppIconHasItsImage() {
-            #expect(AppIconTheme.allCases.allSatisfy { $0.choices.count == 6 })
+            for theme in AppIconTheme.allCases {
+                #expect(theme.choices.count == (theme == .glass ? 2 : AppIconTheme.columns))
+                #expect(theme.choices.count + theme.freePlaces == AppIconTheme.columns)
+            }
+            #expect(AppIconTheme.glass.choices == [.shelfBlack, .shelfWhite])
             #expect(AppIconTheme.plain.choices.first == .standard)
             #expect(AppIconChoice.standard.assetName == nil)
             #expect(AppIconChoice.allCases.allSatisfy { $0.image != nil })

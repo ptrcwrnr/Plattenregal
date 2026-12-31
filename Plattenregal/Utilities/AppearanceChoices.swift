@@ -232,19 +232,24 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     }
 }
 
-/// The groups the app icons are shown in (Einstellungen → Darstellung →
+/// The groups the app icons are shown in (Einstellungen → Experimentell →
 /// App-Symbol). Only for the order on screen: an icon belongs to no design.
 enum AppIconTheme: String, CaseIterable, Identifiable {
-    case plain, retro, collage
+    case plain, retro, collage, glass
     var id: Self { self }
     var title: String {
         switch self {
         case .plain: String(localized: "Schlicht")
         case .retro: String(localized: "Retro")
         case .collage: String(localized: "Collage")
+        case .glass: String(localized: "Glas")
         }
     }
     var choices: [AppIconChoice] { AppIconChoice.allCases.filter { $0.theme == self } }
+    /// The icons a row holds. A theme may have fewer; its row then keeps the
+    /// free places, so the icons stay in line with the rows above.
+    static let columns = 6
+    var freePlaces: Int { max(0, Self.columns - choices.count) }
 }
 
 /// The icon in the Dock and in ⌘-Tab, chosen freely and independent of the
@@ -255,11 +260,13 @@ enum AppIconTheme: String, CaseIterable, Identifiable {
 /// fills 824 of 1024 px): the Dock shows a set image as it is, so a fuller
 /// one looked larger than the standard. The standard's image is only its
 /// preview. The raw value is what is stored; an unknown one falls back to
-/// the standard.
+/// the standard. The two of the glass theme are drawn by
+/// `Scripts/shelf-icons.swift`.
 enum AppIconChoice: String, CaseIterable, Identifiable {
     case standard, white, champagne, brown, violet, graphite
     case flowerPower, geometric, memphis, olive, opArt, screenPrint
     case archive, cutout, editorial, pastel, punk, newspaper
+    case shelfBlack, shelfWhite
     var id: Self { self }
 
     var theme: AppIconTheme {
@@ -267,6 +274,7 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
         case .standard, .white, .champagne, .brown, .violet, .graphite: .plain
         case .flowerPower, .geometric, .memphis, .olive, .opArt, .screenPrint: .retro
         case .archive, .cutout, .editorial, .pastel, .punk, .newspaper: .collage
+        case .shelfBlack, .shelfWhite: .glass
         }
     }
 
@@ -290,6 +298,8 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
         case .pastel: String(localized: "Pastell")
         case .punk: String(localized: "Punk")
         case .newspaper: String(localized: "Zeitung")
+        case .shelfBlack: String(localized: "Regal Schwarz")
+        case .shelfWhite: String(localized: "Regal Weiß")
         }
     }
 
@@ -315,6 +325,8 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
         case .pastel: name = "Collage-Pastell"
         case .punk: name = "Collage-Punk"
         case .newspaper: name = "Collage-Zeitung"
+        case .shelfBlack: name = "Glas-Schwarz"
+        case .shelfWhite: name = "Glas-Weiss"
         }
         return "AppIcon-\(name)"
     }

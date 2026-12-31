@@ -540,6 +540,16 @@
         }
       }
     },
+    "Einstellungen: zwei neue App-Symbole „Regal“ in Schwarz und Weiß unter „Experimentell“." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings: two new app icons, “Shelf” in black and white, under “Experimental”."
+          }
+        }
+      }
+    },
     "Erhalten bleiben die %lld neuesten Stände und dazu der letzte Stand jedes der %lld jüngsten Tage, an denen gesichert wurde – zusammen höchstens %lld." : {
       "localizations" : {
         "en" : {
@@ -626,6 +636,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geometric"
+          }
+        }
+      }
+    },
+    "Glas" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glass"
           }
         }
       }
@@ -960,12 +980,32 @@
         }
       }
     },
+    "Regal Schwarz" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shelf Black"
+          }
+        }
+      }
+    },
     "Regal umbenennen" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rename Shelf"
+          }
+        }
+      }
+    },
+    "Regal Weiß" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shelf White"
           }
         }
       }
