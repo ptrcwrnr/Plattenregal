@@ -5,6 +5,7 @@
 - **Version** 1.0.9 (Build 102037), „Was ist neu“ deutsch und englisch, Handbücher mit neuer Versionsnummer, README, `Webseite/index.html` (nur im Repository).
 - **DMG** `dist/Plattenregal-1.0.9.dmg` (Release nach `clean`), 15 132 363 Bytes, SHA-256 `c4da5c79…c4c63a63`, in `dist/Hinweise-1.0.9.md` eingetragen. Geprüft: `hdiutil verify` gültig, App, Widget und Dock-Plugin 1.0.9 (102037), ab macOS 27.0, nur arm64, Signatur ohne Befund, gehärtete Laufzeit und kein `get-task-allow`, Handbücher identisch, keine Vorschau-Schalter, neue Symbole und englische Zeilen im Bundle.
 - **Tests:** alle 375 bestanden. Auswahl in der Demo hell und dunkel, deutsch und englisch angesehen (die Namen unter der vierten Reihe lagen außerhalb des Bilds).
+- **Installiert** in „Programme“ aus dieser DMG (dateigleich, Signatur ohne Befund), 1.0.8 liegt im Papierkorb. Die App lief dabei noch mit 1.0.8 und zeigt den neuen Stand erst nach einem Neustart.
 - **Nicht geprüft:** die neuen Symbole im echten Dock. Nicht notarisiert. Noch nicht gepusht und nicht veröffentlicht.
 
 # Plattenregal 1.0.8 veröffentlicht · 22.12.2026
